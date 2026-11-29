@@ -1,0 +1,134 @@
+openapi: 3.0.0
+info:
+  title: North Korea Hub API
+  version: 1.0.0
+  description: |-
+    Public API for North Korea (DPRK) access and visa rules by nationality.
+    Each nationality maps to one access rule. Two independent sources
+    are consulted for every rule, and each rule records both sources.
+    No authentication is required. Data is published under CC BY 4.0.
+  contact:
+    name: North Korea Hub
+    url: https://northkoreahub.com
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/wobuliangren/northkoreahub-data/main/openapi.yaml
+    version: "3.0"
+x-providerName: northkoreahub.com
+servers:
+  - url: https://northkoreahub.com
+    description: Production
+tags:
+  - name: Access
+    description: DPRK access rules by nationality.
+  - name: Changes
+    description: Change log for access rules.
+paths:
+  /api/v1/access.json:
+    get:
+      tags:
+        - Access
+      summary: Get DPRK access rules by nationality
+      operationId: getAccessRules
+      responses:
+        "200":
+          description: Access rules snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessSnapshot"
+  /api/v1/changes.json:
+    get:
+      tags:
+        - Changes
+      summary: Get change log for DPRK access rules
+      operationId: getChangeLog
+      responses:
+        "200":
+          description: Change log snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeSnapshot"
+components:
+  schemas:
+    AccessSnapshot:
+      type: object
+      required:
+        - generated_at
+        - source
+        - data
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+          example: https://northkoreahub.com
+        data:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/AccessRule"
+    AccessRule:
+      type: object
+      required:
+        - access
+      properties:
+        access:
+          type: string
+          enum:
+            - allowed
+            - visa_required
+            - visa_on_arrival
+            - restricted
+            - banned
+            - unknown
+        visa_type:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        sources:
+          type: array
+          items:
+            type: string
+            format: uri
+        updated:
+          type: string
+          format: date-time
+          nullable: true
+    ChangeSnapshot:
+      type: object
+      required:
+        - generated_at
+        - changes
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChangeEntry"
+    ChangeEntry:
+      type: object
+      required:
+        - date
+        - nationality
+        - change
+      properties:
+        date:
+          type: string
+          format: date
+        nationality:
+          type: string
+        change:
+          type: string
+        source:
+          type: string
+          format: uri
+          nullable: true
