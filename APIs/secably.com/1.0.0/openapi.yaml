@@ -1,0 +1,946 @@
+openapi: 3.0.3
+info:
+  title: Secably EASM API
+  version: 1.0.0
+  description: 'External Attack Surface Management REST API for security monitoring,
+    asset discovery, and vulnerability management. MCP server: https://secably.com/mcp
+    (docs https://secably.com/mcp/).'
+  contact:
+    email: support@secably.com
+    name: Secably
+    url: https://secably.com/
+  x-providerName: secably.com
+  x-apisguru-categories:
+  - security
+  x-origin:
+  - format: openapi
+    url: https://secably.com/openapi.yaml
+    version: '3.0'
+paths:
+  /api/v1/easm/alerts/:
+    get:
+      operationId: alerts_retrieve
+      description: List alerts.
+      tags:
+      - Alerts
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Paged alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        target:
+                          type: string
+                        alert_type:
+                          type: string
+                        severity:
+                          type: string
+                        title:
+                          type: string
+                        description:
+                          type: string
+                        details:
+                          type: object
+                          additionalProperties: true
+                        is_read:
+                          type: boolean
+                        created_at: &id001
+                          type: string
+                          format: date-time
+                          nullable: true
+                  meta: &id002
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      total:
+                        type: integer
+                      pages:
+                        type: integer
+        '401': &id003
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema: &id006
+                type: object
+                properties:
+                  error:
+                    type: string
+      summary: Alerts about new assets, findings and changes
+      parameters:
+      - &id004
+        name: page
+        in: query
+        required: false
+        description: Page number, starts at 1
+        schema:
+          type: integer
+          minimum: 1
+      - &id005
+        name: limit
+        in: query
+        required: false
+        description: Items per page (max 500)
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+      - name: severity
+        in: query
+        required: false
+        description: Filter by severity
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        description: Filter by alert type
+        schema:
+          type: string
+      - name: target_id
+        in: query
+        required: false
+        description: Filter by target id
+        schema:
+          type: integer
+  /api/v1/easm/targets/:
+    get:
+      operationId: targets_retrieve
+      description: List/create targets.
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Paged list of targets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: &id007
+                          type: integer
+                        domain: &id008
+                          type: string
+                          example: example.com
+                        status: &id009
+                          type: string
+                          enum:
+                          - active
+                          - paused
+                        scan_schedule: &id010
+                          type: string
+                          enum:
+                          - manual
+                          - hourly
+                          - daily
+                          - weekly
+                        risk_score: &id011
+                          type: number
+                          nullable: true
+                        risk_grade: &id012
+                          type: string
+                          nullable: true
+                        subdomain_count: &id013
+                          type: integer
+                        open_port_count: &id014
+                          type: integer
+                        vulnerability_count: &id015
+                          type: integer
+                        critical_count: &id016
+                          type: integer
+                        high_count: &id017
+                          type: integer
+                        medium_count: &id018
+                          type: integer
+                        low_count: &id019
+                          type: integer
+                        last_scan_at: *id001
+                        created_at: *id001
+                        monitored: &id020
+                          type: boolean
+                        client:
+                          type: string
+                          nullable: true
+                        verified:
+                          type: boolean
+                  meta: *id002
+        '401': *id003
+      summary: List monitored domains
+      parameters:
+      - *id004
+      - *id005
+      - name: sort
+        in: query
+        required: false
+        description: domain, risk_score, created_at, last_scan_at or vulnerability_count;
+          prefix - for descending
+        schema:
+          type: string
+    post:
+      operationId: targets_create
+      description: List/create targets.
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '201':
+          description: Target created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  domain:
+                    type: string
+                  status:
+                    type: string
+                  scan_schedule:
+                    type: string
+                  monitored:
+                    type: boolean
+                  verification: &id021
+                    type: object
+                    properties:
+                      verified:
+                        type: boolean
+                      via:
+                        type: string
+                        nullable: true
+                      covered_by:
+                        type: string
+                        nullable: true
+                      method:
+                        type: string
+                        nullable: true
+                      verified_at: *id001
+                      last_checked_at: *id001
+                      last_error:
+                        type: string
+                        nullable: true
+                      instructions:
+                        type: object
+                        description: DNS TXT, file and meta tag options (only while
+                          unverified)
+                        additionalProperties: true
+        '400':
+          description: Invalid domain or target already exists
+          content:
+            application/json:
+              schema: *id006
+        '401': *id003
+        '403':
+          description: Plan limit reached
+          content:
+            application/json:
+              schema: *id006
+      summary: Add a domain to monitor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - domain
+              properties:
+                domain:
+                  type: string
+                  example: example.com
+                scan_schedule:
+                  type: string
+                  enum:
+                  - manual
+                  - hourly
+                  - daily
+                  - weekly
+                  default: manual
+                client_id:
+                  type: integer
+                  description: Client workspace (Agency plan)
+  /api/v1/easm/targets/{id}/:
+    get:
+      operationId: targets_retrieve_2
+      description: Get/update/delete target.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Target
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: *id007
+                  domain: *id008
+                  status: *id009
+                  scan_schedule: *id010
+                  risk_score: *id011
+                  risk_grade: *id012
+                  subdomain_count: *id013
+                  open_port_count: *id014
+                  vulnerability_count: *id015
+                  critical_count: *id016
+                  high_count: *id017
+                  medium_count: *id018
+                  low_count: *id019
+                  last_scan_at: *id001
+                  created_at: *id001
+                  monitored: *id020
+                  verification: *id021
+        '401': *id003
+        '404': &id022
+          description: Target not found
+          content:
+            application/json:
+              schema: *id006
+      summary: Get one target with risk summary and verification state
+    put:
+      operationId: targets_update
+      description: Get/update/delete target.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  status:
+                    type: string
+        '400':
+          description: Invalid value
+          content:
+            application/json:
+              schema: *id006
+        '401': *id003
+        '403':
+          description: Schedule not available on your plan
+          content:
+            application/json:
+              schema: *id006
+        '404': *id022
+      summary: Change scan schedule or pause a target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scan_schedule:
+                  type: string
+                  enum:
+                  - manual
+                  - hourly
+                  - daily
+                  - weekly
+                status:
+                  type: string
+                  enum:
+                  - active
+                  - paused
+    delete:
+      operationId: targets_destroy
+      description: Get/update/delete target.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '204':
+          description: Deleted
+        '401': *id003
+        '404': *id022
+      summary: Stop monitoring a target
+  /api/v1/easm/targets/{id}/assets/:
+    get:
+      operationId: targets_assets_retrieve
+      description: List assets for a target.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      - *id004
+      - *id005
+      - name: type
+        in: query
+        required: false
+        description: Asset type, for example subdomain
+        schema:
+          type: string
+      - name: active
+        in: query
+        required: false
+        description: true or false
+        schema:
+          type: boolean
+      tags:
+      - Assets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Paged assets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        type:
+                          type: string
+                          example: subdomain
+                        value:
+                          type: string
+                        metadata:
+                          type: object
+                          additionalProperties: true
+                        risk_score:
+                          type: number
+                          nullable: true
+                        is_active:
+                          type: boolean
+                        first_seen: *id001
+                        last_seen: *id001
+                  meta: *id002
+        '401': *id003
+        '404': *id022
+      summary: Discovered subdomains, IPs, ports and certificates
+  /api/v1/easm/targets/{id}/findings/:
+    get:
+      operationId: targets_findings_retrieve
+      description: List findings for a target.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      - *id004
+      - *id005
+      - name: severity
+        in: query
+        required: false
+        description: critical, high, medium, low or info
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        description: open (default), resolved, accepted or false_positive; any other
+          value returns all
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        description: Finding category
+        schema:
+          type: string
+      - name: sort
+        in: query
+        required: false
+        description: 'first_detected, last_detected, cvss_score or title; prefix -
+          for descending. Default: severity'
+        schema:
+          type: string
+      tags:
+      - Findings
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Paged findings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        title:
+                          type: string
+                        description:
+                          type: string
+                        severity:
+                          type: string
+                          enum:
+                          - critical
+                          - high
+                          - medium
+                          - low
+                          - info
+                        category:
+                          type: string
+                        cve_id:
+                          type: string
+                          nullable: true
+                        cvss_score:
+                          type: number
+                          nullable: true
+                        remediation:
+                          type: string
+                        status:
+                          type: string
+                        first_detected: *id001
+                        last_detected: *id001
+                  meta: *id002
+        '401': *id003
+        '404': *id022
+      summary: Security findings sorted by severity
+  /api/v1/easm/targets/{id}/report/:
+    get:
+      operationId: targets_report_retrieve
+      description: Generate PDF or CSV report for a target via API.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      - name: format
+        in: query
+        required: false
+        description: pdf (default) or csv
+        schema:
+          type: string
+          enum:
+          - pdf
+          - csv
+      - name: type
+        in: query
+        required: false
+        description: 'CSV content: findings (default) or subdomains'
+        schema:
+          type: string
+      tags:
+      - Findings
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Report file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+        '401': *id003
+        '404': *id022
+        '500':
+          description: Report could not be built
+          content:
+            application/json:
+              schema: *id006
+      summary: Download a PDF or CSV report
+  /api/v1/easm/targets/{id}/scan/:
+    post:
+      operationId: targets_scan_create
+      description: Deep scans need a verified domain. Each scan counts toward the
+        plan scan limit.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      tags:
+      - Scans
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Scan started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scan_id:
+                    type: string
+                  status:
+                    type: string
+                    example: running
+                  target:
+                    type: string
+                  scan_type:
+                    type: string
+        '401': *id003
+        '403':
+          description: Scan limit reached or domain not verified
+          content:
+            application/json:
+              schema: *id006
+        '404': *id022
+        '409':
+          description: Scan already in progress
+          content:
+            application/json:
+              schema: *id006
+        '502':
+          description: Scan could not be started
+          content:
+            application/json:
+              schema: *id006
+      summary: Start a quick or deep scan
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                scan_type:
+                  type: string
+                  enum:
+                  - quick
+                  - deep
+                  default: quick
+  /api/v1/easm/targets/{id}/verify/:
+    get:
+      operationId: targets_verify_retrieve
+      description: 'GET: verification status and instructions. POST: run the ownership
+        check now.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Verification state
+          content:
+            application/json:
+              schema: *id021
+        '401': *id003
+        '404': *id022
+      summary: Domain ownership state and instructions
+    post:
+      operationId: targets_verify_create
+      description: 'GET: verification status and instructions. POST: run the ownership
+        check now.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Target id
+      tags:
+      - Targets
+      security:
+      - ApiKeyAuth: []
+      responses:
+        '200':
+          description: Check result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  message:
+                    type: string
+                  verification: *id021
+        '401': *id003
+        '404': *id022
+        '429':
+          description: Checked less than 10 seconds ago
+          content:
+            application/json:
+              schema: *id006
+      summary: Check DNS TXT, file or meta tag now
+  /api/v1/signup:
+    post:
+      tags:
+      - Agent signup
+      operationId: agent_signup
+      security: []
+      summary: Email a 6-digit code to create an account or get a new API key
+      description: 'No captcha. Same answer for new and existing accounts. Limits:
+        3 codes per hour per email, 5 per hour and 20 per day per IP. Disposable addresses
+        are refused.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                name:
+                  type: string
+      responses:
+        '202':
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: code_sent
+                  email:
+                    type: string
+                  expires_in_seconds:
+                    type: integer
+                    example: 900
+                  next_step:
+                    type: string
+        '400':
+          description: Invalid or disposable email
+          content:
+            application/json:
+              schema: &id023
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                      message:
+                        type: string
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema: *id023
+  /api/v1/signup/confirm:
+    post:
+      tags:
+      - Agent signup
+      operationId: agent_signup_confirm
+      security: []
+      summary: Confirm the code and receive an API key
+      description: The code is valid for 15 minutes with 5 attempts. Creates the account
+        (free plan) if needed. The API key is shown once; send it as X-API-Key.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - code
+              properties:
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                  example: '123456'
+      responses:
+        '201':
+          description: API key issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  api_key:
+                    type: string
+                    example: easm_...
+                  account_created:
+                    type: boolean
+                  email:
+                    type: string
+                  plan:
+                    type: string
+                  dashboard_url:
+                    type: string
+                  set_password_url:
+                    type: string
+        '400':
+          description: Wrong or expired code
+          content:
+            application/json:
+              schema: *id023
+        '429':
+          description: Too many attempts
+          content:
+            application/json:
+              schema: *id023
+  /api/v1/plans:
+    get:
+      tags:
+      - Billing
+      operationId: list_plans
+      security: []
+      summary: Prices of plans and one-time audits
+      responses:
+        '200':
+          description: Price list
+          content:
+            application/json:
+              schema:
+                type: object
+  /api/v1/checkout:
+    post:
+      tags:
+      - Billing
+      operationId: agent_checkout
+      summary: Get a Stripe Checkout link for a plan or a one-time audit
+      description: 'item: single ($15), pack10 ($99), pro, business, agency. cycle:
+        monthly or yearly (plans only). A person opens checkout_url and pays; the
+        account is updated automatically.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - item
+              properties:
+                item:
+                  type: string
+                  enum:
+                  - single
+                  - pack10
+                  - pro
+                  - business
+                  - agency
+                cycle:
+                  type: string
+                  enum:
+                  - monthly
+                  - yearly
+                  default: monthly
+      responses:
+        '201':
+          description: Checkout link
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  checkout_url:
+                    type: string
+                  item:
+                    type: string
+                  kind:
+                    type: string
+                  price_usd:
+                    type: number
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema: *id023
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key from the dashboard or /api/v1/signup/confirm
+tags:
+- name: Targets
+  description: Manage monitored domains
+- name: Scans
+  description: Trigger and manage scans
+- name: Assets
+  description: Discovered subdomains, ports, certificates
+- name: Findings
+  description: Vulnerabilities and security issues
+- name: Alerts
+  description: Security alerts and notifications
+- name: Agent signup
+  description: Account and API key by emailed code, for AI agents and scripts
+- name: Billing
+  description: Prices and Stripe Checkout links
+servers:
+- url: https://secably.com
+  description: Secably Production API
+security:
+- ApiKeyAuth: []
+externalDocs:
+  description: API documentation
+  url: https://secably.com/docs/api/
