@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: NPIData.net Unified Healthcare Provider & Compliance API
+  version: 1.0.0
+  description: >
+    Unifies CMS NPPES v2.1 provider records, HHS OIG LEIE exclusion screening,
+    Medicare PECOS Order & Referring eligibility, Medicare Part B utilization,
+    and NUCC-to-CMS Medicare specialty crosswalks in a single GET request.
+  contact:
+    name: NPI Data Registry Support
+    email: support@npidata.net
+    url: https://npidata.net/api-docs/
+  license:
+    name: Public Federal Data Wrapper
+    url: https://npidata.net/about/
+externalDocs:
+  description: Interactive API Documentation & Compliance Guides
+  url: https://npidata.net/api-docs/
+servers:
+  - url: https://npidata.net
+paths:
+  /api/v1/npi/{npi}:
+    get:
+      summary: Lookup enriched NPI profile, PECOS eligibility, and OIG LEIE status
+      operationId: getProviderByNpi
+      parameters:
+        - name: npi
+          in: path
+          required: true
+          description: 10-digit U.S. National Provider Identifier
+          schema:
+            type: string
+            pattern: '^\d{10}$'
+          example: '1003000126'
+      responses:
+        '200':
+          description: Enriched provider compliance profile (or contact-redacted profile)
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: NPI not found in CMS NPPES
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  npi:
+                    type: string
