@@ -1,0 +1,802 @@
+openapi: 3.1.0
+info:
+  title: FormD Radar API
+  description: Daily feed of newly funded US operating startups parsed from official
+    SEC EDGAR Form D XML filings. Pooled investment funds, hedge funds, PE/VC funds,
+    SPVs and real estate vehicles are stripped automatically. Free preview and 10-row
+    CSV/JSON samples need no API key; a paid API key unlocks unredacted filings, CSV/JSON/NDJSON
+    exports and Slack or JSON alert rules. Plans start at $79/month.
+  version: 2.0.0
+  contact:
+    name: FormD Radar
+    url: https://formd.listingrail.com
+    email: research@listingrail.com
+  license:
+    name: Commercial API - FormD Radar Terms of Service
+    url: https://formd.listingrail.com/terms
+  x-providerName: formd.listingrail.com
+  x-apisguru-categories:
+  - financial
+  - open_data
+  x-logo:
+    url: https://formd.listingrail.com/favicon.ico
+    backgroundColor: '#121311'
+    altText: FormD Radar
+  x-origin:
+  - format: openapi
+    url: https://formd.listingrail.com/openapi.json
+    version: '3.1'
+paths:
+  /health:
+    get:
+      summary: Service health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Health Health Get
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Discovery
+      description: Returns service status plus live counts of operating startups,
+        parsed filings and stripped pooled funds.
+      security: []
+  /api/stats:
+    get:
+      summary: Get live feed statistics
+      operationId: getStats
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Api Stats Api Stats Get
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Discovery
+      description: Counts of parsed SEC Form D filings, operating startups, stripped
+        funds, total amounts sold/offered, industries, states and current plans. Free,
+        no API key.
+      security: []
+  /api/preview:
+    get:
+      summary: Preview operating-startup raises
+      operationId: previewFilings
+      parameters:
+      - name: industry
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: Industry
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Search
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(largest_7d|latest)$
+          default: largest_7d
+          title: Sort
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 60
+          minimum: 1
+          default: 25
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Api Preview Api Preview Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Filings
+      description: Free preview of newly funded US operating startups (up to 60 rows
+        per request). Executive names and domains are masked; use a paid API key for
+        unredacted rows.
+      security: []
+  /api/sample.csv:
+    get:
+      summary: Download free 10-row CSV sample
+      operationId: downloadSampleCsv
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 25
+          minimum: 1
+          default: 10
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Free Samples
+      description: Returns unredacted CRM-ready CSV rows of recent operating-startup
+        raises. Free, no API key.
+      security: []
+  /api/sample.json:
+    get:
+      summary: Get free 10-row JSON sample
+      operationId: getSampleJson
+      parameters:
+      - name: download
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Download
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Free Samples
+      description: Returns 10 live operating-startup raises with SEC source URLs.
+        Free, no API key.
+      security: []
+  /api/v1/filings:
+    get:
+      summary: List operating-startup Form D raises
+      operationId: listFilings
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: industry
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: Industry
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Search
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 100
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Api V1 Filings Api V1 Filings Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Filings
+      description: Returns unredacted operating-startup filings for the authenticated
+        plan, with industry, state, minimum-amount and keyword filters. Pass the API
+        key in X-API-Key or the api_key query parameter.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+  /api/v1/export.csv:
+    get:
+      summary: Export filings as CSV
+      operationId: exportCsv
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: industry
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: Industry
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 2000
+          minimum: 1
+          default: 500
+          title: Limit
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Export
+      description: Downloads operating-startup filings as a CSV file for Clay, HubSpot
+        or spreadsheet workflows.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+  /api/v1/export.json:
+    get:
+      summary: Export filings as JSON
+      operationId: exportJson
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: industry
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: Industry
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          default: all
+          title: State
+      - name: min_amount
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+          title: Min Amount
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 2000
+          minimum: 1
+          default: 500
+          title: Limit
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Export
+      description: Returns operating-startup filings as a JSON document.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+  /api/v1/export.ndjson:
+    get:
+      summary: Export filings as NDJSON
+      operationId: exportNdjson
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 5000
+          minimum: 1
+          default: 1000
+          title: Limit
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Export
+      description: Streams operating-startup filings as newline-delimited JSON for
+        bulk or warehouse ingestion.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+  /api/v1/alerts:
+    get:
+      summary: Get the Slack or JSON alert rule
+      operationId: getAlertRule
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Api V1 Get Alerts Api V1 Alerts Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Alerts
+      description: Returns the authenticated subscriber's saved alert rule (webhook
+        URL, format and filters).
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+    put:
+      summary: Create or update the alert rule
+      operationId: putAlertRule
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlertRuleRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Api V1 Put Alerts Api V1 Alerts Put
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: Invalid webhook URL or filter value
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - Alerts
+      description: Saves a Slack or JSON webhook rule that notifies on new operating-startup
+        raises matching the amount, industry and state filters.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+  /api/v1/alerts/test:
+    post:
+      summary: Send a test alert
+      operationId: testAlert
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: Api Key
+      - name: X-API-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          default: ''
+          title: X-Api-Key
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/AlertTestRequest'
+              - type: 'null'
+              title: Payload
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Api V1 Test Alert Api V1 Alerts Test Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+        '400':
+          description: No saved webhook URL or provider rejected the request
+        '401':
+          description: Missing or invalid API key
+        '404':
+          description: No indexed filing available for the test payload
+        '429':
+          description: Rate limit exceeded
+        '502':
+          description: Webhook provider returned an error
+      tags:
+      - Alerts
+      description: Sends a sample alert to the saved webhook, or returns the payload
+        only when dry_run is true.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+  /mcp:
+    post:
+      summary: Remote MCP JSON-RPC endpoint
+      operationId: mcpJsonRpc
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '400':
+          description: Invalid JSON-RPC request
+        '429':
+          description: Rate limit exceeded
+      tags:
+      - MCP
+      description: 'Streamable HTTP MCP server exposing five read-only tools: get_feed_stats,
+        list_industries_and_states, search_startup_raises, get_filing_details and
+        get_sample_leads_csv. Free preview without a key; pass an API key as Authorization:
+        Bearer, X-API-Key or api_key for unredacted rows.'
+      security:
+      - {}
+      - BearerAuth: []
+      - ApiKeyHeader: []
+components:
+  schemas:
+    AlertRuleRequest:
+      properties:
+        webhook_url:
+          type: string
+          maxLength: 1000
+          minLength: 8
+          title: Webhook Url
+        webhook_format:
+          type: string
+          pattern: ^(slack|json)$
+          title: Webhook Format
+          default: slack
+        min_amount:
+          type: number
+          minimum: 0.0
+          title: Min Amount
+          default: 0
+        industry:
+          type: string
+          maxLength: 120
+          title: Industry
+          default: all
+        state:
+          type: string
+          maxLength: 16
+          title: State
+          default: all
+        enabled:
+          type: boolean
+          title: Enabled
+          default: true
+      type: object
+      required:
+      - webhook_url
+      title: AlertRuleRequest
+    AlertTestRequest:
+      properties:
+        dry_run:
+          type: boolean
+          title: Dry Run
+          default: false
+      type: object
+      title: AlertTestRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Paid plan API key from the FormD Radar subscriber portal.
+    ApiKeyQuery:
+      type: apiKey
+      in: query
+      name: api_key
+      description: Paid plan API key passed as a query parameter.
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: MCP-only bearer token carrying the same API key.
+servers:
+- url: https://formd.listingrail.com
+  description: Production
+externalDocs:
+  description: FormD Radar product page, pricing and free samples
+  url: https://formd.listingrail.com
+tags:
+- name: Discovery
+  description: Service health and live feed statistics.
+- name: Filings
+  description: Operating-startup Form D raises parsed from SEC EDGAR.
+- name: Free Samples
+  description: No-key CSV and JSON samples of recent raises.
+- name: Export
+  description: Full unredacted CSV, JSON and NDJSON exports for API-key holders.
+- name: Alerts
+  description: Slack and JSON webhook alerts for new matching raises.
+- name: MCP
+  description: Streamable HTTP Model Context Protocol endpoint.
+x-apisguru-categories:
+- financial
+- open_data
+x-providerName: formd.listingrail.com
+x-logo:
+  url: https://formd.listingrail.com/favicon.ico
+  backgroundColor: '#121311'
+  altText: FormD Radar
