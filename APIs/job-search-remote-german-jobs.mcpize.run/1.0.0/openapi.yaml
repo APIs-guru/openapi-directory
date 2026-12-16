@@ -1,0 +1,1152 @@
+openapi: 3.1.0
+info:
+  title: Job Search MCP API
+  version: 1.0.0
+  summary: Hosted MCP server for country-checked remote jobs and German Arbeitsagentur jobs.
+  description: 'Hosted stateless Streamable HTTP MCP server for individual job hunting inside Claude, Cursor, or any MCP client. It searches 7 remote job boards (Arbeitnow, Jobicy, Himalayas, RemoteOK, Remotive, Working Nomads, We Work Remotely) with country-checked remote eligibility (eligible_from, remote_scope, eligible_locations, eligibility_evidence, exclude_hybrid, visa_sponsorship_only), plus Germany''s federal Arbeitsagentur Jobsuche board (including Ausbildung, Minijob and Homeoffice filters). Four read-only tools: search_remote_jobs, search_german_jobs, get_german_job_details and search_all_jobs. Every tool call returns validated canonical apply URLs; Arbeitsagentur detail lookups fall back to the canonical job URL when the public detail endpoint returns 404. Plans: Free (50 calls/month, no card), Individual ($5/month, 500 calls), Power ($9/month, 2,000 calls). 1 tool call = 1 call, default 15 jobs and max 30 jobs per call.'
+  contact:
+    name: benthepythondev
+    url: https://github.com/benthepythondev00/job-search-mcp-starter
+  license:
+    name: Commercial hosted API (MCPize Terms of Service)
+    url: https://mcpize.com/terms
+  x-providerName: job-search-remote-german-jobs.mcpize.run
+  x-apisguru-categories:
+  - jobs
+  - open_data
+  x-logo:
+    url: https://github.com/benthepythondev00.png
+    backgroundColor: '#ffffff'
+    altText: Job Search MCP
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/benthepythondev00/job-search-mcp-starter/main/openapi-3.1.json
+    version: '3.1'
+servers:
+- url: https://job-search-remote-german-jobs.mcpize.run
+  description: 'MCPize gateway. Send Authorization: Bearer <MCPize API key>. Free tier: 50 calls/month.'
+- url: https://job-search-mcp.45-81-7-108.nip.io
+  description: Origin server. GET /health is public; POST /mcp tools/call requires the server bearer token.
+security:
+- bearerAuth: []
+tags:
+- name: Health
+  description: Server liveness
+- name: MCP
+  description: Model Context Protocol JSON-RPC over Streamable HTTP
+paths:
+  /health:
+    get:
+      tags:
+      - Health
+      operationId: getHealth
+      summary: Check server health
+      description: The origin server returns {"status":"healthy"}. The MCPize gateway also includes timestamp, cache and environment fields on the same path.
+      security: []
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              examples:
+                origin:
+                  summary: Origin server health
+                  value:
+                    status: healthy
+                gateway:
+                  summary: MCPize gateway health (extra fields trimmed)
+                  value:
+                    status: healthy
+                    timestamp: '2026-12-16T13:16:58.144Z'
+        '429':
+          description: Gateway rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /mcp:
+    post:
+      tags:
+      - MCP
+      operationId: callMcp
+      summary: Send a JSON-RPC 2.0 MCP request over Streamable HTTP
+      description: 'Accepts JSON-RPC 2.0 requests for initialize, tools/list and tools/call. Send Accept: application/json, text/event-stream and Content-Type: application/json. The server may answer with application/json or with a text/event-stream SSE response whose data: line holds the JSON-RPC message. Tool calls return HTTP 200 with result.isError=true for invalid arguments (for example an unknown offer_type or empty query); authentication failures return 401 and quota or rate-limit failures return 429. Each tools/call counts as one call against the monthly plan quota (Free 50, Individual 500, Power 2,000).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/InitializeRequest'
+              - $ref: '#/components/schemas/ToolsListRequest'
+              - $ref: '#/components/schemas/SearchRemoteJobsRequest'
+              - $ref: '#/components/schemas/SearchGermanJobsRequest'
+              - $ref: '#/components/schemas/GetGermanJobDetailsRequest'
+              - $ref: '#/components/schemas/SearchAllJobsRequest'
+            examples:
+              initialize:
+                summary: Initialize the MCP session
+                value:
+                  jsonrpc: '2.0'
+                  id: 1
+                  method: initialize
+                  params:
+                    protocolVersion: '2025-06-18'
+                    capabilities: {}
+                    clientInfo:
+                      name: job-search-mcp-starter
+                      version: 1.0.0
+              toolsList:
+                summary: List the four read-only tools
+                value:
+                  jsonrpc: '2.0'
+                  id: 2
+                  method: tools/list
+                  params: {}
+              searchRemoteJobs:
+                summary: Search remote jobs eligible from Germany
+                value:
+                  jsonrpc: '2.0'
+                  id: 3
+                  method: tools/call
+                  params:
+                    name: search_remote_jobs
+                    arguments:
+                      queries:
+                      - python developer
+                      eligible_from:
+                      - DE
+                      exclude_hybrid: true
+                      limit: 3
+              searchGermanJobs:
+                summary: Search German Arbeitsagentur jobs
+                value:
+                  jsonrpc: '2.0'
+                  id: 4
+                  method: tools/call
+                  params:
+                    name: search_german_jobs
+                    arguments:
+                      keywords:
+                      - Python
+                      locations:
+                      - Berlin
+                      offer_type: '1'
+                      limit: 2
+              getGermanJobDetails:
+                summary: Fetch details with a graceful 404 fallback
+                value:
+                  jsonrpc: '2.0'
+                  id: 5
+                  method: tools/call
+                  params:
+                    name: get_german_job_details
+                    arguments:
+                      reference: 12336-a26f539j0456738-S
+              searchAllJobs:
+                summary: Search remote boards and Arbeitsagentur in one call
+                value:
+                  jsonrpc: '2.0'
+                  id: 6
+                  method: tools/call
+                  params:
+                    name: search_all_jobs
+                    arguments:
+                      query: python developer
+                      eligible_from:
+                      - DE
+                      german_locations:
+                      - Berlin
+                      limit: 3
+      responses:
+        '200':
+          description: JSON-RPC response. For tools/call, result.structuredContent holds the tool payload and result.content[0].text holds the same payload as a JSON string.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonRpcResponse'
+              examples:
+                remoteJobs:
+                  summary: search_remote_jobs result
+                  value:
+                    jsonrpc: '2.0'
+                    id: 3
+                    result:
+                      content:
+                      - type: text
+                        text: '{"jobs":[{"source_group":"remote","title":"Senior Backend Engineer","company":"Example GmbH","platform":"jobicy","remote_scope":"restricted","eligible_locations":["Germany","Europe"],"eligibility_evidence":"Must be based in Germany or the EU.","visa_sponsorship":false,"salary":"€85k-€105k","url":"https://jobicy.com/jobs/example-senior-backend-engineer","url_valid":true,"apply_url_status":"canonical"}],"count":1,"limit":3,"dropped_invalid_urls":0,"sources_failed":[]}'
+                      structuredContent:
+                        jobs:
+                        - source_group: remote
+                          title: Senior Backend Engineer
+                          company: Example GmbH
+                          platform: jobicy
+                          remote_scope: restricted
+                          eligible_locations:
+                          - Germany
+                          - Europe
+                          eligibility_evidence: Must be based in Germany or the EU.
+                          visa_sponsorship: false
+                          salary: €85k-€105k
+                          url: https://jobicy.com/jobs/example-senior-backend-engineer
+                          url_valid: true
+                          apply_url_status: canonical
+                        count: 1
+                        limit: 3
+                        dropped_invalid_urls: 0
+                        sources_failed: []
+                germanJobs:
+                  summary: search_german_jobs result
+                  value:
+                    jsonrpc: '2.0'
+                    id: 4
+                    result:
+                      structuredContent:
+                        jobs:
+                        - source_group: german
+                          reference: 12336-a26f539j0456738-S
+                          title: Senior Python Developer
+                          employer: BWI GmbH
+                          city: Berlin
+                          country: Deutschland
+                          home_office_possible: true
+                          details_available: true
+                          url: https://www.arbeitsagentur.de/jobsuche/jobdetail/12336-a26f539j0456738-S
+                          url_valid: true
+                          apply_url_status: canonical
+                        count: 1
+                        limit: 2
+                        dropped_invalid_urls: 0
+                        sources_failed: []
+                toolError:
+                  summary: Invalid argument reported as an MCP tool error
+                  value:
+                    jsonrpc: '2.0'
+                    id: 7
+                    result:
+                      isError: true
+                      content:
+                      - type: text
+                        text: 'offer_type must be one of: 1, 2, 4, 34.'
+                jsonRpcError:
+                  summary: Protocol error
+                  value:
+                    jsonrpc: '2.0'
+                    id: 8
+                    error:
+                      code: -32603
+                      message: Invalid or expired API key
+            text/event-stream:
+              schema:
+                type: string
+                description: 'SSE stream with one or more data: lines, each holding a JSON-RPC response message.'
+              example: 'event: message
+
+                data: {"jsonrpc":"2.0","id":3,"result":{"structuredContent":{"jobs":[],"count":0,"limit":3,"dropped_invalid_urls":0,"sources_failed":[]}}}
+
+
+                '
+        '400':
+          description: Malformed JSON body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonRpcErrorResponse'
+        '401':
+          description: Missing or invalid Authorization Bearer token
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+                const: Bearer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonRpcErrorResponse'
+        '429':
+          description: Monthly quota or rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonRpcErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: MCPize API key
+      description: 'MCPize API key created from https://mcpize.com/mcp/job-search-remote-german-jobs. Send as Authorization: Bearer <key>. MCP discovery methods initialize and tools/list work without a token on the origin server; tools/call always requires a Bearer token.'
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          description: healthy when the server is ready
+        timestamp:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Gateway timestamp when served by the MCPize gateway
+        cache:
+          type: object
+          additionalProperties: true
+        environment:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+    JsonRpcError:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        data: {}
+    JsonRpcErrorResponse:
+      type: object
+      required:
+      - jsonrpc
+      - error
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+          - 'null'
+        error:
+          $ref: '#/components/schemas/JsonRpcError'
+    JsonRpcResponse:
+      type: object
+      required:
+      - jsonrpc
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+          - 'null'
+        result:
+          description: 'MCP result object: ToolCallResult for tools/call, ToolsListResult for tools/list, or ProtocolResult for initialize.'
+          anyOf:
+          - $ref: '#/components/schemas/ToolCallResult'
+          - $ref: '#/components/schemas/ToolsListResult'
+          - $ref: '#/components/schemas/ProtocolResult'
+        error:
+          $ref: '#/components/schemas/JsonRpcError'
+    InitializeRequest:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      - method
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+        method:
+          type: string
+          const: initialize
+        params:
+          type: object
+          properties:
+            protocolVersion:
+              type: string
+              default: '2025-06-18'
+            capabilities:
+              type: object
+              additionalProperties: true
+            clientInfo:
+              type: object
+              properties:
+                name:
+                  type: string
+                version:
+                  type: string
+    ToolsListRequest:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      - method
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+        method:
+          type: string
+          const: tools/list
+        params:
+          type: object
+          additionalProperties: true
+    SearchRemoteJobsRequest:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      - method
+      - params
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+        method:
+          type: string
+          const: tools/call
+        params:
+          type: object
+          required:
+          - name
+          - arguments
+          properties:
+            name:
+              type: string
+              const: search_remote_jobs
+            arguments:
+              $ref: '#/components/schemas/SearchRemoteJobsArguments'
+    SearchGermanJobsRequest:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      - method
+      - params
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+        method:
+          type: string
+          const: tools/call
+        params:
+          type: object
+          required:
+          - name
+          - arguments
+          properties:
+            name:
+              type: string
+              const: search_german_jobs
+            arguments:
+              $ref: '#/components/schemas/SearchGermanJobsArguments'
+    GetGermanJobDetailsRequest:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      - method
+      - params
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+        method:
+          type: string
+          const: tools/call
+        params:
+          type: object
+          required:
+          - name
+          - arguments
+          properties:
+            name:
+              type: string
+              const: get_german_job_details
+            arguments:
+              $ref: '#/components/schemas/GetGermanJobDetailsArguments'
+    SearchAllJobsRequest:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      - method
+      - params
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          type:
+          - string
+          - integer
+        method:
+          type: string
+          const: tools/call
+        params:
+          type: object
+          required:
+          - name
+          - arguments
+          properties:
+            name:
+              type: string
+              const: search_all_jobs
+            arguments:
+              $ref: '#/components/schemas/SearchAllJobsArguments'
+    SearchRemoteJobsArguments:
+      type: object
+      description: 'Arguments for search_remote_jobs. Defaults: limit 15, min_salary_usd 0, posted_within_days 0, include_description false.'
+      properties:
+        queries:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: 1-10 search queries such as ["python developer", "backend"]. Empty returns the latest remote jobs.
+        platforms:
+          type: array
+          maxItems: 7
+          items:
+            type: string
+            enum:
+            - arbeitnow
+            - jobicy
+            - himalayas
+            - remoteok
+            - remotive
+            - workingnomads
+            - weworkremotely
+          description: Subset of the 7 remote boards; empty searches all 7.
+        eligible_from:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: Country names or ISO-2 codes where you can legally work, e.g. ["DE"], ["US"], ["IN"], ["Europe"]. Worldwide jobs always pass; restricted jobs that exclude your country are dropped.
+        include_unclear_eligibility:
+          type: boolean
+          default: false
+          description: When eligible_from is set, also keep jobs that state no country or worldwide rule.
+        exclude_hybrid:
+          type: boolean
+          default: false
+          description: Drop jobs whose text asks for office days or hybrid attendance.
+        visa_sponsorship_only:
+          type: boolean
+          default: false
+          description: Keep only jobs whose text explicitly offers visa sponsorship.
+        min_salary_usd:
+          type: integer
+          minimum: 0
+          maximum: 5000000
+          default: 0
+          description: Minimum yearly salary in USD; 0 disables.
+        salary_only:
+          type: boolean
+          default: false
+          description: Keep only jobs with published salary data.
+        job_types:
+          type: array
+          items:
+            type: string
+            enum:
+            - full-time
+            - part-time
+            - contract
+            - freelance
+            - internship
+        seniority_levels:
+          type: array
+          items:
+            type: string
+            enum:
+            - entry
+            - senior
+            - lead
+            - manager
+            - executive
+            - unspecified
+        exclude_keywords:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+        company_keywords:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+        location_keywords:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+        posted_within_days:
+          type: integer
+          minimum: 0
+          maximum: 365
+          default: 0
+          description: Only jobs posted within N days; 0 disables.
+        include_description:
+          type: boolean
+          default: false
+          description: Include full job description text (off by default to keep agent context small).
+        fields:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+          description: Optional list of field names to keep on each job row.
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 15
+          description: Jobs to return; values are clamped to 1..30.
+    SearchGermanJobsArguments:
+      type: object
+      description: 'Arguments for search_german_jobs. Defaults: keywords ["Softwareentwickler"], locations ["Berlin"], radius_km 50, offer_type "1", posted_within_days 14, include_description false.'
+      properties:
+        keywords:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: 1-10 German or English roles/skills, e.g. ["Softwareentwickler", "Python"].
+        locations:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: 1-10 German cities, regions or postcodes, e.g. ["Berlin", "München"].
+        radius_km:
+          type: integer
+          minimum: 0
+          maximum: 200
+          default: 50
+          description: Search radius around each location in km.
+        offer_type:
+          type: string
+          enum:
+          - '1'
+          - '2'
+          - '4'
+          - '34'
+          default: '1'
+          description: 1 Employment, 2 Self-employment, 4 Ausbildung/dual study, 34 Internship/trainee.
+        work_schedules:
+          type: array
+          items:
+            type: string
+            enum:
+            - vz
+            - tz
+            - snw
+            - ho
+            - mj
+          description: vz Full-time, tz Part-time, snw Shift/night/weekend, ho Homeoffice, mj Minijob.
+        posted_within_days:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 14
+          description: Maximum posting age in days; 0 for any age.
+        include_temporary_agencies:
+          type: boolean
+          default: false
+          description: Include Zeitarbeit / temporary-work agencies.
+        include_description:
+          type: boolean
+          default: false
+        fields:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 15
+    GetGermanJobDetailsArguments:
+      type: object
+      required:
+      - reference
+      properties:
+        reference:
+          type: string
+          maxLength: 120
+          description: Arbeitsagentur Referenznummer from search_german_jobs, e.g. 10000-1200000000-S.
+        fallback_summary:
+          type: object
+          description: Optional search-row object returned by search_german_jobs to preserve summary fields if the detail endpoint returns 404.
+          additionalProperties: true
+        include_description:
+          type: boolean
+          default: true
+    SearchAllJobsArguments:
+      type: object
+      required:
+      - query
+      properties:
+        query:
+          type: string
+          description: Role or skill to search across both remote boards and Arbeitsagentur, e.g. "python developer".
+        eligible_from:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+        german_locations:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+          description: German cities or regions for Arbeitsagentur; defaults to ["Berlin"].
+        exclude_hybrid:
+          type: boolean
+          default: false
+        visa_sponsorship_only:
+          type: boolean
+          default: false
+        posted_within_days:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 14
+        include_description:
+          type: boolean
+          default: false
+        fields:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 30
+          default: 15
+          description: Total combined jobs across both sources.
+    RemoteJob:
+      type: object
+      properties:
+        source_group:
+          type: string
+          const: remote
+        job_id:
+          type:
+          - string
+          - 'null'
+        title:
+          type: string
+        company:
+          type:
+          - string
+          - 'null'
+        location:
+          type:
+          - string
+          - 'null'
+        platform:
+          type:
+          - string
+          - 'null'
+        sources:
+          type: array
+          items:
+            type: string
+        remote_scope:
+          type: string
+          enum:
+          - worldwide
+          - restricted
+          - unknown
+        eligible_locations:
+          type: array
+          items:
+            type: string
+        eligibility_evidence:
+          type:
+          - string
+          - 'null'
+          description: Exact employer sentence or phrase stating the remote location rule.
+        work_arrangement:
+          type: string
+          default: remote
+        visa_sponsorship:
+          type:
+          - boolean
+          - 'null'
+        visa_sponsorship_evidence:
+          type:
+          - string
+          - 'null'
+        salary:
+          type:
+          - string
+          - 'null'
+        salary_usd_yearly_min:
+          type:
+          - number
+          - 'null'
+        salary_usd_yearly_max:
+          type:
+          - number
+          - 'null'
+        job_type:
+          type:
+          - string
+          - 'null'
+        seniority:
+          type:
+          - string
+          - 'null'
+        posted_date:
+          type:
+          - string
+          - 'null'
+        url:
+          type:
+          - string
+          - 'null'
+          description: Validated canonical apply URL or null when no canonical link survived.
+        application_url:
+          type:
+          - string
+          - 'null'
+        url_valid:
+          type: boolean
+        apply_url_status:
+          type: string
+          enum:
+          - canonical
+          - homepage_fallback_dropped
+          - invalid_dropped
+          - missing
+        description:
+          type:
+          - string
+          - 'null'
+          description: Present only when include_description=true.
+      description: Normalized remote job row. When the caller passes fields, only the requested keys are returned; fields may include source_group, job_id, title, company, location, platform, sources, remote_scope, eligible_locations, eligibility_evidence, work_arrangement, visa_sponsorship, visa_sponsorship_evidence, salary, salary_usd_yearly_min, salary_usd_yearly_max, job_type, seniority, posted_date, url, application_url, url_valid, apply_url_status and (with include_description) description.
+    GermanJob:
+      type: object
+      properties:
+        source_group:
+          type: string
+          const: german
+        reference:
+          type:
+          - string
+          - 'null'
+        title:
+          type:
+          - string
+          - 'null'
+        occupation:
+          type:
+          - string
+          - 'null'
+        employer:
+          type:
+          - string
+          - 'null'
+        city:
+          type:
+          - string
+          - 'null'
+        postal_code:
+          type:
+          - string
+          - 'null'
+        region:
+          type:
+          - string
+          - 'null'
+        country:
+          type:
+          - string
+          - 'null'
+        home_office_possible:
+          type:
+          - boolean
+          - 'null'
+        home_office_type:
+          type:
+          - string
+          - 'null'
+        full_time:
+          type:
+          - boolean
+          - 'null'
+        offer_type:
+          type:
+          - string
+          - 'null'
+        published_at:
+          type:
+          - string
+          - 'null'
+        entry_date:
+          type:
+          - string
+          - 'null'
+        compensation:
+          type:
+          - string
+          - 'null'
+        contact_emails:
+          type: array
+          items:
+            type: string
+        contact_phones:
+          type: array
+          items:
+            type: string
+        details_available:
+          type: boolean
+        url:
+          type:
+          - string
+          - 'null'
+        application_url:
+          type:
+          - string
+          - 'null'
+        url_valid:
+          type: boolean
+        apply_url_status:
+          type: string
+          enum:
+          - canonical
+          - homepage_fallback_dropped
+          - invalid_dropped
+          - missing
+        description:
+          type:
+          - string
+          - 'null'
+      description: Normalized Arbeitsagentur job row. When the caller passes fields, only the requested keys are returned; fields may include source_group, reference, title, occupation, employer, city, postal_code, region, country, home_office_possible, home_office_type, full_time, offer_type, published_at, entry_date, compensation, contact_emails, contact_phones, details_available, url, application_url, url_valid, apply_url_status and (with include_description) description.
+    GermanJobDetail:
+      allOf:
+      - $ref: '#/components/schemas/GermanJob'
+      - type: object
+        required:
+        - reference
+        - url
+        - details_available
+        - fallback_reason
+        properties:
+          reference:
+            type: string
+          url:
+            type: string
+          details_available:
+            type: boolean
+            description: False when the public detail endpoint returned 404 or omitted description and contacts.
+          fallback_reason:
+            type:
+            - string
+            - 'null'
+            description: Null on a rich detail response; detail_endpoint_404 or detail_missing_description_and_contacts on fallback.
+    SourceFailure:
+      type: object
+      required:
+      - source
+      - error
+      properties:
+        source:
+          type: string
+        error:
+          type: string
+    RemoteJobsResult:
+      type: object
+      required:
+      - jobs
+      - count
+      - limit
+      - dropped_invalid_urls
+      - sources_failed
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RemoteJob'
+          description: Normalized remote rows; narrowed to the requested keys when fields is supplied.
+        count:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 30
+        dropped_invalid_urls:
+          type: integer
+          minimum: 0
+        sources_failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceFailure'
+    GermanJobsResult:
+      type: object
+      required:
+      - jobs
+      - count
+      - limit
+      - dropped_invalid_urls
+      - sources_failed
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: '#/components/schemas/GermanJob'
+          description: Normalized Arbeitsagentur rows; narrowed to the requested keys when fields is supplied.
+        count:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 30
+        dropped_invalid_urls:
+          type: integer
+          minimum: 0
+        sources_failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceFailure'
+    AllJobsResult:
+      type: object
+      required:
+      - jobs
+      - count
+      - remote_count
+      - german_count
+      - limit
+      - dropped_invalid_urls
+      - sources_succeeded
+      - sources_failed
+      properties:
+        jobs:
+          type: array
+          items:
+            anyOf:
+            - $ref: '#/components/schemas/RemoteJob'
+            - $ref: '#/components/schemas/GermanJob'
+        count:
+          type: integer
+          minimum: 0
+        remote_count:
+          type: integer
+          minimum: 0
+        german_count:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 30
+        dropped_invalid_urls:
+          type: integer
+          minimum: 0
+        sources_succeeded:
+          type: array
+          items:
+            type: string
+            enum:
+            - remote_boards
+            - arbeitsagentur
+        sources_failed:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceFailure'
+    ToolDefinition:
+      type: object
+      required:
+      - name
+      - description
+      - inputSchema
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        inputSchema:
+          type: object
+          additionalProperties: true
+        annotations:
+          type: object
+          additionalProperties: true
+    ProtocolResult:
+      type: object
+      description: Generic MCP protocol result for initialize and notifications.
+      additionalProperties: true
+    ToolsListResult:
+      type: object
+      required:
+      - tools
+      properties:
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToolDefinition'
+    ToolCallResult:
+      type: object
+      description: MCP tools/call result envelope. content holds one or more text items; structuredContent holds one of the tool result payloads; isError is true for tool validation errors.
+      required:
+      - content
+      properties:
+        content:
+          type: array
+          items:
+            type: object
+            required:
+            - type
+            properties:
+              type:
+                type: string
+              text:
+                type: string
+            additionalProperties: true
+        structuredContent:
+          anyOf:
+          - $ref: '#/components/schemas/RemoteJobsResult'
+          - $ref: '#/components/schemas/GermanJobsResult'
+          - $ref: '#/components/schemas/GermanJobDetail'
+          - $ref: '#/components/schemas/AllJobsResult'
+        isError:
+          type: boolean
+      additionalProperties: true
