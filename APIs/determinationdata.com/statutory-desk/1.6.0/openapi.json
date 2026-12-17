@@ -1,0 +1,1552 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Determination Data — public record API",
+    "version": "1.6.0",
+    "summary": "Hashed blind index of U.S. federal filing status, plus the sample-tier risk-desk lookup.",
+    "description": "Two surfaces on one host.\n\n* **Lattice** (`/blind-index/*`) — a static SHA-256 index of 58,641 U.S. employer filing records across 25 NAICS sectors. The EIN never leaves the caller: you hash it locally with `sha256('DDR-PD-2026:' || lpad(ein,9,'0'))` (upper-case hex) and request the first two hex characters as a shard. No key, no quota, no identifier on the wire.\n* **Risk desk** (`/risk-desk/v1/*`) — name lookup against the 1,000-row public sample. Business-to-business use only; not a consumer report; no FCRA-regulated data.\n\nContract terms: CC BY 4.0 for the derived tables, attribution \"Determination Data (Strata Data LLC)\". Disputes: https://determinationdata.com/dispute.html.\n\n* **Statutory Data Desk** — `/statutory-desk/` hub, `/statutory-desk/pricing.html` (PS-* unified SKU matrix), `/rss.xml` `/atom.xml` `/feed.json` feeds. Ordering statement: Asynchronous Written Desk Only. Wave-5 (1.6.0): 200,000 entity pages via R2 shards, 19,596 ecosystem hubs (5 types incl. secured-lender), 3,600 atlas cells, dynamic sitemaps, 6 seat delta feeds, v27 Parquet lake (250,000 rows).",
+    "contact": {
+      "name": "Determination Data",
+      "email": "records@determinationdata.com",
+      "url": "https://determinationdata.com/contact.html"
+    },
+    "license": {
+      "name": "CC BY 4.0",
+      "identifier": "CC-BY-4.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://determinationdata.com",
+      "description": "production (Cloudflare Pages + Worker)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "lattice",
+      "description": "Static hashed blind index. No auth."
+    },
+    {
+      "name": "badge",
+      "description": "Rendered SVG shield for a lattice token."
+    },
+    {
+      "name": "risk-desk",
+      "description": "Sample-tier name lookup (1,000 rows)."
+    },
+    {
+      "name": "agent",
+      "description": "Machine-discovery documents."
+    },
+    {
+      "name": "entity",
+      "description": "Edge-rendered public long-tail entity pages (schema.org Corporation)."
+    },
+    {
+      "name": "oem",
+      "description": "OEM API: zero-knowledge blind screen (sandbox + X-Strata-API-Key quota)."
+    },
+    {
+      "name": "mcp",
+      "description": "Remote MCP server (JSON-RPC 2.0 over Streamable HTTP)."
+    },
+    {
+      "name": "delta",
+      "description": "Statutory Delta Radar feeds (48h / 7d / 30d)."
+    },
+    {
+      "name": "sheets",
+      "description": "Excel / Google Sheets formula endpoint (plain text single cell, 10/IP/day free)."
+    },
+    {
+      "name": "ecosystem",
+      "description": "Ecosystem hub scorecards (aggregate statistics only; 64 JSON shards)."
+    },
+    {
+      "name": "benchmarks",
+      "description": "GEO state x seat statutory exposure benchmarks (300 pages)."
+    },
+    {
+      "name": "workpaper",
+      "description": "HTTP 402 Payment Required agent-commerce workpaper quote protocol."
+    },
+    {
+      "name": "lake",
+      "description": "Public Parquet statutory lake over HTTPS (Range + CORS)."
+    },
+    {
+      "name": "atlas",
+      "description": "State x NAICS-4 statutory exposure atlas (3,600 cells; real OSHA establishment statistics)."
+    },
+    {
+      "name": "sitemaps",
+      "description": "Dynamic XML sitemaps streamed from R2 (entities-1..5, ecosystem, atlas)."
+    },
+    {
+      "name": "feeds",
+      "description": "Seat-specific delta feeds (delta-p1..p6 RSS + JSON) and 48h master feed."
+    }
+  ],
+  "paths": {
+    "/blind-index/verify-index/{prefix}.json": {
+      "get": {
+        "tags": [
+          "lattice"
+        ],
+        "operationId": "getVerifyShard",
+        "summary": "One of 256 token shards",
+        "description": "Map of `token` → `[naics4, signal_tier, state]`. A token is the first 20 lower-case hex characters of the digest. Shards are static JSON, roughly 10 KB each.",
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "description": "First two hex characters of the lower-case digest.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{2}$"
+            },
+            "example": "a3"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shard contents (may be an empty object).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                        "description": "4-digit NAICS sector"
+                      },
+                      {
+                        "type": "integer",
+                        "enum": [
+                          1,
+                          2,
+                          3
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "description": "two-letter state or NA"
+                      }
+                    ]
+                  },
+                  "example": {
+                    "0f3c9a1d2b4e5f607182": [
+                      "2382",
+                      3,
+                      "TX"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Prefix outside 00–ff."
+          }
+        }
+      }
+    },
+    "/blind-index/openddr_blind_index.parquet": {
+      "get": {
+        "tags": [
+          "lattice"
+        ],
+        "operationId": "getFullLattice",
+        "summary": "Full lattice — 58,641 rows, 2,826,725 bytes",
+        "description": "Five columns: `ein_sha256_hash`, `naics_sector`, `state`, `signal_tier`, `openddr_verify_url`. ZSTD parquet. Readable straight from DuckDB via httpfs, or with pandas/pyarrow.",
+        "responses": {
+          "200": {
+            "description": "Parquet file.",
+            "content": {
+              "application/vnd.apache.parquet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blind-index/heavy-civil.parquet": {
+      "get": {
+        "tags": [
+          "lattice"
+        ],
+        "operationId": "getHeavyCivilSlice",
+        "summary": "NAICS 2382 slice — 1,388 rows, 67,053 bytes",
+        "description": "Same schema, filtered to heavy and civil engineering construction. The flagship asset point.",
+        "responses": {
+          "200": {
+            "description": "Parquet file.",
+            "content": {
+              "application/vnd.apache.parquet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/badge/{token}.svg": {
+      "get": {
+        "tags": [
+          "badge"
+        ],
+        "operationId": "getBadge",
+        "summary": "Tier-coloured shield for a lattice token",
+        "description": "Embeddable SVG, cacheable, CORS-open. Unknown tokens render a grey \"NOT IN LATTICE\" shield rather than a 404, so the badge never breaks a page layout.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{20}(\\.svg)?$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG shield.",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed token (still returns an SVG)."
+          }
+        }
+      }
+    },
+    "/api/slack/ddr": {
+      "post": {
+        "tags": [
+          "lattice"
+        ],
+        "operationId": "slackSlashDdr",
+        "summary": "Slack slash command — `/ddr <ein>`",
+        "description": "Stateless. Verifies the Slack signature when `SLACK_SIGNING_SECRET` is bound to the Pages project, parses the EIN out of `text`, hashes it server-side (the EIN is never echoed back), and returns Block Kit blocks.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "example": "123456789"
+                  },
+                  "user_name": {
+                    "type": "string"
+                  },
+                  "response_url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Block Kit payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "response_type": {
+                      "type": "string"
+                    },
+                    "blocks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No nine-digit EIN in `text`."
+          },
+          "401": {
+            "description": "Signature mismatch (only when a signing secret is bound)."
+          }
+        }
+      }
+    },
+    "/risk-desk/health": {
+      "get": {
+        "tags": [
+          "risk-desk"
+        ],
+        "operationId": "riskDeskHealth",
+        "summary": "Liveness — no upstream read",
+        "responses": {
+          "200": {
+            "description": "Small JSON document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "register_size": {
+                      "type": "integer"
+                    },
+                    "snapshot": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk-desk/v1/info": {
+      "get": {
+        "tags": [
+          "risk-desk"
+        ],
+        "operationId": "riskDeskInfo",
+        "summary": "Sample shape, column list and source URLs",
+        "responses": {
+          "200": {
+            "description": "JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk-desk/v1/lookup": {
+      "get": {
+        "tags": [
+          "risk-desk"
+        ],
+        "operationId": "riskDeskLookup",
+        "summary": "Substring name match against the 1,000-row sample",
+        "description": "Absence in the sample does not imply absence from the register — the sample is drawn by a stable hash.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "GEOTAB"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matches, newest late balance first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or malformed parameter."
+          }
+        }
+      }
+    },
+    "/risk-desk/v1/state/{state}": {
+      "get": {
+        "tags": [
+          "risk-desk"
+        ],
+        "operationId": "riskDeskState",
+        "summary": "Aggregate for one two-letter state",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            },
+            "example": "TX"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON aggregate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "operationId": "getLlmsTxt",
+        "summary": "llms.txt — agent-facing index of this site",
+        "responses": {
+          "200": {
+            "description": "text/plain; charset=utf-8",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/llms-full.txt": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "operationId": "getLlmsFull",
+        "summary": "Full machine-readable site map for LLM agents",
+        "responses": {
+          "200": {
+            "description": "text/plain",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/mcp.json": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "operationId": "getMcpManifest",
+        "summary": "MCP discovery document",
+        "responses": {
+          "200": {
+            "description": "JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sitemap.xml": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "operationId": "getSitemapIndex",
+        "summary": "Sitemap index (pages + data)",
+        "responses": {
+          "200": {
+            "description": "XML.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rss.xml": {
+      "get": {
+        "operationId": "getRssFeed",
+        "summary": "Statutory Data Desk RSS 2.0 feed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/atom.xml": {
+      "get": {
+        "operationId": "getAtomFeed",
+        "summary": "Statutory Data Desk Atom feed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/atom+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed.json": {
+      "get": {
+        "operationId": "getJsonFeed",
+        "summary": "Statutory Data Desk JSON Feed 1.1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/feed+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statutory-desk/pricing.html": {
+      "get": {
+        "operationId": "getStatutoryPricing",
+        "summary": "Statutory Data Desk PS-* pricing page (HTML)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statutory-desk/ps-pricing.json": {
+      "get": {
+        "operationId": "getStatutoryPricingJson",
+        "summary": "PS-* pricing SKU matrix (machine-readable JSON)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statutory-desk/catalog.jsonld": {
+      "get": {
+        "operationId": "getStatutoryCatalogJsonLd",
+        "summary": "schema.org DataCatalog + PS-* Offer ItemList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/delivery.html": {
+      "get": {
+        "summary": "Delivery policy — electronic delivery within 14 calendar days",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statutory-desk/invoice.html": {
+      "get": {
+        "summary": "Institutional invoice request & ACH/Fedwire settlement guide",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/entity/{slug}": {
+      "get": {
+        "tags": [
+          "entity"
+        ],
+        "operationId": "getEntity",
+        "summary": "Public long-tail entity record (edge-rendered HTML + schema.org Corporation JSON-LD)",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}-[a-z0-9-]{2,60}-[0-9a-f]{12}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML entity page with one statutory fact and a local WebCrypto blind-screen box.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not in the public long-tail index."
+          }
+        }
+      }
+    },
+    "/api/v1/oem": {
+      "get": {
+        "tags": [
+          "oem"
+        ],
+        "operationId": "getOemIndex",
+        "summary": "Machine-readable OEM API index (endpoints, plans, MCP, hash contract)",
+        "responses": {
+          "200": {
+            "description": "JSON API index.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/oem/sandbox/sample": {
+      "get": {
+        "tags": [
+          "oem"
+        ],
+        "operationId": "getOemSandboxSample",
+        "summary": "Keyless sandbox: 12 masked public-pool samples (20 requests / IP / day)",
+        "responses": {
+          "200": {
+            "description": "JSON sample.",
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          }
+        }
+      }
+    },
+    "/api/v1/oem/blind-screen": {
+      "post": {
+        "tags": [
+          "oem"
+        ],
+        "operationId": "postOemBlindScreen",
+        "summary": "Zero-knowledge blind screen: SHA-256 digests only (max 500 per call)",
+        "description": "digest = sha256_hex('STRATA_BLIND_V2_PUBLIC|K|' + key_type + '|' + normalize(value)); key_type in EIN, UEI, NAME. Sandbox: 20 calls/IP/day. Paid: header X-Strata-API-Key (hash-compared at the edge), quota 5,000/mo ($199) or 25,000/mo ($499).",
+        "headers": {
+          "X-Strata-API-Key": {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Paid OEM key; omit for sandbox."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "hashes"
+                ],
+                "properties": {
+                  "hashes": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched count + masked hits.",
+            "headers": {
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Strata-Scope": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request."
+          },
+          "401": {
+            "description": "Invalid API key."
+          },
+          "429": {
+            "description": "Rate limit exceeded."
+          }
+        }
+      }
+    },
+    "/feeds/delta-48h.json": {
+      "get": {
+        "tags": [
+          "delta"
+        ],
+        "operationId": "getDelta48h",
+        "summary": "Statutory delta radar: 48h masked items + 48h/7d/30d counts by state and sector",
+        "responses": {
+          "200": {
+            "description": "JSON delta feed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feeds/delta-48h.xml": {
+      "get": {
+        "tags": [
+          "delta"
+        ],
+        "operationId": "getDelta48hRss",
+        "summary": "Statutory delta radar RSS 2.0 (48h masked items)",
+        "responses": {
+          "200": {
+            "description": "RSS XML.",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/developers/oem-api-mcp.html": {
+      "get": {
+        "tags": [
+          "oem"
+        ],
+        "operationId": "getOemDocs",
+        "summary": "OEM API and remote MCP developer page",
+        "responses": {
+          "200": {
+            "description": "HTML.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statutory-desk/delta-webhook.html": {
+      "get": {
+        "tags": [
+          "delta"
+        ],
+        "operationId": "getDeltaRadar",
+        "summary": "Statutory delta radar visual page + webhook contract",
+        "responses": {
+          "200": {
+            "description": "HTML.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "operationId": "getMcpCard",
+        "summary": "Remote MCP server card (Streamable HTTP endpoint, tools list)",
+        "responses": {
+          "200": {
+            "description": "JSON server card.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "operationId": "postMcpRpc",
+        "summary": "MCP JSON-RPC 2.0 endpoint (initialize, tools/list, tools/call)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jsonrpc",
+                  "method"
+                ],
+                "properties": {
+                  "jsonrpc": {
+                    "const": "2.0"
+                  },
+                  "id": {},
+                  "method": {
+                    "type": "string"
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sheets/v1/check": {
+      "get": {
+        "tags": [
+          "sheets"
+        ],
+        "operationId": "getSheetsCheck",
+        "summary": "Single-line plain-text statutory hit check for spreadsheet formulas (IMPORTDATA / WEBSERVICE)",
+        "description": "Provide one of ein, uei, hash16 or name. Digest = sha256_hex('STRATA_BLIND_V2_PUBLIC|K|' + key_type + '|' + normalize(value)); lookup = first 16 hex chars. Free quota 10 lookups / IP / UTC day; 11th+ returns the PS-02 batch unlock line.",
+        "parameters": [
+          {
+            "name": "ein",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uei",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hash16",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plain-text line: STATUTORY HIT / CLEAR / FREE QUOTA REACHED",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or malformed identifier."
+          },
+          "503": {
+            "description": "Index temporarily unavailable."
+          }
+        }
+      }
+    },
+    "/ecosystem": {
+      "get": {
+        "tags": [
+          "ecosystem"
+        ],
+        "operationId": "getEcosystemIndex",
+        "summary": "Ecosystem hub scorecard index (4 types)",
+        "responses": {
+          "200": {
+            "description": "HTML index.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ecosystem/{type}/{slug}": {
+      "get": {
+        "tags": [
+          "ecosystem"
+        ],
+        "operationId": "getEcosystemHub",
+        "summary": "Ecosystem hub scorecard (19,596 hubs, 5 types; aggregate statistics only)",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cpa-auditor",
+                "benefit-broker",
+                "prime-contractor",
+                "multinational-parent",
+                "secured-lender"
+              ]
+            }
+          },
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+-[0-9a-f]{10}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Edge-rendered HTML scorecard with schema.org Organization JSON-LD.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown type or hub."
+          }
+        }
+      }
+    },
+    "/benchmarks/{slug}": {
+      "get": {
+        "tags": [
+          "benchmarks"
+        ],
+        "operationId": "getBenchmark",
+        "summary": "GEO benchmark page (state x seat P1..P6)",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}-p[1-6]$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML benchmark page with FAQPage + Dataset JSON-LD.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not in the public benchmark index."
+          }
+        }
+      }
+    },
+    "/api/v1/workpaper/{ref}": {
+      "get": {
+        "tags": [
+          "workpaper"
+        ],
+        "operationId": "getWorkpaperQuote",
+        "summary": "HTTP 402 quote for a locked statutory workpaper (agent-commerce)",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{2,48}$"
+            }
+          }
+        ],
+        "responses": {
+          "402": {
+            "description": "Payment Required. Link header rel=payment; JSON body with agent_message_to_user, quote (PS-00 $390 / PS-01 $2,450), next_action.",
+            "headers": {
+              "Link": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ref."
+          }
+        }
+      }
+    },
+    "/data/strata_statutory_radar_public_v26.parquet": {
+      "get": {
+        "tags": [
+          "lake"
+        ],
+        "operationId": "getParquetLake",
+        "summary": "Public Parquet statutory lake mirror (CF Pages static; hash-only core + public longtail facts)",
+        "responses": {
+          "200": {
+            "description": "Parquet file (supports Range requests).",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/badge/{type}/{id}": {
+      "get": {
+        "tags": [
+          "badge"
+        ],
+        "operationId": "getBadge",
+        "summary": "Dynamic SVG badge (/api/badge/fp/<64-hex digest>.svg or /api/badge/seat/p1..p6.svg)",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fp",
+                "digest",
+                "entity",
+                "seat"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SVG badge.",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed digest or unknown type."
+          }
+        }
+      }
+    },
+    "/opensearch.xml": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "operationId": "getOpenSearch",
+        "summary": "OpenSearch description document",
+        "responses": {
+          "200": {
+            "description": "XML",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/developers/duckdb-parquet-lake.html": {
+      "get": {
+        "tags": [
+          "lake"
+        ],
+        "operationId": "getDuckDbLakeDocs",
+        "summary": "DuckDB / Parquet remote query documentation",
+        "responses": {
+          "200": {
+            "description": "HTML docs.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools/excel-sheets-screener.html": {
+      "get": {
+        "tags": [
+          "sheets"
+        ],
+        "operationId": "getSheetsDocs",
+        "summary": "Excel / Google Sheets live screener landing page + template downloads",
+        "responses": {
+          "200": {
+            "description": "HTML docs.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lake/{file}": {
+      "get": {
+        "tags": [
+          "lake"
+        ],
+        "operationId": "getLakeFile",
+        "summary": "Parquet lake gateway: HTTP Range -> 206 + CORS *, streams from the public R2 bucket (v26 21,557 rows; v27 250,000 rows)",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "strata_statutory_radar_public_v26.parquet",
+                "strata_statutory_radar_public_v27.parquet"
+              ]
+            }
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full Parquet file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Partial content (byte range).",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown file."
+          }
+        }
+      }
+    },
+    "/atlas/{slug}": {
+      "get": {
+        "tags": [
+          "atlas"
+        ],
+        "operationId": "getAtlasCell",
+        "summary": "Jurisdiction x NAICS-4 enforcement atlas cell (3,600 pages; Dataset + FAQPage JSON-LD)",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z]{2}-[0-9]{4}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML atlas page with Dataset + FAQPage JSON-LD.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cell not in atlas."
+          }
+        }
+      }
+    },
+    "/sitemaps/{name}": {
+      "get": {
+        "tags": [
+          "sitemaps"
+        ],
+        "operationId": "getDynamicSitemap",
+        "summary": "Dynamic XML sitemap (entities-1..5, ecosystem, atlas)",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "entities-1",
+                "entities-2",
+                "entities-3",
+                "entities-4",
+                "entities-5",
+                "ecosystem",
+                "atlas"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "urlset XML (<= 40,000 URLs).",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown sitemap."
+          }
+        }
+      }
+    },
+    "/feeds/delta-p{seat}.xml": {
+      "get": {
+        "tags": [
+          "feeds"
+        ],
+        "operationId": "getSeatDeltaRss",
+        "summary": "Seat-specific delta RSS (p1..p6)",
+        "parameters": [
+          {
+            "name": "seat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RSS 2.0 feed.",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feeds/delta-p{seat}.json": {
+      "get": {
+        "tags": [
+          "feeds"
+        ],
+        "operationId": "getSeatDeltaJson",
+        "summary": "Seat-specific delta JSON (p1..p6)",
+        "parameters": [
+          {
+            "name": "seat",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON delta document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
