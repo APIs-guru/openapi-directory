@@ -1,0 +1,1246 @@
+openapi: 3.1.0
+info:
+  title: FMCSA CarrierFeed API
+  description: >-
+    Daily feed of newly authorized US DOT / FMCSA motor carrier authorities from
+    the official FMCSA Company Census dataset (Socrata az4n-8mr2), refreshed
+    every 12 hours. Covers US DOT numbers, legal and DBA names, physical address,
+    phone, email, company officer, power units, trucks, drivers, fleet tier,
+    Hazmat flag, cargo classes, operation class and authority add date across
+    all 50 US states plus DC. Free preview, sample CSV and USDOT lookup need no
+    API key. Starter ($149/mo) and Pro ($299/mo) API keys unlock unmasked
+    contacts and up to 1,000 rows per call through REST, CSV, JSON and NDJSON.
+  version: 1.0.0
+  contact:
+    name: FMCSA CarrierFeed
+    url: https://fmcsa.listingrail.com
+    email: research@listingrail.com
+  license:
+    name: Commercial API - FMCSA CarrierFeed Terms of Service
+    url: https://fmcsa.listingrail.com/terms
+  x-providerName: fmcsa.listingrail.com
+  x-apisguru-categories:
+  - transport
+  - open_data
+  x-logo:
+    url: https://fmcsa.listingrail.com/favicon.ico
+    backgroundColor: '#141413'
+    altText: FMCSA CarrierFeed
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/benthepythondev00/fmcsa-carrierfeed-openapi/main/openapi.yaml
+    version: '3.1'
+  - format: openapi
+    url: https://fmcsa.listingrail.com/openapi.json
+    version: '3.1'
+servers:
+- url: https://fmcsa.listingrail.com
+  description: Production
+externalDocs:
+  description: FMCSA CarrierFeed product page, pricing and free samples
+  url: https://fmcsa.listingrail.com
+tags:
+- name: Discovery
+  description: Service health and live feed statistics.
+- name: Carriers
+  description: Newly authorized US DOT motor carrier records and USDOT lookups.
+- name: Free Samples
+  description: No-key preview JSON, CSV samples and USDOT lookup.
+- name: Export
+  description: Full unredacted CSV, JSON and NDJSON exports for API-key holders.
+- name: MCP
+  description: Streamable HTTP Model Context Protocol endpoint.
+paths:
+  /health:
+    get:
+      tags:
+      - Discovery
+      summary: Service health check
+      operationId: getHealth
+      description: Returns service status, active carrier count, states covered and
+        the latest authority add date.
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          description: Rate limit exceeded
+  /api/stats:
+    get:
+      tags:
+      - Discovery
+      summary: Get live feed statistics
+      operationId: getStats
+      description: Returns live counts of tracked carriers, recent authorities, state
+        coverage, contact fill rates, fleet tiers, current plans and the last ingest
+        run. Free, no API key.
+      security: []
+      responses:
+        '200':
+          description: Live feed statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsResponse'
+        '429':
+          description: Rate limit exceeded
+  /api/preview:
+    get:
+      tags:
+      - Free Samples
+      summary: Preview newly authorized motor carriers
+      operationId: previewCarriers
+      description: Free preview of recent newly authorized motor carriers with masked
+        phone, email and officer fields. Filter by state, fleet tier, cargo, authority
+        class, recency or free text. No API key required.
+      security: []
+      parameters:
+      - name: state
+        in: query
+        required: false
+        description: Two-letter US state code (e.g. TX, CA, FL) or all.
+        schema:
+          type: string
+          default: all
+      - name: fleet_tier
+        in: query
+        required: false
+        description: Fleet size tier filter.
+        schema:
+          type: string
+          enum:
+          - all
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          default: all
+      - name: cargo
+        in: query
+        required: false
+        description: Cargo classification substring (e.g. Hazmat, Refrigerated, General
+          Freight) or all.
+        schema:
+          type: string
+          default: all
+      - name: authority_class
+        in: query
+        required: false
+        description: Filter by authorized for-hire or private property carriers.
+        schema:
+          type: string
+          enum:
+          - all
+          - for_hire
+          - private
+          default: all
+      - name: days
+        in: query
+        required: false
+        description: Only return carriers added within the last N days (1 to 365).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 365
+      - name: search
+        in: query
+        required: false
+        description: Free-text filter matching USDOT number, legal name, DBA name,
+          city or company officer.
+        schema:
+          type: string
+          default: ''
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to return (default 25, maximum 60).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 60
+          default: 25
+      responses:
+        '200':
+          description: Preview rows with masked contact fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/sample.csv:
+    get:
+      tags:
+      - Free Samples
+      summary: Download free sample CSV
+      operationId: downloadSampleCsv
+      description: Returns recent newly authorized carriers as CSV (default 5 rows,
+        maximum 25), including phone, email, officer and address columns. Free, no
+        API key required. Optional state filter (two-letter US state code or all).
+      security: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to return (default 5, maximum 25).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 25
+          default: 5
+      - name: state
+        in: query
+        required: false
+        description: Two-letter US state code (e.g. TX, CA, FL) or all.
+        schema:
+          type: string
+          default: all
+      responses:
+        '200':
+          description: CSV sample rows
+          content:
+            text/csv:
+              schema:
+                type: string
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /states/{state_slug}/sample.csv:
+    get:
+      tags:
+      - Free Samples
+      summary: Download free state sample CSV
+      operationId: downloadStateSampleCsv
+      description: Returns 5 recent newly authorized carriers for one US state as
+        CSV. Free, no API key required. State slugs match the product directory pages
+        such as texas, california, florida or new-york.
+      security: []
+      parameters:
+      - name: state_slug
+        in: path
+        required: true
+        description: Lowercase US state slug (e.g. texas, california, new-york).
+        schema:
+          type: string
+      responses:
+        '200':
+          description: CSV sample rows for the state
+          content:
+            text/csv:
+              schema:
+                type: string
+        '404':
+          description: Unknown US state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/usdot/{dot_number}:
+    get:
+      tags:
+      - Free Samples
+      summary: Look up a carrier by USDOT number
+      operationId: lookupUsdot
+      description: Returns one motor carrier by USDOT number with masked phone, email
+        and officer fields. Free, no API key required. Returns 404 when the USDOT
+        number is not in the live feed.
+      security: []
+      parameters:
+      - name: dot_number
+        in: path
+        required: true
+        description: Numeric USDOT number (e.g. 5320600).
+        schema:
+          type: string
+          pattern: '^\d+$'
+      responses:
+        '200':
+          description: Carrier preview record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsdotResponse'
+        '404':
+          description: USDOT carrier not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/v1/carriers:
+    get:
+      tags:
+      - Carriers
+      summary: List newly authorized motor carriers
+      operationId: listCarriers
+      description: Returns unredacted motor carrier records for the authenticated Starter
+        or Pro plan with state, fleet tier, cargo, authority class, recency and free-text
+        filters. Pass the API key in X-API-Key or the api_key query parameter.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        description: Paid Starter or Pro API key passed as a query parameter.
+        schema:
+          type: string
+      - name: X-API-Key
+        in: header
+        required: false
+        description: Paid Starter or Pro API key passed as a header.
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        description: Two-letter US state code (e.g. TX, CA, FL) or all.
+        schema:
+          type: string
+          default: all
+      - name: fleet_tier
+        in: query
+        required: false
+        description: Fleet size tier filter.
+        schema:
+          type: string
+          enum:
+          - all
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          default: all
+      - name: cargo
+        in: query
+        required: false
+        description: Cargo classification substring (e.g. Hazmat, Refrigerated, General
+          Freight) or all.
+        schema:
+          type: string
+          default: all
+      - name: authority_class
+        in: query
+        required: false
+        description: Filter by authorized for-hire or private property carriers.
+        schema:
+          type: string
+          enum:
+          - all
+          - for_hire
+          - private
+          default: all
+      - name: days
+        in: query
+        required: false
+        description: Only return carriers added within the last N days (1 to 365).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 365
+      - name: search
+        in: query
+        required: false
+        description: Free-text filter matching USDOT number, legal name, DBA name,
+          city or company officer.
+        schema:
+          type: string
+          default: ''
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to return (default 100, maximum 1,000).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+      - name: offset
+        in: query
+        required: false
+        description: Number of rows to skip for pagination.
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Unredacted carrier records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarrierListResponse'
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Solo CSV plan cannot access the REST carriers endpoint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/export.csv:
+    get:
+      tags:
+      - Export
+      summary: Export motor carriers as CSV
+      operationId: exportCarriersCsv
+      description: Returns unredacted carrier rows as CSV for Starter, Pro and Solo
+        CSV API keys, with state, fleet tier, cargo and recency filters. Pass the
+        API key in X-API-Key or the api_key query parameter.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        description: Paid API key passed as a query parameter.
+        schema:
+          type: string
+      - name: X-API-Key
+        in: header
+        required: false
+        description: Paid API key passed as a header.
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        description: Two-letter US state code (e.g. TX, CA, FL) or all.
+        schema:
+          type: string
+          default: all
+      - name: fleet_tier
+        in: query
+        required: false
+        description: Fleet size tier filter.
+        schema:
+          type: string
+          enum:
+          - all
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          default: all
+      - name: cargo
+        in: query
+        required: false
+        description: Cargo classification substring (e.g. Hazmat, Refrigerated, General
+          Freight) or all.
+        schema:
+          type: string
+          default: all
+      - name: days
+        in: query
+        required: false
+        description: Only return carriers added within the last N days (1 to 365).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 365
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to export (default 1,000, maximum 5,000).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5000
+          default: 1000
+      responses:
+        '200':
+          description: CSV export of carrier rows
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/export.json:
+    get:
+      tags:
+      - Export
+      summary: Export motor carriers as JSON
+      operationId: exportCarriersJson
+      description: Returns unredacted carrier records as JSON for Starter and Pro
+        API keys, with state, fleet tier, cargo and recency filters. Pass the API
+        key in X-API-Key or the api_key query parameter.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        description: Paid Starter or Pro API key passed as a query parameter.
+        schema:
+          type: string
+      - name: X-API-Key
+        in: header
+        required: false
+        description: Paid Starter or Pro API key passed as a header.
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        description: Two-letter US state code (e.g. TX, CA, FL) or all.
+        schema:
+          type: string
+          default: all
+      - name: fleet_tier
+        in: query
+        required: false
+        description: Fleet size tier filter.
+        schema:
+          type: string
+          enum:
+          - all
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          default: all
+      - name: cargo
+        in: query
+        required: false
+        description: Cargo classification substring (e.g. Hazmat, Refrigerated, General
+          Freight) or all.
+        schema:
+          type: string
+          default: all
+      - name: days
+        in: query
+        required: false
+        description: Only return carriers added within the last N days (1 to 365).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 365
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to export (default 1,000, maximum 5,000).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5000
+          default: 1000
+      responses:
+        '200':
+          description: JSON export of carrier rows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarrierListResponse'
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Solo CSV plan cannot export JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/export.ndjson:
+    get:
+      tags:
+      - Export
+      summary: Export motor carriers as NDJSON
+      operationId: exportCarriersNdjson
+      description: Returns unredacted carrier records as newline-delimited JSON for
+        Starter and Pro API keys, with state and fleet tier filters. Pass the API
+        key in X-API-Key or the api_key query parameter.
+      security:
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+      parameters:
+      - name: api_key
+        in: query
+        required: false
+        description: Paid Starter or Pro API key passed as a query parameter.
+        schema:
+          type: string
+      - name: X-API-Key
+        in: header
+        required: false
+        description: Paid Starter or Pro API key passed as a header.
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        description: Two-letter US state code (e.g. TX, CA, FL) or all.
+        schema:
+          type: string
+          default: all
+      - name: fleet_tier
+        in: query
+        required: false
+        description: Fleet size tier filter.
+        schema:
+          type: string
+          enum:
+          - all
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          default: all
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to export (default 1,000, maximum 5,000).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5000
+          default: 1000
+      responses:
+        '200':
+          description: Newline-delimited JSON carrier rows
+          content:
+            application/x-ndjson:
+              schema:
+                type: string
+        '401':
+          description: Missing or invalid API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Solo CSV plan cannot export NDJSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /mcp:
+    post:
+      tags:
+      - MCP
+      summary: Remote MCP JSON-RPC endpoint
+      operationId: mcpJsonRpc
+      description: >-
+        Streamable HTTP MCP server exposing five read-only tools:
+        search_new_authorities, lookup_usdot, get_state_carrier_summary,
+        list_states_coverage and get_feed_stats. Free preview without a key (up to
+        15 rows, masked contacts); pass a Starter or Pro API key as Authorization
+        Bearer, X-API-Key or api_key for unmasked rows and up to 100 rows per call.
+      security:
+      - {}
+      - ApiKeyHeader: []
+      - ApiKeyQuery: []
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: JSON-RPC 2.0 request payload for one MCP tool call.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpRpcRequest'
+      responses:
+        '200':
+          description: JSON-RPC 2.0 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpRpcResponse'
+        '400':
+          description: Invalid JSON-RPC request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpRpcResponse'
+  /.well-known/mcp/server-card.json:
+    get:
+      tags:
+      - MCP
+      summary: Get MCP server discovery card
+      operationId: getMcpServerCard
+      description: Returns server metadata, transport endpoint, optional API-key authentication
+        schemes, capabilities, the five MCP tool schemas and live feed counts.
+      security: []
+      responses:
+        '200':
+          description: MCP server card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerCard'
+        '429':
+          description: Rate limit exceeded
+components:
+  securitySchemes:
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Paid Starter or Pro API key from the FMCSA CarrierFeed subscriber portal.
+    ApiKeyQuery:
+      type: apiKey
+      in: query
+      name: api_key
+      description: Paid Starter or Pro API key passed as a query parameter.
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: MCP-only bearer token carrying the same paid API key.
+  schemas:
+    ErrorResponse:
+      type: object
+      description: Error payload returned by the API.
+      required:
+      - detail
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message.
+    HTTPValidationError:
+      type: object
+      description: FastAPI request validation error.
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+    ValidationError:
+      type: object
+      description: One validation failure.
+      required:
+      - loc
+      - msg
+      - type
+      properties:
+        loc:
+          type: array
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+        type:
+          type: string
+        input:
+          description: Value that failed validation.
+        ctx:
+          type: object
+          additionalProperties: true
+    HealthResponse:
+      type: object
+      description: Service health and live feed counts.
+      required:
+      - status
+      - service
+      - carriers
+      - new_authorities
+      - states_covered
+      - latest_add_date
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: fmcsa-carrierfeed
+        checkout_mode:
+          type: string
+          example: stripe
+        welcome_email_configured:
+          type: boolean
+        carriers:
+          type: integer
+          example: 7406
+        new_authorities:
+          type: integer
+          example: 7406
+        states_covered:
+          type: integer
+          example: 51
+        pseo_pages:
+          type: integer
+          example: 51
+        latest_add_date:
+          type: string
+          format: date
+          example: '2026-12-16'
+    StateCount:
+      type: object
+      description: Carrier count for one US state.
+      required:
+      - state
+      - count
+      properties:
+        state:
+          type: string
+          example: TX
+        count:
+          type: integer
+          example: 821
+    Plan:
+      type: object
+      description: Public subscription plan.
+      properties:
+        id:
+          type: string
+          example: starter
+        name:
+          type: string
+          example: Starter (Annual Prepaid)
+        price_usd:
+          type: integer
+          example: 1490
+        price_cents:
+          type: integer
+          example: 149000
+        interval:
+          type: string
+          example: year
+        billing_period:
+          type: string
+          example: yr
+        annual_savings_usd:
+          type: integer
+        monthly_equiv_usd:
+          type: integer
+        monthly_limit:
+          type: integer
+        features:
+          type: array
+          items:
+            type: string
+    StatsResponse:
+      type: object
+      description: Live feed statistics and current plans.
+      required:
+      - carriers
+      - new_authorities
+      - states_covered
+      - latest_add_date
+      properties:
+        carriers:
+          type: integer
+          example: 7406
+        new_authorities:
+          type: integer
+          example: 7406
+        recent_24h:
+          type: integer
+          example: 458
+        recent_7d:
+          type: integer
+          example: 2486
+        states_covered:
+          type: integer
+          example: 51
+        total_power_units:
+          type: integer
+          example: 94088
+        with_phone:
+          type: integer
+          example: 7406
+        with_email:
+          type: integer
+          example: 7395
+        latest_mcs150_date:
+          type: string
+          example: '2026-12-16'
+        last_successful_ingest_at:
+          type: string
+          format: date-time
+        latest_add_date:
+          type: string
+          example: '2026-12-16'
+        top_states:
+          type: array
+          items:
+            $ref: '#/components/schemas/StateCount'
+        fleet_tiers:
+          type: object
+          additionalProperties:
+            type: integer
+        last_ingest:
+          type: object
+          additionalProperties: true
+          description: Latest ingest run summary, or null when none has run.
+        checkout_mode:
+          type: string
+          example: stripe
+        pseo_pages:
+          type: integer
+          example: 51
+        state_counts:
+          type: object
+          additionalProperties:
+            type: integer
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+    CarrierPreview:
+      type: object
+      description: Motor carrier record with masked contact fields.
+      required:
+      - dot_number
+      - legal_name
+      - status_code
+      - phy_state
+      - add_date
+      properties:
+        dot_number:
+          type: string
+          example: '5320600'
+        legal_name:
+          type: string
+          example: FRESCO FOOD SERVICE LLC
+        dba_name:
+          type: string
+          example: ''
+        status_code:
+          type: string
+          example: A
+        phy_city:
+          type: string
+          example: VILLA RICA
+        phy_state:
+          type: string
+          example: GA
+        phy_zip:
+          type: string
+          example: 30180-7376
+        power_units:
+          type: integer
+          example: 3
+        truck_units:
+          type: integer
+          example: 1
+        total_drivers:
+          type: integer
+          example: 8
+        fleet_tier:
+          type: string
+          enum:
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          example: small_fleet
+        hm_ind:
+          type: string
+          example: N
+        cargo_types:
+          type: array
+          items:
+            type: string
+          example:
+          - Fresh Produce
+          - General Freight
+        operation_class:
+          type: string
+          example: AUTHORIZED FOR HIRE;EXEMPT FOR HIRE
+        add_date:
+          type: string
+          example: '2026-12-16'
+        mcs150_date:
+          type: string
+          example: ''
+        is_new_authority:
+          type: boolean
+          example: true
+        phone_masked:
+          type: string
+          example: (470) ***-3727
+        email_masked:
+          type: string
+          example: fre***@gmail.com
+        officer_masked:
+          type: string
+          example: JARY B.
+        has_phone:
+          type: boolean
+          example: true
+        has_email:
+          type: boolean
+          example: true
+        has_officer:
+          type: boolean
+          example: true
+    Carrier:
+      type: object
+      description: Full motor carrier record returned to paid API-key holders.
+      required:
+      - dot_number
+      - legal_name
+      - status_code
+      - phy_state
+      - add_date
+      properties:
+        dot_number:
+          type: string
+          example: '5320600'
+        legal_name:
+          type: string
+          example: FRESCO FOOD SERVICE LLC
+        dba_name:
+          type: string
+          example: ''
+        status_code:
+          type: string
+          example: A
+        carrier_operation:
+          type: string
+          description: Raw FMCSA carrier operation code.
+          example: ''
+        operation_class:
+          type: string
+          example: AUTHORIZED FOR HIRE;EXEMPT FOR HIRE
+        phy_street:
+          type: string
+          example: 142 HUNTERS LAKE DR
+        phy_city:
+          type: string
+          example: VILLA RICA
+        phy_state:
+          type: string
+          example: GA
+        phy_zip:
+          type: string
+          example: 30180-7376
+        phy_country:
+          type: string
+          example: US
+        phone:
+          type: string
+          example: (470) 658-3727
+        email_address:
+          type: string
+          format: email
+          example: frescofoodservice26@gmail.com
+        company_officer:
+          type: string
+          example: JARY BARTLETT
+        power_units:
+          type: integer
+          example: 3
+        truck_units:
+          type: integer
+          example: 1
+        total_drivers:
+          type: integer
+          example: 8
+        fleetsize_code:
+          type: string
+          example: ''
+        fleet_tier:
+          type: string
+          enum:
+          - owner_operator
+          - small_fleet
+          - mid_size
+          - enterprise
+          example: small_fleet
+        hm_ind:
+          type: string
+          example: N
+        cargo_types:
+          type: array
+          items:
+            type: string
+          example:
+          - Fresh Produce
+          - Grain / Feed / Hay
+          - Meat
+        add_date:
+          type: string
+          example: '2026-12-16'
+        mcs150_date:
+          type: string
+          example: ''
+        is_new_authority:
+          type: boolean
+          example: true
+        first_seen_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+    PreviewResponse:
+      type: object
+      description: Free preview response.
+      required:
+      - count
+      - carriers
+      properties:
+        count:
+          type: integer
+          example: 1
+        carriers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CarrierPreview'
+    UsdotResponse:
+      type: object
+      description: USDOT lookup response with a masked contact carrier.
+      required:
+      - ok
+      - carrier
+      properties:
+        ok:
+          type: boolean
+          example: true
+        carrier:
+          $ref: '#/components/schemas/CarrierPreview'
+    CarrierListResponse:
+      type: object
+      description: Paid API response with unredacted carrier rows.
+      required:
+      - plan
+      - count
+      - carriers
+      properties:
+        plan:
+          type: string
+          example: starter_annual
+        count:
+          type: integer
+          example: 100
+        carriers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Carrier'
+    McpRpcRequest:
+      type: object
+      description: JSON-RPC 2.0 request for one MCP tool call.
+      required:
+      - jsonrpc
+      - method
+      properties:
+        jsonrpc:
+          type: string
+          const: '2.0'
+        id:
+          oneOf:
+          - type: string
+          - type: integer
+          - type: 'null'
+        method:
+          type: string
+          description: MCP method such as tools/list or tools/call.
+          example: tools/list
+        params:
+          type: object
+          additionalProperties: true
+    McpRpcResponse:
+      type: object
+      description: JSON-RPC 2.0 response from the MCP server.
+      properties:
+        jsonrpc:
+          type: string
+          example: '2.0'
+        id:
+          oneOf:
+          - type: string
+          - type: integer
+          - type: 'null'
+        result:
+          type: object
+          additionalProperties: true
+        error:
+          type: object
+          additionalProperties: true
+    McpTool:
+      type: object
+      description: One MCP tool declaration.
+      required:
+      - name
+      - description
+      - inputSchema
+      properties:
+        name:
+          type: string
+          example: search_new_authorities
+        description:
+          type: string
+        inputSchema:
+          type: object
+          additionalProperties: true
+    McpServerCard:
+      type: object
+      description: MCP discovery card with server metadata, authentication and tools.
+      properties:
+        serverInfo:
+          type: object
+          additionalProperties: true
+        transport:
+          type: object
+          additionalProperties: true
+        authentication:
+          type: object
+          additionalProperties: true
+        capabilities:
+          type: object
+          additionalProperties: true
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/McpTool'
+        stats:
+          type: object
+          additionalProperties: true
+x-apisguru-categories:
+- transport
+- open_data
+x-providerName: fmcsa.listingrail.com
+x-logo:
+  url: https://fmcsa.listingrail.com/favicon.ico
+  backgroundColor: '#141413'
+  altText: FMCSA CarrierFeed
