@@ -1,0 +1,1146 @@
+openapi: 3.1.0
+info:
+  title: FeedRail B2B Data Feeds API
+  version: 1.0.0
+  description: 'Keyless public API for FeedRail managed B2B data feeds: normalized PropTech rental and sale listings, US FMCSA
+    motor carrier authorities and DACH price, inventory and tariff rows. Free sample endpoints return up to 50 rows per call
+    with no API key. Live metrics, canonical plans and self-serve Stripe Checkout (monthly or annual with 2 months free) are
+    documented here as well. Paid managed feed delivery (API key, webhook, S3, CSV, warehouse) is provisioned after checkout.'
+  contact:
+    name: FeedRail
+    url: https://getfeedrail.com
+    email: ben@listingrail.com
+  license:
+    name: FeedRail Terms of Service
+    url: https://getfeedrail.com/terms
+  x-providerName: getfeedrail.com
+  x-apisguru-categories:
+  - open_data
+  - business
+  - real_estate
+  x-logo:
+    url: https://getfeedrail.com/favicon.ico
+    backgroundColor: '#0B1220'
+    altText: FeedRail B2B Data Feeds
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/benthepythondev00/feedrail-starter/main/openapi/feedrail.openapi.yaml
+    version: '3.1'
+servers:
+- url: https://getfeedrail.com
+  description: Production
+externalDocs:
+  description: FeedRail product page, samples, comparison and self-serve plans
+  url: https://getfeedrail.com
+tags:
+- name: Discovery
+  description: Service health, live feed metrics and canonical plans.
+- name: Samples
+  description: Keyless live sample JSON and CSV endpoints.
+- name: Intake
+  description: Sample requests and async custom feed specs.
+- name: Checkout
+  description: Self-serve Stripe Checkout session creation.
+security: []
+paths:
+  /health:
+    get:
+      tags:
+      - Discovery
+      summary: Service health check
+      operationId: getHealth
+      description: Returns API process status and the current UTC time. Free, no API key, no rate limit for normal use.
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                ok: true
+                service: feedrail-b2b
+                time: '2026-12-19T21:59:06Z'
+  /api/metrics:
+    get:
+      tags:
+      - Discovery
+      summary: Get live feed metrics
+      operationId: getMetrics
+      description: Returns live row counts for PropTech listings, FMCSA carriers and DACH feeds plus the published SLA and
+        proof ETA. Free, no API key.
+      security: []
+      responses:
+        '200':
+          description: Live feed metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+              example:
+                proptech_listings: 93993
+                proptech_portals: 15
+                freight_carriers: 8229
+                freight_new_authorities: 8229
+                dach_feeds_active: 14
+                sla_uptime: 99.5%
+                async_proof_eta_hours: 24
+                updated_at: '2026-12-19T21:59:05Z'
+  /api/plans:
+    get:
+      tags:
+      - Discovery
+      summary: List self-serve plans and prices
+      operationId: getPlans
+      description: Returns the canonical plan table used by Stripe Checkout. Annual plans equal 10 monthly payments (2 months
+        free). Filter by vertical when needed.
+      security: []
+      parameters:
+      - name: vertical
+        in: query
+        required: false
+        description: Optional vertical filter. Omit for all plans.
+        schema:
+          type: string
+          enum:
+          - proptech
+          - freight
+          - dach
+      responses:
+        '200':
+          description: Canonical plan list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlansResponse'
+              example:
+                plans:
+                - id: freight_feed_monthly
+                  vertical: freight
+                  name: FeedRail Freight - Daily FMCSA Authority Feed (Monthly)
+                  unit_amount: 75000
+                  currency: usd
+                  interval: month
+                  display: $750/mo
+                  deliverable: Daily new US DOT/MC authorities, fleet size, cargo types, officer contact & phone via clean
+                    CSV, JSON API, or HubSpot/CRM webhook.
+  /api/samples/{vertical}:
+    get:
+      tags:
+      - Samples
+      summary: Fetch a keyless live sample
+      operationId: getSamples
+      description: Returns up to 50 live rows from the chosen vertical with no API key and no signup. Use format=csv for a
+        CSV download. Filters fall back to unfiltered rows on the server when nothing matches, so check the returned rows
+        before assuming a filter applied.
+      security: []
+      parameters:
+      - name: vertical
+        in: path
+        required: true
+        description: Feed vertical.
+        schema:
+          type: string
+          enum:
+          - proptech
+          - freight
+          - dach
+      - name: filter
+        in: query
+        required: false
+        description: 'Proptech: portal, country or city. Freight: two-letter US state code. DACH: feed_type or portal.'
+        schema:
+          type: string
+          default: ''
+      - name: segment
+        in: query
+        required: false
+        description: 'Freight only: insurance or factoring.'
+        schema:
+          type: string
+          enum:
+          - insurance
+          - factoring
+      - name: limit
+        in: query
+        required: false
+        description: Rows to return.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+      - name: format
+        in: query
+        required: false
+        description: json returns the envelope; csv downloads a CSV file.
+        schema:
+          type: string
+          enum:
+          - json
+          - csv
+          default: json
+      - name: session_id
+        in: query
+        required: false
+        description: Optional caller session id for CSV download telemetry.
+        schema:
+          type: string
+          maxLength: 64
+          default: ''
+      responses:
+        '200':
+          description: Live sample in the requested format.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/ProptechSampleResponse'
+                - $ref: '#/components/schemas/FreightSampleResponse'
+                - $ref: '#/components/schemas/DachSampleResponse'
+              examples:
+                proptech:
+                  summary: PropTech sample
+                  value:
+                    total_listings: 93993
+                    sources:
+                    - source: idealista
+                      n: 6126
+                    rows:
+                    - source: idealista
+                      kind: rent
+                      address: Apartamento T2
+                      city: Benfica
+                      region: Lisboa
+                      postal_code: null
+                      country: PT
+                      price: 1500.0
+                      currency: EUR
+                      price_period: month
+                      beds: 2.0
+                      baths: 1.0
+                      area: 108.0
+                      area_unit: sqm
+                      property_type: flat
+                      listed_at: null
+                      url: https://www.idealista.pt/imovel/35543071/
+                freight:
+                  summary: Freight sample
+                  value:
+                    total_carriers: 8229
+                    new_authorities: 8229
+                    rows:
+                    - dot_number: '9328824'
+                      legal_name: JD MULTI SERVICE ENTERPRISE LLC
+                      dba_name: ''
+                      phy_city: MACEDON
+                      phy_state: NY
+                      phy_zip: 14502-9359
+                      phone: (585) 284-4701
+                      email_address: joe@jdmse.org
+                      company_officer: JOSEPH DEFAZIO
+                      power_units: 2
+                      total_drivers: 4
+                      fleet_tier: small_fleet
+                      operation_class: PRIVATE PROPERTY
+                      cargo_json: '["Building Materials", "Construction"]'
+                      add_date: '2026-12-18'
+                      is_new_authority: 1
+                dach:
+                  summary: DACH sample
+                  value:
+                    feeds_active: 14
+                    coverage: DE / AT / CH (Live Scraped)
+                    updated_at: '2026-12-19T05:35:01Z'
+                    rows:
+                    - feed_type: ecommerce_price_monitor
+                      portal: idealo.de
+                      sku_or_ean: '4242005285082'
+                      category: Haushalt & Kueche
+                      title: Bosch PUE611BB5E
+                      best_price_eur: 265.0
+                      prev_price_eur: 359.0
+                      delta_pct: -26.2
+                      merchants_count: 7
+                      in_stock: true
+                      url: https://www.idealo.de/preisvergleich/OffersOfProduct/201961047_-pue611bb5e-bosch.html
+                      captured_at: '2026-12-19T05:35:01Z'
+            text/csv:
+              schema:
+                type: string
+              example: |
+                dot_number,legal_name,phy_state
+                9328824,JD MULTI SERVICE ENTERPRISE LLC,NY
+        '404':
+          description: Unknown vertical
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/sample-request:
+    post:
+      tags:
+      - Intake
+      summary: Request an emailed sample and live download links
+      operationId: requestSample
+      description: Stores the sample request, emails CSV and JSON download links through Resend and returns both signed URLs.
+        Example.com addresses are accepted for testing but no email is delivered to them.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SampleRequest'
+            example:
+              email: buyer@example.com
+              company: Acme Realty
+              vertical: freight
+              buyer_role: insurance
+              filter_query: TX
+      responses:
+        '200':
+          description: Sample links created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SampleRequestResponse'
+              example:
+                ok: true
+                download_csv: https://getfeedrail.com/api/download/TOKEN?format=csv
+                download_json: https://getfeedrail.com/api/download/TOKEN?format=json
+                email_sent: true
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/download/{token}:
+    get:
+      tags:
+      - Samples
+      summary: Download a requested sample by token
+      operationId: downloadSample
+      description: Serves the sample tied to a token from POST /api/sample-request as CSV (default) or JSON. Each call increments
+        the download counter.
+      security: []
+      parameters:
+      - name: token
+        in: path
+        required: true
+        description: Token returned in the sample-request download URLs.
+        schema:
+          type: string
+      - name: format
+        in: query
+        required: false
+        description: csv downloads a CSV file; json returns the JSON envelope.
+        schema:
+          type: string
+          enum:
+          - json
+          - csv
+          default: csv
+      responses:
+        '200':
+          description: Sample document or CSV file.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DownloadResponse'
+            text/csv:
+              schema:
+                type: string
+              example: |
+                dot_number,legal_name,phy_state
+                9328824,JD MULTI SERVICE ENTERPRISE LLC,NY
+        '404':
+          description: Sample token not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/async-spec:
+    post:
+      tags:
+      - Intake
+      summary: Submit a custom feed spec for a 24h proof
+      operationId: submitAsyncSpec
+      description: No-call async intake for a custom feed. Returns a spec id and ETA; async_sample channel targets a verified
+        50-row proof within 24 hours.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsyncSpecRequest'
+            example:
+              email: buyer@example.com
+              company: Acme Realty
+              vertical: custom
+              target_urls: https://example.com/listings, https://example.org/catalog
+              fields_needed: title, price, city, url
+              destination: s3
+              cadence: daily
+              preferred_channel: async_sample
+      responses:
+        '200':
+          description: Spec received
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsyncSpecResponse'
+              example:
+                ok: true
+                spec_id: spec_0123456789ab
+                eta_hours: 24
+                preferred_channel: async_sample
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/checkout:
+    post:
+      tags:
+      - Checkout
+      summary: Create a Stripe Checkout Session
+      operationId: createCheckout
+      description: Creates a pending order and a Stripe Checkout Session for a plan id from GET /api/plans. No charge occurs
+        until the buyer completes payment on Stripe. Annual plans equal 10 monthly payments (2 months free).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            example:
+              plan_id: freight_feed_monthly
+              email: buyer@example.com
+              company: Acme Realty
+              utm_source: github
+              utm_campaign: feedrail-starter
+      responses:
+        '200':
+          description: Checkout Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+              example:
+                ok: true
+                order_id: fr_0123456789abcdef
+                checkout_url: https://checkout.stripe.com/c/pay/cs_test_placeholder
+                client_reference_id: fr_0123456789abcdef
+        '400':
+          description: Unknown plan_id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Request validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Checkout is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+      - ok
+      - service
+      - time
+      properties:
+        ok:
+          type: boolean
+          const: true
+          description: True when the API process is serving requests.
+        service:
+          type: string
+          description: Service identifier.
+          examples:
+          - feedrail-b2b
+        time:
+          type: string
+          format: date-time
+          description: Current UTC time in ISO 8601 format.
+    MetricsResponse:
+      type: object
+      required:
+      - proptech_listings
+      - proptech_portals
+      - freight_carriers
+      - freight_new_authorities
+      - dach_feeds_active
+      - sla_uptime
+      - async_proof_eta_hours
+      - updated_at
+      properties:
+        proptech_listings:
+          type: integer
+          minimum: 0
+          description: Total PropTech listing rows in the live snapshot.
+        proptech_portals:
+          type: integer
+          minimum: 0
+          description: Number of PropTech portals in the live snapshot.
+        freight_carriers:
+          type: integer
+          minimum: 0
+          description: Total US FMCSA carrier rows in the live database.
+        freight_new_authorities:
+          type: integer
+          minimum: 0
+          description: Carrier rows flagged as new authorities.
+        dach_feeds_active:
+          type: integer
+          minimum: 0
+          description: Number of active DACH feeds.
+        sla_uptime:
+          type: string
+          description: Published broken-parser SLA.
+          examples:
+          - 99.5%
+        async_proof_eta_hours:
+          type: integer
+          minimum: 0
+          description: Hours to return a custom 50-row proof sample.
+        updated_at:
+          type: string
+          format: date-time
+          description: UTC timestamp when the metrics were computed.
+    Plan:
+      type: object
+      required:
+      - id
+      - vertical
+      - name
+      - unit_amount
+      - currency
+      - interval
+      - display
+      - deliverable
+      properties:
+        id:
+          type: string
+          description: Plan identifier used by POST /api/checkout.
+          examples:
+          - freight_feed_monthly
+        vertical:
+          type: string
+          enum:
+          - proptech
+          - freight
+          - dach
+          description: Product vertical.
+        name:
+          type: string
+          description: Display name used on the Stripe checkout line item.
+        unit_amount:
+          type: integer
+          minimum: 0
+          description: Price in the smallest currency unit (cents) per interval.
+        currency:
+          type: string
+          enum:
+          - usd
+          - eur
+          description: ISO 4217 currency code in lowercase.
+        interval:
+          type: string
+          enum:
+          - month
+          - year
+          description: Billing interval.
+        display:
+          type: string
+          description: Human-readable price label.
+          examples:
+          - $750/mo
+        deliverable:
+          type: string
+          description: What the plan delivers.
+    PlansResponse:
+      type: object
+      required:
+      - plans
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+          description: All self-serve plans, optionally filtered by vertical.
+    ProptechRow:
+      type: object
+      required:
+      - source
+      - kind
+      - address
+      - city
+      - region
+      - postal_code
+      - country
+      - price
+      - currency
+      - price_period
+      - beds
+      - baths
+      - area
+      - area_unit
+      - property_type
+      - listed_at
+      - url
+      properties:
+        source:
+          type: string
+          description: Portal source key such as idealista, rightmove or zumper.
+        kind:
+          type: string
+          enum:
+          - sale
+          - rent
+          description: Listing transaction type.
+        address:
+          type:
+          - string
+          - 'null'
+        city:
+          type: string
+        region:
+          type:
+          - string
+          - 'null'
+        postal_code:
+          type:
+          - string
+          - 'null'
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+        price_period:
+          type:
+          - string
+          - 'null'
+          enum:
+          - month
+          - year
+          - null
+        beds:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        baths:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        area:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        area_unit:
+          type:
+          - string
+          - 'null'
+          enum:
+          - sqm
+          - sqft
+          - null
+        property_type:
+          type:
+          - string
+          - 'null'
+        listed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        url:
+          type: string
+          format: uri
+      description: One normalized PropTech listing row. Null fields are facts the portal does not publish.
+    FreightRow:
+      type: object
+      required:
+      - dot_number
+      - legal_name
+      - dba_name
+      - phy_city
+      - phy_state
+      - phy_zip
+      - phone
+      - email_address
+      - company_officer
+      - power_units
+      - total_drivers
+      - fleet_tier
+      - operation_class
+      - cargo_json
+      - add_date
+      - is_new_authority
+      properties:
+        dot_number:
+          type: string
+          pattern: ^[0-9]+$
+          description: USDOT number as digits.
+        legal_name:
+          type: string
+          minLength: 1
+        dba_name:
+          type:
+          - string
+          - 'null'
+        phy_city:
+          type:
+          - string
+          - 'null'
+        phy_state:
+          type: string
+          pattern: ^[A-Z]{2}$
+        phy_zip:
+          type:
+          - string
+          - 'null'
+        phone:
+          type:
+          - string
+          - 'null'
+        email_address:
+          type:
+          - string
+          - 'null'
+        company_officer:
+          type:
+          - string
+          - 'null'
+        power_units:
+          type: integer
+          minimum: 0
+        total_drivers:
+          type: integer
+          minimum: 0
+        fleet_tier:
+          type: string
+          examples:
+          - small_fleet
+          - mid_fleet
+          - large_fleet
+        operation_class:
+          type: string
+        cargo_json:
+          type: string
+          description: JSON-encoded string array of cargo classes.
+          examples:
+          - '["Building Materials", "Construction"]'
+        add_date:
+          type: string
+          format: date
+          description: Authority add date in YYYY-MM-DD format.
+        is_new_authority:
+          type: integer
+          enum:
+          - 0
+          - 1
+      description: One US FMCSA motor carrier authority row built from the public FMCSA Company Census dataset.
+    DachRow:
+      type: object
+      required:
+      - feed_type
+      - portal
+      - sku_or_ean
+      - category
+      - title
+      - best_price_eur
+      - prev_price_eur
+      - delta_pct
+      - merchants_count
+      - in_stock
+      - url
+      - captured_at
+      properties:
+        feed_type:
+          type: string
+          examples:
+          - ecommerce_price_monitor
+          - auto_dealer_inventory
+          - insurance_tariff_quote
+          - real_estate_dach
+        portal:
+          type: string
+        sku_or_ean:
+          type:
+          - string
+          - 'null'
+        category:
+          type: string
+        title:
+          type: string
+        best_price_eur:
+          type: number
+        prev_price_eur:
+          type:
+          - number
+          - 'null'
+        delta_pct:
+          type:
+          - number
+          - 'null'
+        merchants_count:
+          type: integer
+          minimum: 0
+        in_stock:
+          type: boolean
+        url:
+          type: string
+          format: uri
+        captured_at:
+          type: string
+          format: date-time
+      description: One DACH price, inventory or tariff row.
+    ProptechSampleResponse:
+      type: object
+      required:
+      - total_listings
+      - sources
+      - rows
+      properties:
+        total_listings:
+          type: integer
+          minimum: 0
+        sources:
+          type: array
+          items:
+            type: object
+            required:
+            - source
+            - n
+            properties:
+              source:
+                type: string
+              n:
+                type: integer
+                minimum: 0
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProptechRow'
+    FreightSampleResponse:
+      type: object
+      required:
+      - total_carriers
+      - new_authorities
+      - rows
+      properties:
+        total_carriers:
+          type: integer
+          minimum: 0
+        new_authorities:
+          type: integer
+          minimum: 0
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/FreightRow'
+    DachSampleResponse:
+      type: object
+      required:
+      - feeds_active
+      - coverage
+      - updated_at
+      - rows
+      properties:
+        feeds_active:
+          type: integer
+          minimum: 0
+        coverage:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/DachRow'
+    SampleRequest:
+      type: object
+      required:
+      - email
+      - vertical
+      properties:
+        email:
+          type: string
+          format: email
+          description: Work email that receives the sample links.
+        company:
+          type: string
+          maxLength: 140
+          default: ''
+        vertical:
+          type: string
+          enum:
+          - proptech
+          - freight
+          - dach
+        buyer_role:
+          type: string
+          maxLength: 80
+          default: ''
+          description: Optional role or use case; for freight this is passed as segment.
+        filter_query:
+          type: string
+          maxLength: 120
+          default: ''
+          description: Optional portal, country, city, state or feed_type filter.
+        gclid:
+          type: string
+          default: ''
+        wbraid:
+          type: string
+          default: ''
+        gbraid:
+          type: string
+          default: ''
+        utm_source:
+          type: string
+          default: ''
+        utm_medium:
+          type: string
+          default: ''
+        utm_campaign:
+          type: string
+          default: ''
+        session_id:
+          type: string
+          default: ''
+    SampleRequestResponse:
+      type: object
+      required:
+      - ok
+      - download_csv
+      - download_json
+      - email_sent
+      properties:
+        ok:
+          type: boolean
+          const: true
+        download_csv:
+          type: string
+          format: uri
+        download_json:
+          type: string
+          format: uri
+        email_sent:
+          type: boolean
+    DownloadResponse:
+      type: object
+      required:
+      - vertical
+      - count
+      - rows
+      properties:
+        vertical:
+          type: string
+          enum:
+          - proptech
+          - freight
+          - dach
+        count:
+          type: integer
+          minimum: 0
+        rows:
+          type: array
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/ProptechRow'
+            - $ref: '#/components/schemas/FreightRow'
+            - $ref: '#/components/schemas/DachRow'
+    AsyncSpecRequest:
+      type: object
+      required:
+      - email
+      - vertical
+      - target_urls
+      properties:
+        email:
+          type: string
+          format: email
+        company:
+          type: string
+          maxLength: 140
+          default: ''
+        vertical:
+          type: string
+          enum:
+          - proptech
+          - freight
+          - dach
+          - custom
+        target_urls:
+          type: string
+          minLength: 3
+          maxLength: 1500
+          description: Target portal or source URLs and fields.
+        fields_needed:
+          type: string
+          maxLength: 1000
+          default: ''
+        destination:
+          type: string
+          maxLength: 80
+          default: webhook
+        cadence:
+          type: string
+          maxLength: 40
+          default: daily
+        budget_band:
+          type: string
+          maxLength: 60
+          default: ''
+        preferred_channel:
+          type: string
+          maxLength: 40
+          default: async_sample
+        contact_handle:
+          type: string
+          maxLength: 120
+          default: ''
+        notes:
+          type: string
+          maxLength: 1500
+          default: ''
+        gclid:
+          type: string
+          default: ''
+        utm_source:
+          type: string
+          default: ''
+        session_id:
+          type: string
+          default: ''
+    AsyncSpecResponse:
+      type: object
+      required:
+      - ok
+      - spec_id
+      - eta_hours
+      - preferred_channel
+      properties:
+        ok:
+          type: boolean
+          const: true
+        spec_id:
+          type: string
+        eta_hours:
+          type: integer
+          minimum: 0
+        preferred_channel:
+          type: string
+    CheckoutRequest:
+      type: object
+      required:
+      - plan_id
+      properties:
+        plan_id:
+          type: string
+          minLength: 1
+          description: Plan id from GET /api/plans, for example freight_feed_monthly or proptech_feed_annual.
+        email:
+          type: string
+          default: ''
+          description: Optional email prefilled on the Stripe Checkout Session.
+        company:
+          type: string
+          maxLength: 140
+          default: ''
+        spec_notes:
+          type: string
+          maxLength: 1000
+          default: ''
+        gclid:
+          type: string
+          default: ''
+        wbraid:
+          type: string
+          default: ''
+        gbraid:
+          type: string
+          default: ''
+        utm_source:
+          type: string
+          default: ''
+        utm_medium:
+          type: string
+          default: ''
+        utm_campaign:
+          type: string
+          default: ''
+        session_id:
+          type: string
+          default: ''
+    CheckoutResponse:
+      type: object
+      required:
+      - ok
+      - order_id
+      - checkout_url
+      - client_reference_id
+      properties:
+        ok:
+          type: boolean
+          const: true
+        order_id:
+          type: string
+        checkout_url:
+          type: string
+          format: uri
+          description: Stripe Checkout Session URL. No charge occurs until the buyer pays.
+        client_reference_id:
+          type: string
+    Error:
+      type: object
+      required:
+      - detail
+      properties:
+        detail:
+          oneOf:
+          - type: string
+          - type: array
+            items:
+              type: object
+              required:
+              - loc
+              - msg
+              - type
+              properties:
+                loc:
+                  type: array
+                  items:
+                    type:
+                    - string
+                    - integer
+                msg:
+                  type: string
+                type:
+                  type: string
+          description: Error message or FastAPI validation error list.
