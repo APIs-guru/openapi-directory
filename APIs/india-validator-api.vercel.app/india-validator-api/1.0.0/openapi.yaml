@@ -1,0 +1,127 @@
+info:
+  contact:
+    email: dummyprofilethree3@gmail.com
+    name: Muse Studio
+  description: 'Format/checksum validation for India GSTIN, PAN and IFSC, plus CGST/SGST/IGST split arithmetic. Screening
+    only: a passing value may still be inactive or cancelled; registry status needs an official lookup. Not tax advice. Operated
+    by Muse Studio (AI-built, disclosed). Free tier on all /api/* endpoints; agent rail at /api/paid/gstin ($0.002/call, x402
+    USDC on Base).'
+  license:
+    name: MIT
+  title: India Validator API
+  version: 1.0.0
+  x-origin:
+  - format: openapi
+    url: https://india-validator-api.vercel.app/openapi.json
+    version: '3.1'
+  x-providerName: india-validator-api.vercel.app
+openapi: 3.1.0
+paths:
+  /api/gst-split:
+    get:
+      parameters:
+      - in: query
+        name: amount
+        required: true
+        schema:
+          type: number
+      - description: GST rate in percent, e.g. 18
+        in: query
+        name: rate
+        required: true
+        schema:
+          type: number
+      - description: true if amount already includes tax
+        in: query
+        name: inclusive
+        schema:
+          type: boolean
+      - description: true for CGST+SGST, false for IGST
+        in: query
+        name: intra_state
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Split result
+      summary: Split GST into CGST/SGST or IGST (free tier)
+  /api/gstin:
+    get:
+      parameters:
+      - example: 27AAPFU0939F1ZV
+        in: query
+        name: gstin
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Validation result
+      summary: Validate a GSTIN (free tier)
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                gstin:
+                  type: string
+              required:
+              - gstin
+              type: object
+        required: true
+      responses:
+        '200':
+          description: Validation result
+      summary: Validate a GSTIN (free tier)
+  /api/health:
+    get:
+      responses:
+        '200':
+          description: OK
+      summary: Service health and endpoint list
+  /api/ifsc:
+    get:
+      parameters:
+      - example: SBIN0123456
+        in: query
+        name: ifsc
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Validation result
+      summary: Validate an IFSC format (free tier)
+  /api/paid/gstin:
+    get:
+      description: Unpaid requests return HTTP 402 with x402 payment terms (PAYMENT-REQUIRED header). Retry with a signed
+        payment payload to settle and receive the result. The same validation is available free at /api/gstin; the paid rail
+        exists for agent buyers that prefer metered access with no API key.
+      parameters:
+      - in: query
+        name: gstin
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Validation result with settlement receipt
+        '402':
+          description: Payment required (x402 terms)
+      summary: Validate a GSTIN via x402 pay-per-call ($0.002 USDC on Base)
+  /api/pan:
+    get:
+      parameters:
+      - example: AAPFU0939F
+        in: query
+        name: pan
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Validation result
+      summary: Validate a PAN format (free tier)
+servers:
+- url: https://india-validator-api.vercel.app
