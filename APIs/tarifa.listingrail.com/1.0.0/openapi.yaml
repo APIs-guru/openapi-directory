@@ -1,0 +1,1386 @@
+openapi: 3.1.0
+info:
+  title: TarifaOficio USA API
+  description: Free JSON API for US home-service trade pricing across 50 states and 10 trades, plus English and bilingual Spanish contractor quote drafts, bilingual PDF quote, contract and invoice generation, and a Streamable HTTP MCP endpoint. Rate ranges are indexed with BLS OEWS wage data, BEA Regional Price Parities and 2026 state minimum wage floors. No API key is required; TarifaOficio Pro ($19/month or $149/year) is an optional web subscription for unwatermarked PDFs and is not required for any API endpoint. Estimates are advisory and are not legal, tax or accounting advice. Not affiliated with or endorsed by BLS or BEA. Data updated 2026-11-28.
+  version: 1.0.0
+  contact:
+    name: TarifaOficio USA by Listingrail
+    url: https://tarifa.listingrail.com
+    email: support@listingrail.com
+  license:
+    name: Proprietary API; public wage and regional price inputs are attributed to BLS OEWS and BEA RPP
+    url: https://tarifa.listingrail.com/terminos
+  x-providerName: tarifa.listingrail.com
+  x-apisguru-categories:
+  - tools
+  - financial
+  x-logo:
+    url: https://tarifa.listingrail.com/favicon.ico
+    backgroundColor: '#141413'
+    altText: TarifaOficio USA
+  x-origin:
+  - format: openapi
+    url: https://tarifa.listingrail.com/openapi.json
+    version: '3.1'
+servers:
+- url: https://tarifa.listingrail.com
+  description: Production
+externalDocs:
+  description: TarifaOficio USA pricing calculators, methodology and bilingual PDF studio
+  url: https://tarifa.listingrail.com
+tags:
+- name: Discovery
+  description: Service health check.
+- name: Catalog
+  description: Supported US trades, states, 2026 wage floors and metro lists.
+- name: Pricing
+  description: State and metro home-service price estimates.
+- name: Quotes
+  description: English, Spanish and bilingual contractor quote drafts.
+- name: Documents
+  description: Bilingual PDF quote, contract and invoice generation.
+- name: MCP
+  description: Streamable HTTP Model Context Protocol endpoint.
+paths:
+  /health:
+    get:
+      tags:
+      - Discovery
+      summary: Service health check
+      description: Returns service status, supported state and trade counts, and the number of calculator pages.
+      operationId: getHealth
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          description: Too many requests
+  /api/v1/trades:
+    get:
+      tags:
+      - Catalog
+      summary: List supported US home-service trades
+      description: Returns all 10 supported trades with Spanish and English names, base hourly rate, minimum visit, service levels, frequencies, add-ons, defaults and pricing plan metadata.
+      operationId: listTrades
+      security: []
+      responses:
+        '200':
+          description: Trade catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeCatalogResponse'
+        '429':
+          description: Too many requests
+  /api/v1/states:
+    get:
+      tags:
+      - Catalog
+      summary: List all 50 US states
+      description: Returns all 50 US states with Spanish and English names, 2-letter abbreviations, labor multipliers, 2026 minimum wages, sales tax rates and metro areas.
+      operationId: listStates
+      security: []
+      responses:
+        '200':
+          description: State catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StateCatalogResponse'
+        '429':
+          description: Too many requests
+  /api/v1/price:
+    get:
+      tags:
+      - Pricing
+      summary: Calculate a home-service price estimate
+      description: Calculates low, mid and high flat-rate USD prices, effective hourly rate, labor, materials, overhead and net profit estimates, and metro and tier benchmarks for one trade in one state. Free, no API key.
+      operationId: calculatePrice
+      security: []
+      parameters:
+      - name: state
+        in: query
+        required: true
+        description: US state slug, English or Spanish name, or 2-letter code (for example TX, texas, Nueva York).
+        schema:
+          type: string
+          example: TX
+      - name: trade
+        in: query
+        required: true
+        description: Home-service trade slug from /api/v1/trades (for example limpieza-residencial).
+        schema:
+          type: string
+          enum:
+          - limpieza-residencial
+          - jardineria
+          - pintura
+          - handyman
+          - lavado-a-presion
+          - remocion-de-nieve
+          - limpieza-airbnb
+          - limpieza-oficinas
+          - retiro-de-basura
+          - mantenimiento-piscinas
+          example: limpieza-residencial
+      - name: quantity
+        in: query
+        required: false
+        description: Job size in the trade unit (bedrooms for cleaning, 1000 sq ft for lawn or painting, hours for handyman). Defaults to the trade standard job size.
+        schema:
+          type: number
+          minimum: 0.25
+          example: 3
+      - name: service_level
+        in: query
+        required: false
+        description: Service level value from /api/v1/trades (for example estandar, profunda, mudanza).
+        schema:
+          type: string
+          example: profunda
+      - name: frequency
+        in: query
+        required: false
+        description: Recurrence value from /api/v1/trades (for example unica, semanal, quincenal, mensual).
+        schema:
+          type: string
+          example: semanal
+      - name: metro
+        in: query
+        required: false
+        description: Metro city name inside the state (for example Austin, Miami, Los Angeles).
+        schema:
+          type: string
+          example: Austin
+      - name: addons
+        in: query
+        required: false
+        description: Comma-separated add-on IDs from /api/v1/trades (for example horno,ventanas).
+        schema:
+          type: string
+          example: horno,ventanas
+      - name: profit_margin_pct
+        in: query
+        required: false
+        description: Target profit margin percentage between 5 and 45. Defaults to 20.
+        schema:
+          type: number
+          minimum: 5
+          maximum: 45
+          default: 20
+          example: 20
+      responses:
+        '200':
+          description: Price estimate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceEstimateResponse'
+        '400':
+          description: Missing or invalid query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+  /api/v1/compare:
+    get:
+      tags:
+      - Pricing
+      summary: Compare one trade across up to 10 US states
+      description: Compares standard flat-rate and effective hourly pricing for one trade across up to 10 states. Defaults to TX, CA, FL, NY, IL and AZ.
+      operationId: compareStateRates
+      security: []
+      parameters:
+      - name: trade
+        in: query
+        required: true
+        description: Trade slug from /api/v1/trades.
+        schema:
+          type: string
+          enum:
+          - limpieza-residencial
+          - jardineria
+          - pintura
+          - handyman
+          - lavado-a-presion
+          - remocion-de-nieve
+          - limpieza-airbnb
+          - limpieza-oficinas
+          - retiro-de-basura
+          - mantenimiento-piscinas
+          example: handyman
+      - name: states
+        in: query
+        required: false
+        description: Comma-separated list of up to 10 state codes, slugs or names (for example TX,CA,FL).
+        schema:
+          type: string
+          example: TX,CA,FL
+      - name: quantity
+        in: query
+        required: false
+        description: Optional job size override in the trade unit.
+        schema:
+          type: number
+          minimum: 0.25
+          example: 2
+      responses:
+        '200':
+          description: Multi-state rate comparison
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompareResponse'
+        '400':
+          description: Missing or invalid query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+  /api/v1/quote:
+    post:
+      tags:
+      - Quotes
+      summary: Generate a bilingual contractor quote draft
+      description: Builds a client-ready contractor estimate in English, Spanish or bilingual ES/EN with state-adjusted pricing, scope summary, Zelle, Venmo, Cash App, check or cash payment options, and links to the PDF quote builder. The request is processed in memory and not stored.
+      operationId: generateQuoteDraft
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - trade
+              properties:
+                state:
+                  type: string
+                  description: US state slug, English or Spanish name, or 2-letter code (for example FL).
+                  example: FL
+                trade:
+                  type: string
+                  enum:
+                  - limpieza-residencial
+                  - jardineria
+                  - pintura
+                  - handyman
+                  - lavado-a-presion
+                  - remocion-de-nieve
+                  - limpieza-airbnb
+                  - limpieza-oficinas
+                  - retiro-de-basura
+                  - mantenimiento-piscinas
+                  description: Trade slug from /api/v1/trades (for example mantenimiento-piscinas).
+                  example: mantenimiento-piscinas
+                language:
+                  type: string
+                  enum:
+                  - en
+                  - es
+                  - bilingual
+                  default: bilingual
+                  description: 'Quote language: English, Spanish or both.'
+                quantity:
+                  type: number
+                  description: Job size in the trade unit.
+                service_level:
+                  type: string
+                  description: Service level value from /api/v1/trades.
+                frequency:
+                  type: string
+                  description: Recurrence value from /api/v1/trades.
+                metro:
+                  type: string
+                  description: Metro city name inside the state.
+                addons:
+                  type: array
+                  items:
+                    type: string
+                  description: Add-on IDs from /api/v1/trades.
+                profit_margin_pct:
+                  type: number
+                  minimum: 5
+                  maximum: 45
+                  default: 20
+                  description: Target profit margin percentage.
+                client_name:
+                  type: string
+                  maxLength: 80
+                  description: Optional client name used only in the returned quote text. The API does not store it.
+                business_name:
+                  type: string
+                  maxLength: 80
+                  description: Optional contractor business name used only in the returned quote text.
+      responses:
+        '200':
+          description: Quote draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteDraftResponse'
+        '400':
+          description: Invalid request body or parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+  /api/pdf:
+    get:
+      tags:
+      - Documents
+      summary: Read PDF quota status
+      description: Returns the current free PDF quota and Pro status for the caller. Free use is tracked by an HttpOnly cookie; no API key is required.
+      operationId: getPdfQuota
+      security: []
+      responses:
+        '200':
+          description: PDF quota status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PdfQuotaResponse'
+        '429':
+          description: Too many requests
+    post:
+      tags:
+      - Documents
+      summary: Generate a bilingual PDF quote, contract or invoice
+      description: Generates an English or bilingual PDF document with ESIGN signature fields and Zelle, Venmo or Cash App payment details. The first PDF is free with a watermark and no account (1 per cookie); Pro on the website removes the watermark and adds custom branding. Returns application/pdf bytes.
+      operationId: generatePdfDocument
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfDocumentRequest'
+      responses:
+        '200':
+          description: Generated PDF document
+          headers:
+            Content-Disposition:
+              description: Attachment filename for the generated PDF.
+              schema:
+                type: string
+            X-TarifaOficio-Plan:
+              description: 'Plan used for the document: free, pro_monthly or pro_annual.'
+              schema:
+                type: string
+            X-TarifaOficio-Watermarked:
+              description: 1 when the document carries the free watermark, 0 for Pro.
+              schema:
+                type: string
+                enum:
+                - '0'
+                - '1'
+            X-TarifaOficio-Free-Remaining:
+              description: Remaining free PDFs for this cookie.
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Invalid document payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '402':
+          description: Free PDF limit reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+  /mcp:
+    post:
+      tags:
+      - MCP
+      summary: Streamable HTTP Model Context Protocol endpoint
+      description: 'JSON-RPC 2.0 endpoint for AI assistants. Supported methods: initialize, ping, tools/list and tools/call. Tools: list_trades_and_states, calculate_trade_price, generate_bilingual_quote_draft and compare_state_rates. Free, no API key. Notifications without an id return HTTP 202 with an empty body.'
+      operationId: mcpJsonRpc
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpRequest'
+      responses:
+        '200':
+          description: JSON-RPC response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpResponse'
+        '202':
+          description: Notification accepted with no response body
+        '429':
+          description: Too many requests
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+      - ok
+      - errorCode
+      - message
+      properties:
+        ok:
+          type: boolean
+          enum:
+          - false
+        errorCode:
+          type: string
+          example: INVALID_REQUEST
+        message:
+          type: string
+          example: state and trade query parameters are required.
+        freeUsed:
+          type: integer
+          example: 1
+        freeLimit:
+          type: integer
+          example: 1
+        upgradeUrl:
+          type: string
+          example: /pro
+    HealthResponse:
+      type: object
+      required:
+      - ok
+      - states
+      - trades
+      - calculatorPages
+      properties:
+        ok:
+          type: boolean
+          example: true
+        states:
+          type: integer
+          example: 50
+        trades:
+          type: integer
+          example: 10
+        calculatorPages:
+          type: integer
+          example: 500
+    SelectOption:
+      type: object
+      required:
+      - value
+      - label_es
+      - label_en
+      properties:
+        value:
+          type: string
+          example: profunda
+        label_es:
+          type: string
+          example: Limpieza profunda
+        label_en:
+          type: string
+          example: Deep cleaning
+    Addon:
+      type: object
+      required:
+      - id
+      - label_es
+      - label_en
+      - flat_usd
+      properties:
+        id:
+          type: string
+          example: horno
+        label_es:
+          type: string
+          example: Interior de horno
+        label_en:
+          type: string
+          example: Inside oven
+        flat_usd:
+          type: number
+          example: 35
+    Trade:
+      type: object
+      required:
+      - slug
+      - name_es
+      - name_en
+      - unit_es
+      - unit_en
+      - base_hourly_usd
+      - min_visit_usd
+      - default_quantity
+      - service_levels
+      - frequencies
+      - addons
+      - mcp_guide_url
+      properties:
+        slug:
+          type: string
+          example: limpieza-residencial
+        name_es:
+          type: string
+          example: Limpieza de Casas
+        name_en:
+          type: string
+          example: Residential House Cleaning
+        unit_es:
+          type: string
+          example: recámaras / áreas
+        unit_en:
+          type: string
+          example: bedrooms / areas
+        base_hourly_usd:
+          type: number
+          example: 48
+        min_visit_usd:
+          type: number
+          example: 110
+        default_quantity:
+          type: number
+          example: 3
+        service_levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectOption'
+        frequencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectOption'
+        addons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Addon'
+        mcp_guide_url:
+          type: string
+          format: uri
+          example: https://tarifa.listingrail.com/mcp/limpieza-residencial
+    PricingPlans:
+      type: object
+      required:
+      - mcp_tools
+      - pdf_free
+      - pro_monthly_usd
+      - pro_annual_usd
+      - pro_annual_equiv_monthly_usd
+      - invoice_fee
+      - pro_url
+      properties:
+        mcp_tools:
+          type: string
+          example: $0 (unlimited read-only lookups, no account required)
+        pdf_free:
+          type: string
+          example: $0 (1 watermarked PDF without signup)
+        pro_monthly_usd:
+          type: number
+          example: 19
+        pro_annual_usd:
+          type: number
+          example: 149
+        pro_annual_equiv_monthly_usd:
+          type: number
+          example: 12.42
+        invoice_fee:
+          type: string
+          example: 0% on Zelle, Venmo, Cash App
+        pro_url:
+          type: string
+          format: uri
+          example: https://tarifa.listingrail.com/pro
+    TradeCatalogResponse:
+      type: object
+      required:
+      - source
+      - data_updated
+      - methodology
+      - trades
+      - pricing_plans
+      properties:
+        source:
+          type: string
+          example: TarifaOficio USA
+        data_updated:
+          type: string
+          example: '2026-11-28'
+        methodology:
+          type: string
+          example: BLS OEWS + BEA Regional Price Parities + 2026 statutory state minimum wage floors
+        trades:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trade'
+        pricing_plans:
+          $ref: '#/components/schemas/PricingPlans'
+    State:
+      type: object
+      required:
+      - slug
+      - abbr
+      - name_es
+      - name_en
+      - labor_multiplier
+      - min_wage_2026_usd
+      - sales_tax_pct
+      - metros
+      properties:
+        slug:
+          type: string
+          example: texas
+        abbr:
+          type: string
+          example: TX
+        name_es:
+          type: string
+          example: Texas
+        name_en:
+          type: string
+          example: Texas
+        labor_multiplier:
+          type: number
+          example: 1
+        min_wage_2026_usd:
+          type: number
+          example: 7.25
+        sales_tax_pct:
+          type: number
+          example: 6.25
+        metros:
+          type: array
+          items:
+            type: string
+          example:
+          - Austin
+          - Dallas
+          - Houston
+    StateCatalogResponse:
+      type: object
+      required:
+      - source
+      - data_updated
+      - states
+      properties:
+        source:
+          type: string
+          example: TarifaOficio USA
+        data_updated:
+          type: string
+          example: '2026-11-28'
+        states:
+          type: array
+          items:
+            $ref: '#/components/schemas/State'
+    PriceEstimateInput:
+      type: object
+      required:
+      - quantity
+      - serviceLevel
+      - frequency
+      - metroIndex
+      - addonIds
+      - profitMarginPct
+      properties:
+        quantity:
+          type: number
+          example: 3
+        serviceLevel:
+          type: string
+          example: profunda
+        frequency:
+          type: string
+          example: semanal
+        metroIndex:
+          type: integer
+          example: 0
+        addonIds:
+          type: array
+          items:
+            type: string
+          example:
+          - horno
+        profitMarginPct:
+          type: number
+          example: 20
+    PriceEstimatePricing:
+      type: object
+      required:
+      - recommended_low_usd
+      - recommended_mid_usd
+      - recommended_high_usd
+      - effective_hourly_usd
+      - estimated_hours
+      - labor_cost_usd
+      - materials_cost_usd
+      - overhead_cost_usd
+      - addons_cost_usd
+      - net_profit_estimate_usd
+      - applied_multiplier
+      - location_label
+      properties:
+        recommended_low_usd:
+          type: number
+          example: 350
+        recommended_mid_usd:
+          type: number
+          example: 395
+        recommended_high_usd:
+          type: number
+          example: 460
+        effective_hourly_usd:
+          type: number
+          example: 81
+        estimated_hours:
+          type: number
+          example: 4.8
+        labor_cost_usd:
+          type: number
+          example: 280
+        materials_cost_usd:
+          type: number
+          example: 22
+        overhead_cost_usd:
+          type: number
+          example: 50
+        addons_cost_usd:
+          type: number
+          example: 35
+        net_profit_estimate_usd:
+          type: number
+          example: 75
+        applied_multiplier:
+          type: number
+          example: 1.04
+        location_label:
+          type: string
+          example: Austin, TX
+    MetroBenchmark:
+      type: object
+      required:
+      - metroName
+      - multiplier
+      - lowUsd
+      - midUsd
+      - highUsd
+      - hourlyUsd
+      properties:
+        metroName:
+          type: string
+          example: Austin
+        multiplier:
+          type: number
+          example: 1.04
+        lowUsd:
+          type: number
+          example: 350
+        midUsd:
+          type: number
+          example: 395
+        highUsd:
+          type: number
+          example: 460
+        hourlyUsd:
+          type: number
+          example: 81
+    TierBenchmark:
+      type: object
+      required:
+      - nameEs
+      - detailEs
+      - estimatedHours
+      - lowUsd
+      - midUsd
+      - highUsd
+      properties:
+        nameEs:
+          type: string
+          example: Limpieza profunda de 3 recámaras
+        detailEs:
+          type: string
+          example: Incluye horno y ventanas interiores.
+        estimatedHours:
+          type: number
+          example: 5.2
+        lowUsd:
+          type: number
+          example: 370
+        midUsd:
+          type: number
+          example: 420
+        highUsd:
+          type: number
+          example: 490
+    PriceEstimateLinks:
+      type: object
+      required:
+      - calculator_url
+      - pdf_quote_builder_url
+      - pro_upgrade_url
+      properties:
+        calculator_url:
+          type: string
+          format: uri
+        pdf_quote_builder_url:
+          type: string
+          format: uri
+        pro_upgrade_url:
+          type: string
+          format: uri
+    PriceEstimateResponse:
+      type: object
+      required:
+      - state
+      - trade
+      - input
+      - pricing
+      - metro_benchmarks
+      - tier_benchmarks
+      - tax_note_es
+      - licensing_note_es
+      - links
+      properties:
+        state:
+          type: object
+          required:
+          - slug
+          - abbr
+          - name_es
+          - name_en
+          - sales_tax_pct
+          properties:
+            slug:
+              type: string
+              example: texas
+            abbr:
+              type: string
+              example: TX
+            name_es:
+              type: string
+              example: Texas
+            name_en:
+              type: string
+              example: Texas
+            sales_tax_pct:
+              type: number
+              example: 6.25
+        trade:
+          type: object
+          required:
+          - slug
+          - name_es
+          - name_en
+          - unit_en
+          properties:
+            slug:
+              type: string
+              example: limpieza-residencial
+            name_es:
+              type: string
+              example: Limpieza de Casas
+            name_en:
+              type: string
+              example: Residential House Cleaning
+            unit_en:
+              type: string
+              example: bedrooms / areas
+        input:
+          $ref: '#/components/schemas/PriceEstimateInput'
+        pricing:
+          $ref: '#/components/schemas/PriceEstimatePricing'
+        metro_benchmarks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetroBenchmark'
+        tier_benchmarks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TierBenchmark'
+        tax_note_es:
+          type: string
+        licensing_note_es:
+          type: string
+        links:
+          $ref: '#/components/schemas/PriceEstimateLinks'
+    CompareStateRow:
+      type: object
+      required:
+      - state_slug
+      - abbr
+      - name_es
+      - name_en
+      - labor_multiplier
+      - recommended_low_usd
+      - recommended_mid_usd
+      - recommended_high_usd
+      - effective_hourly_usd
+      - calculator_url
+      properties:
+        state_slug:
+          type: string
+          example: texas
+        abbr:
+          type: string
+          example: TX
+        name_es:
+          type: string
+          example: Texas
+        name_en:
+          type: string
+          example: Texas
+        labor_multiplier:
+          type: number
+          example: 1
+        recommended_low_usd:
+          type: number
+          example: 350
+        recommended_mid_usd:
+          type: number
+          example: 395
+        recommended_high_usd:
+          type: number
+          example: 460
+        effective_hourly_usd:
+          type: number
+          example: 81
+        calculator_url:
+          type: string
+          format: uri
+    CompareResponse:
+      type: object
+      required:
+      - trade
+      - states
+      - mcp_guide_url
+      - pdf_quote_builder_url
+      properties:
+        trade:
+          type: object
+          required:
+          - slug
+          - name_es
+          - name_en
+          - quantity
+          - unit_en
+          properties:
+            slug:
+              type: string
+              example: handyman
+            name_es:
+              type: string
+              example: Handyman
+            name_en:
+              type: string
+              example: Handyman Services
+            quantity:
+              type: number
+              example: 2
+            unit_en:
+              type: string
+              example: hours
+        states:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompareStateRow'
+        mcp_guide_url:
+          type: string
+          format: uri
+        pdf_quote_builder_url:
+          type: string
+          format: uri
+    QuoteNextStep:
+      type: object
+      required:
+      - message_es
+      - pdf_quote_builder_url
+      - pro_upgrade_url
+      properties:
+        message_es:
+          type: string
+        pdf_quote_builder_url:
+          type: string
+          format: uri
+        pro_upgrade_url:
+          type: string
+          format: uri
+    QuoteDraftResponse:
+      type: object
+      required:
+      - state
+      - trade
+      - language
+      - recommended_mid_usd
+      - recommended_range_usd
+      - quote_text
+      - payment_methods_supported
+      - next_step
+      properties:
+        state:
+          type: object
+          required:
+          - slug
+          - abbr
+          - name_en
+          properties:
+            slug:
+              type: string
+              example: florida
+            abbr:
+              type: string
+              example: FL
+            name_en:
+              type: string
+              example: Florida
+        trade:
+          type: object
+          required:
+          - slug
+          - name_es
+          - name_en
+          properties:
+            slug:
+              type: string
+              example: mantenimiento-piscinas
+            name_es:
+              type: string
+            name_en:
+              type: string
+        language:
+          type: string
+          enum:
+          - en
+          - es
+          - bilingual
+        recommended_mid_usd:
+          type: number
+        recommended_range_usd:
+          type: array
+          items:
+            type: number
+          minItems: 2
+          maxItems: 2
+        quote_text:
+          type: string
+        payment_methods_supported:
+          type: array
+          items:
+            type: string
+        next_step:
+          $ref: '#/components/schemas/QuoteNextStep'
+    PdfQuotaResponse:
+      type: object
+      required:
+      - ok
+      - isPro
+      - planId
+      - watermarked
+      - freeUsed
+      - freeRemaining
+      - freeLimit
+      properties:
+        ok:
+          type: boolean
+          example: true
+        isPro:
+          type: boolean
+          example: false
+        planId:
+          type: string
+          enum:
+          - free
+          - pro_monthly
+          - pro_annual
+        watermarked:
+          type: boolean
+          example: true
+        freeUsed:
+          type: integer
+          example: 0
+        freeRemaining:
+          type: integer
+          example: 1
+        freeLimit:
+          type: integer
+          example: 1
+    BusinessProfile:
+      type: object
+      properties:
+        businessName:
+          type: string
+          maxLength: 80
+          example: Limpieza Ana Lopez
+        ownerName:
+          type: string
+          maxLength: 80
+          example: Ana Lopez
+        phone:
+          type: string
+          maxLength: 40
+          example: 512-555-0142
+        email:
+          type: string
+          maxLength: 80
+          example: ana@example.com
+        cityState:
+          type: string
+          maxLength: 80
+          example: Austin, TX
+        licenseNumber:
+          type: string
+          maxLength: 40
+        accentHex:
+          type: string
+          maxLength: 10
+          example: '#1B4D3E'
+    ClientInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          example: Sarah Johnson
+        phone:
+          type: string
+          maxLength: 40
+        email:
+          type: string
+          maxLength: 80
+        address:
+          type: string
+          maxLength: 120
+    LineItem:
+      type: object
+      required:
+      - descriptionEs
+      - descriptionEn
+      - quantity
+      - unitPrice
+      properties:
+        id:
+          type: string
+          example: line-0
+        descriptionEs:
+          type: string
+          maxLength: 160
+          example: Limpieza profunda de 3 recámaras
+        descriptionEn:
+          type: string
+          maxLength: 160
+          example: Deep cleaning for 3 bedrooms
+        quantity:
+          type: number
+          minimum: 0.25
+          maximum: 10000
+          example: 1
+        unitPrice:
+          type: number
+          minimum: 0
+          maximum: 250000
+          example: 395
+    PaymentMethods:
+      type: object
+      properties:
+        zelle:
+          type: string
+          maxLength: 80
+        venmo:
+          type: string
+          maxLength: 80
+        cashApp:
+          type: string
+          maxLength: 80
+        acceptCheckOrCash:
+          type: boolean
+          default: true
+    SignaturePayload:
+      type: object
+      properties:
+        contractorName:
+          type: string
+          maxLength: 80
+        contractorSignedAt:
+          type: string
+          maxLength: 32
+        contractorSignatureDataUrl:
+          type: string
+          maxLength: 400000
+        clientName:
+          type: string
+          maxLength: 80
+        clientSignedAt:
+          type: string
+          maxLength: 32
+        clientSignatureDataUrl:
+          type: string
+          maxLength: 400000
+    PdfDocumentRequest:
+      type: object
+      required:
+      - docType
+      - language
+      - lineItems
+      properties:
+        docType:
+          type: string
+          enum:
+          - quote
+          - contract
+          - invoice
+        language:
+          type: string
+          enum:
+          - en
+          - bilingual
+        documentNumber:
+          type: string
+          maxLength: 40
+          example: EST-2026-101
+        issueDate:
+          type: string
+          maxLength: 20
+          example: '2026-12-21'
+        dueDate:
+          type: string
+          maxLength: 20
+          example: '2027-01-04'
+        stateNameEs:
+          type: string
+          maxLength: 60
+          example: Texas
+        stateNameEn:
+          type: string
+          maxLength: 60
+          example: Texas
+        stateAbbr:
+          type: string
+          maxLength: 4
+          example: TX
+        tradeNameEs:
+          type: string
+          maxLength: 80
+          example: Limpieza residencial
+        tradeNameEn:
+          type: string
+          maxLength: 80
+          example: Residential House Cleaning
+        business:
+          $ref: '#/components/schemas/BusinessProfile'
+        client:
+          $ref: '#/components/schemas/ClientInfo'
+        lineItems:
+          type: array
+          minItems: 1
+          maxItems: 25
+          items:
+            $ref: '#/components/schemas/LineItem'
+        salesTaxPct:
+          type: number
+          minimum: 0
+          maximum: 20
+          default: 0
+        depositPct:
+          type: number
+          minimum: 0
+          maximum: 100
+          default: 0
+        amountPaidUsd:
+          type: number
+          minimum: 0
+          maximum: 250000
+          default: 0
+        scopeNotesEs:
+          type: string
+          maxLength: 800
+        scopeNotesEn:
+          type: string
+          maxLength: 800
+        warrantyDays:
+          type: integer
+          minimum: 0
+          maximum: 365
+          default: 14
+        cancellationHours:
+          type: integer
+          minimum: 0
+          maximum: 168
+          default: 24
+        payment:
+          $ref: '#/components/schemas/PaymentMethods'
+        signature:
+          $ref: '#/components/schemas/SignaturePayload'
+    McpRequest:
+      type: object
+      required:
+      - jsonrpc
+      - method
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+          - '2.0'
+        id:
+          oneOf:
+          - type: string
+          - type: integer
+          - type: 'null'
+          description: Request id. Omit for notifications such as notifications/initialized.
+        method:
+          type: string
+          description: 'JSON-RPC method: initialize, ping, tools/list or tools/call.'
+          example: tools/call
+        params:
+          type: object
+          additionalProperties: true
+          description: 'Method parameters. For tools/call pass {"name": "<tool>", "arguments": {...}}.'
+          example:
+            name: calculate_trade_price
+            arguments:
+              state: TX
+              trade: limpieza-residencial
+              metro: Austin
+    McpResponse:
+      type: object
+      required:
+      - jsonrpc
+      - id
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+          - '2.0'
+        id:
+          oneOf:
+          - type: string
+          - type: integer
+          - type: 'null'
+        result:
+          type: object
+          additionalProperties: true
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: integer
+              example: -32602
+            message:
+              type: string
+              example: Unknown tool.
