@@ -1,0 +1,391 @@
+openapi: 3.1.0
+info:
+  title: FilingWire API
+  description: 'Daily feed of US new-business registrations, business licenses and
+    NAICS-tagged sales-tax permits normalized from 18 configured official state registries
+    into one CSV and JSON schema. A free 25-row unredacted CSV sample requires no
+    API key; the REST API is included in the Agency plan ($249/month or $2,490/year,
+    month-to-month with 1-click cancel and zero export credits). Public-record B2B
+    business filings only: no consumer PII, SSNs or guessed personal emails.'
+  version: 1.0.0
+  contact:
+    name: FilingWire
+    url: https://filings.listingrail.com
+    email: support@listingrail.com
+  license:
+    name: Commercial API - FilingWire Terms of Service
+    url: https://filings.listingrail.com/terms
+  x-providerName: filings.listingrail.com
+  x-apisguru-categories:
+  - open_data
+  - analytics
+  x-logo:
+    url: https://filings.listingrail.com/favicon.ico
+    backgroundColor: '#0f172a'
+    altText: FilingWire
+  x-origin:
+  - format: openapi
+    url: https://filings.listingrail.com/openapi.json
+    version: '3.1'
+servers:
+- url: https://filings.listingrail.com
+  description: Production
+externalDocs:
+  description: FilingWire product page, pricing and free CSV sample
+  url: https://filings.listingrail.com/docs
+tags:
+- name: Discovery
+  description: Service health and live feed counts.
+- name: Free Samples
+  description: No-key 25-row CSV sample of recent filings.
+- name: Filings
+  description: Structured filing rows for Agency plan API-key holders.
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Service health check
+      description: Returns service status plus live counts of synced filings, configured
+        and active state registries, filings from the last 7 days and the latest sync
+        timestamp. No API key required.
+      tags:
+      - Discovery
+      security: []
+      responses:
+        '200':
+          description: Service is healthy and returns live feed counts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          description: Rate limit exceeded.
+  /api/sample.csv:
+    get:
+      operationId: downloadSampleCsv
+      summary: Download free 25-row CSV sample
+      description: 'Returns up to 25 unredacted public-record filing rows as UTF-8
+        CSV without an API key. The response starts with two comment lines beginning
+        with # before the header row. Filter by state, NAICS prefix, filing kind or
+        county; unknown filters return an empty CSV with the header only.'
+      tags:
+      - Free Samples
+      security: []
+      parameters:
+      - name: state
+        in: query
+        required: false
+        description: 'Two-letter US state code (TX, NY, FL) or ALL for all active
+          states. Default TX. Example: TX.'
+        schema:
+          type: string
+          default: TX
+      - name: naics
+        in: query
+        required: false
+        description: 'Six-digit NAICS code prefix filter (722511 matches restaurants).
+          Example: 722511.'
+        schema:
+          type: string
+      - name: filing_kind
+        in: query
+        required: false
+        description: 'Filter by filing kind: sales_tax_permit, sos_entity, business_license
+          or all. Example: sales_tax_permit.'
+        schema:
+          type: string
+          enum:
+          - sales_tax_permit
+          - sos_entity
+          - business_license
+          - all
+          default: all
+      - name: county
+        in: query
+        required: false
+        description: 'County name filter, case-insensitive. Example: Harris.'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: UTF-8 CSV with two comment lines, a header and up to 25 rows.
+          headers:
+            Content-Disposition:
+              description: Attachment filename for the sample CSV.
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: '# FilingWire Public-Record B2B Business Filings Export
+
+                # COMPLIANCE NOTICE
+
+                state,filing_kind,entity_id
+
+                TX,sos_entity,32108187561
+
+                '
+        '429':
+          description: Rate limit exceeded.
+  /api/v1/filings:
+    get:
+      operationId: listFilings
+      summary: List filings via REST API
+      description: 'Returns structured filing rows for Agency plan API-key holders.
+        Authenticate with Authorization: Bearer fw_live_... Filter by state, NAICS
+        prefix, filing kind and filing date; limit is capped at 500 rows per request.'
+      tags:
+      - Filings
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: state
+        in: query
+        required: false
+        description: 'Two-letter US state code (TX, NY, FL) or ALL. Example: TX.'
+        schema:
+          type: string
+      - name: naics
+        in: query
+        required: false
+        description: 'Six-digit NAICS code prefix filter. Example: 722511.'
+        schema:
+          type: string
+      - name: filing_kind
+        in: query
+        required: false
+        description: 'Filter by filing kind: sales_tax_permit, sos_entity, business_license
+          or all. Example: sales_tax_permit.'
+        schema:
+          type: string
+          enum:
+          - sales_tax_permit
+          - sos_entity
+          - business_license
+          - all
+          default: all
+      - name: since
+        in: query
+        required: false
+        description: 'Include filings on or after this ISO date (YYYY-MM-DD). Example:
+          2026-12-01.'
+        schema:
+          type: string
+          format: date
+      - name: limit
+        in: query
+        required: false
+        description: 'Maximum rows to return, 1 to 500. Default 50. Example: 50.'
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 50
+      responses:
+        '200':
+          description: Count and matching filing rows.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilingsResponse'
+        '400':
+          description: limit is not an integer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: REST API access requires the Agency plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API key
+      description: 'Agency plan API key from the subscriber dashboard, sent as Authorization:
+        Bearer fw_live_...'
+  schemas:
+    HealthResponse:
+      type: object
+      description: Service health and live feed counts.
+      required:
+      - ok
+      - service
+      - version
+      - states_configured
+      - states_with_data
+      - total_filings
+      - last_7d
+      - latest_sync_at
+      properties:
+        ok:
+          type: boolean
+          description: True when the service is healthy.
+        service:
+          type: string
+          description: Brand name, FilingWire.
+        version:
+          type: string
+          description: Running service version.
+        states_configured:
+          type: integer
+          description: Number of configured state registries.
+        states_with_data:
+          type: integer
+          description: Number of configured state registries with synced rows.
+        total_filings:
+          type: integer
+          description: Total synced filing rows.
+        last_7d:
+          type: integer
+          description: Rows with a filing date in the last 7 days.
+        latest_sync_at:
+          type:
+          - string
+          - 'null'
+          description: UTC ISO-8601 timestamp of the latest successful sync.
+    FilingRecord:
+      type: object
+      description: One public-record B2B business filing from an official state registry.
+      properties:
+        source_id:
+          type:
+          - string
+          - 'null'
+          description: Stable registry feed identifier (for example TX_SALES_TAX).
+        state:
+          type:
+          - string
+          - 'null'
+          description: Two-letter US state code.
+        filing_kind:
+          type:
+          - string
+          - 'null'
+          description: sales_tax_permit, sos_entity or business_license.
+        entity_id:
+          type:
+          - string
+          - 'null'
+          description: Official Secretary of State, Comptroller or license identifier.
+        entity_name:
+          type:
+          - string
+          - 'null'
+          description: Legal business name from the public record.
+        dba_name:
+          type:
+          - string
+          - 'null'
+          description: Trade name when the registry publishes one.
+        entity_type:
+          type:
+          - string
+          - 'null'
+          description: Registry entity or permit type.
+        status:
+          type:
+          - string
+          - 'null'
+          description: Registry status when published.
+        filing_date:
+          type:
+          - string
+          - 'null'
+          description: Filing or permit date in ISO YYYY-MM-DD format.
+        first_sales_date:
+          type:
+          - string
+          - 'null'
+          description: First sales date in ISO YYYY-MM-DD format when published.
+        naics_code:
+          type:
+          - string
+          - 'null'
+          description: Six-digit NAICS code when published.
+        naics_description:
+          type:
+          - string
+          - 'null'
+          description: NAICS industry label when published.
+        street_address:
+          type:
+          - string
+          - 'null'
+          description: Business street address from the public record.
+        city:
+          type:
+          - string
+          - 'null'
+          description: Business city.
+        postal_code:
+          type:
+          - string
+          - 'null'
+          description: Business postal code.
+        county:
+          type:
+          - string
+          - 'null'
+          description: County name when published.
+        registered_agent:
+          type:
+          - string
+          - 'null'
+          description: Registered agent when published.
+        source_agency:
+          type:
+          - string
+          - 'null'
+          description: Official state agency that publishes the source dataset.
+        source_dataset:
+          type:
+          - string
+          - 'null'
+          description: Public URL or dataset name of the official source.
+    FilingsResponse:
+      type: object
+      description: Envelope returned by GET /api/v1/filings.
+      required:
+      - count
+      - filings
+      properties:
+        count:
+          type: integer
+          description: Number of rows in filings.
+        filings:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilingRecord'
+          description: Matching filing rows ordered by filing date, newest first.
+    ErrorResponse:
+      type: object
+      description: Error envelope.
+      required:
+      - error
+      properties:
+        error:
+          type: string
+          description: Human-readable error message.
+x-apisguru-categories:
+- open_data
+- analytics
+x-providerName: filings.listingrail.com
+x-logo:
+  url: https://filings.listingrail.com/favicon.ico
+  backgroundColor: '#0f172a'
+  altText: FilingWire
