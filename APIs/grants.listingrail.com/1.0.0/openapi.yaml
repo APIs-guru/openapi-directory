@@ -1,0 +1,1075 @@
+openapi: 3.1.0
+info:
+  title: GrantPulse API
+  description: Live US federal grant opportunities indexed daily from Grants.gov and enriched with USAspending.gov
+    historical agency award medians. Search open grants by keyword, category, eligibility, agency, closing
+    deadline and minimum award; download CSV or JSON exports; query the remote Streamable HTTP MCP server.
+    GET /api/grants returns up to 200 rows per call without an API key and CSV or JSON exports return
+    25 rows without a key. Solo is $79/month or $790/year prepaid; Team is $149/month or $1490/year prepaid
+    for 5 seats. Annual prepaid saves two months.
+  version: 1.0.0
+  contact:
+    name: GrantPulse
+    url: https://grants.listingrail.com
+    email: support@listingrail.com
+  license:
+    name: Commercial API - GrantPulse Terms of Service
+    url: https://grants.listingrail.com/terms
+  x-providerName: grants.listingrail.com
+  x-apisguru-categories:
+  - open_data
+  - analytics
+  x-logo:
+    url: https://grants.listingrail.com/favicon.ico
+    backgroundColor: '#0f172a'
+    altText: GrantPulse
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/benthepythondev00/grantpulse-openapi/main/openapi.yaml
+    version: '3.1'
+  - format: openapi
+    url: https://grants.listingrail.com/openapi.json
+    version: '3.1'
+servers:
+- url: https://grants.listingrail.com
+  description: Production
+externalDocs:
+  description: GrantPulse API documentation, pricing and free sample downloads
+  url: https://grants.listingrail.com/federal-grant-alerts-api
+tags:
+- name: Discovery
+  description: Service health and live feed statistics.
+- name: Grants
+  description: Open US federal grant search and exports.
+- name: Alerts
+  description: Subscriber saved-search webhook management.
+- name: MCP
+  description: Streamable HTTP Model Context Protocol endpoint and discovery card.
+paths:
+  /health:
+    get:
+      tags:
+      - Discovery
+      summary: Service health check
+      operationId: getHealth
+      description: Returns service status, live counts of open grants, closing-soon opportunities, active
+        agencies, indexed pages and the latest ingest timestamp. No API key required.
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '429':
+          description: Rate limit exceeded
+  /api/stats:
+    get:
+      tags:
+      - Discovery
+      summary: Get live feed statistics
+      operationId: getStats
+      description: Returns live open grant counts, funding categories, active agencies, eligibility options,
+        current plans and the last ingest timestamp. No API key required.
+      security: []
+      responses:
+        '200':
+          description: Live feed statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsResponse'
+        '429':
+          description: Rate limit exceeded
+  /api/grants:
+    get:
+      tags:
+      - Grants
+      summary: Search open US federal grants
+      operationId: searchGrants
+      description: Returns paginated open US federal and SLED grant opportunities sourced from Grants.gov
+        and enriched with USAspending.gov historical agency award medians. No API key required; limit
+        is capped at 200 rows per call.
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Keyword, NOFO number, agency name or topic (for example health or SBIR).
+        schema:
+          type: string
+          maxLength: 160
+          default: ''
+      - name: category
+        in: query
+        required: false
+        description: Funding category slug or comma-separated list (for example health-grants).
+        schema:
+          type: string
+          maxLength: 80
+          default: ''
+      - name: eligibility
+        in: query
+        required: false
+        description: Applicant eligibility tag (for example nonprofit-501c3, higher-ed, small-business-sbir).
+        schema:
+          type: string
+          maxLength: 60
+          default: ''
+      - name: agency
+        in: query
+        required: false
+        description: Agency slug filter (for example national-institutes-of-health).
+        schema:
+          type: string
+          maxLength: 120
+          default: ''
+      - name: closing_within_days
+        in: query
+        required: false
+        description: Only return grants closing within 1 to 365 days.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 365
+      - name: min_ceiling
+        in: query
+        required: false
+        description: Only return grants with a ceiling, estimated funding or agency median at or above
+          this USD amount.
+        schema:
+          type: number
+          minimum: 0
+      - name: sort
+        in: query
+        required: false
+        description: 'Sort order: close_date, ceiling_desc or newest.'
+        schema:
+          type: string
+          enum:
+          - close_date
+          - ceiling_desc
+          - newest
+          default: close_date
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to return (1 to 200, default 30).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 30
+      - name: offset
+        in: query
+        required: false
+        description: Number of rows to skip for pagination.
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: Matching open grants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrantListResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/grants/export.csv:
+    get:
+      tags:
+      - Grants
+      summary: Download grants as CSV
+      operationId: exportGrantsCsv
+      description: 'UTF-8 CSV export with columns opportunity_id, opportunity_number, title, agency_name,
+        category_name, eligibility_tags, award_ceiling_usd, award_floor_usd, agency_historical_median_usd,
+        open_date, close_date and official_url. Without a key the export is capped at 25 rows (X-GrantPulse-Tier:
+        sample-25); an active subscriber X-API-Key raises the cap to 5,000 rows (X-GrantPulse-Tier: subscriber).'
+      security:
+      - {}
+      - ApiKeyHeader: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Keyword or NOFO filter.
+        schema:
+          type: string
+          default: ''
+      - name: category
+        in: query
+        required: false
+        description: Category slug filter.
+        schema:
+          type: string
+          default: ''
+      - name: eligibility
+        in: query
+        required: false
+        description: Eligibility tag filter.
+        schema:
+          type: string
+          default: ''
+      - name: agency
+        in: query
+        required: false
+        description: Agency slug filter.
+        schema:
+          type: string
+          default: ''
+      - name: closing_within_days
+        in: query
+        required: false
+        description: Closing deadline window in days.
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        description: Maximum rows to export (1 to 5,000, default 25; keyless capped at 25).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5000
+          default: 25
+      responses:
+        '200':
+          description: Grants CSV export
+          headers:
+            Content-Disposition:
+              description: Attachment filename
+              schema:
+                type: string
+            X-GrantPulse-Tier:
+              description: sample-25 or subscriber
+              schema:
+                type: string
+                enum:
+                - sample-25
+                - subscriber
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: opportunity_id,opportunity_number,title,agency_name,category_name,eligibility_tags,award_ceiling_usd,award_floor_usd,agency_historical_median_usd,open_date,close_date,official_url
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/grants/export.json:
+    get:
+      tags:
+      - Grants
+      summary: Download grants as JSON
+      operationId: exportGrantsJson
+      description: 'JSON export with tier, total_matching, exported_count and items. Without a key the
+        export returns 25 rows (tier: sample-25); an active subscriber X-API-Key returns up to 5,000 rows
+        (tier: subscriber).'
+      security:
+      - {}
+      - ApiKeyHeader: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Keyword or NOFO filter.
+        schema:
+          type: string
+          default: ''
+      - name: category
+        in: query
+        required: false
+        description: Category slug filter.
+        schema:
+          type: string
+          default: ''
+      - name: eligibility
+        in: query
+        required: false
+        description: Eligibility tag filter.
+        schema:
+          type: string
+          default: ''
+      - name: agency
+        in: query
+        required: false
+        description: Agency slug filter.
+        schema:
+          type: string
+          default: ''
+      responses:
+        '200':
+          description: Grants JSON export
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJsonResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/portal/searches:
+    get:
+      tags:
+      - Alerts
+      summary: List saved searches
+      operationId: listSavedSearches
+      description: Lists the active subscriber's saved-search webhook configurations. Requires an active
+        X-Portal-Token or subscriber X-API-Key.
+      security:
+      - PortalTokenHeader: []
+      - ApiKeyHeader: []
+      responses:
+        '200':
+          description: Saved searches
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearchListResponse'
+        '401':
+          description: Active subscriber token required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - Alerts
+      summary: Create a saved search
+      operationId: createSavedSearch
+      description: Creates a saved search with optional query filters and a Slack Incoming Webhook or
+        custom HTTP webhook_url for daily or weekly alerts. Requires an active X-Portal-Token or subscriber
+        X-API-Key.
+      security:
+      - PortalTokenHeader: []
+      - ApiKeyHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavedSearchCreateRequest'
+      responses:
+        '200':
+          description: Saved search created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedSearchCreateResponse'
+        '401':
+          description: Active subscriber token required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/portal/searches/{search_id}:
+    delete:
+      tags:
+      - Alerts
+      summary: Delete a saved search
+      operationId: deleteSavedSearch
+      description: Deletes one saved search owned by the active subscriber. Requires an active X-Portal-Token
+        or subscriber X-API-Key.
+      security:
+      - PortalTokenHeader: []
+      - ApiKeyHeader: []
+      parameters:
+      - name: search_id
+        in: path
+        required: true
+        description: Saved search identifier (for example srch_1234abcd5678).
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Saved search deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSavedSearchResponse'
+        '401':
+          description: Active subscriber token required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Saved search not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /mcp:
+    post:
+      tags:
+      - MCP
+      summary: Remote MCP JSON-RPC endpoint
+      operationId: mcpJsonRpc
+      description: 'Streamable HTTP Model Context Protocol endpoint exposing five read-only tools: search_grants,
+        get_grant_details, list_agencies, list_categories and get_closing_soon_grants. Works keyless for
+        up to 10 rows per tool call; pass a subscriber API key as Authorization Bearer or X-API-Key to
+        unlock up to 50 rows per call. Supports JSON-RPC methods initialize, ping, tools/list, tools/call
+        and notifications.'
+      security:
+      - {}
+      - ApiKeyHeader: []
+      - BearerAuth: []
+      requestBody:
+        required: true
+        description: JSON-RPC 2.0 request payload
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpRpcRequest'
+      responses:
+        '200':
+          description: JSON-RPC 2.0 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpRpcResponse'
+        '400':
+          description: Invalid JSON-RPC request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpRpcResponse'
+  /mcp/server.json:
+    get:
+      tags:
+      - MCP
+      summary: Get MCP server discovery card
+      operationId: getMcpServerCard
+      description: Returns MCP server metadata, the Streamable HTTP endpoint, optional API-key authentication,
+        five tool listings and live feed pricing.
+      security: []
+      responses:
+        '200':
+          description: MCP server card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerCard'
+        '429':
+          description: Rate limit exceeded
+  /.well-known/mcp/server-card.json:
+    get:
+      tags:
+      - MCP
+      summary: Get well-known MCP discovery card
+      operationId: getWellKnownMcpServerCard
+      description: Well-known alias of the MCP server discovery card at /mcp/server.json.
+      security: []
+      responses:
+        '200':
+          description: MCP server card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpServerCard'
+        '429':
+          description: Rate limit exceeded
+components:
+  securitySchemes:
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Subscriber API key from the GrantPulse portal. Optional on exports and MCP; raises
+        row limits.
+    PortalTokenHeader:
+      type: apiKey
+      in: header
+      name: X-Portal-Token
+      description: Subscriber portal token from /api/portal/me.
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: MCP-only bearer token carrying a subscriber X-API-Key.
+  schemas:
+    HealthResponse:
+      type: object
+      description: Service health and live feed counts.
+      required:
+      - status
+      - service
+      - open_grants
+      - closing_soon_30d
+      - active_agencies
+      - pseo_pages
+      - checkout_mode
+      - last_ingest_at
+      properties:
+        status:
+          type: string
+          description: ok when the service is healthy.
+        service:
+          type: string
+          description: Service name, grantpulse.
+        open_grants:
+          type: integer
+          description: Number of open grants.
+        closing_soon_30d:
+          type: integer
+          description: Open grants closing within 30 days.
+        active_agencies:
+          type: integer
+          description: Agencies with open grants.
+        pseo_pages:
+          type: integer
+          description: Indexed programmatic grant pages.
+        checkout_mode:
+          type: string
+          description: Active Stripe checkout mode.
+        last_ingest_at:
+          type:
+          - string
+          - 'null'
+          description: Latest ingest timestamp in UTC.
+    CategoryCount:
+      type: object
+      required:
+      - category_slug
+      - category_name
+      - cnt
+      properties:
+        category_slug:
+          type: string
+        category_name:
+          type: string
+        cnt:
+          type: integer
+    AgencyCount:
+      type: object
+      required:
+      - agency_slug
+      - agency_name
+      - top_agency_code
+      - cnt
+      - historical_median
+      properties:
+        agency_slug:
+          type: string
+        agency_name:
+          type: string
+        top_agency_code:
+          type: string
+        cnt:
+          type: integer
+        historical_median:
+          type:
+          - number
+          - 'null'
+    EligibilityOption:
+      type: object
+      required:
+      - value
+      - label
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+    PlanSummary:
+      type: object
+      required:
+      - name
+      - short_label
+      - price_usd
+      - unit_amount_cents
+      - interval
+      - monthly_equivalent_usd
+      - annual_savings_usd
+      - seats
+      properties:
+        name:
+          type: string
+        short_label:
+          type: string
+        price_usd:
+          type: number
+        unit_amount_cents:
+          type: integer
+        interval:
+          type: string
+        monthly_equivalent_usd:
+          type: number
+        annual_savings_usd:
+          type: number
+        seats:
+          type: integer
+    StatsResponse:
+      type: object
+      description: Live feed statistics and current plans.
+      required:
+      - open_grants
+      - closing_soon_30d
+      - agencies_reference_count
+      - active_agencies_count
+      - total_listed_ceiling_usd
+      - categories
+      - agencies
+      - last_ingest_at
+      - pseo_pages
+      - eligibility_options
+      - plans
+      properties:
+        open_grants:
+          type: integer
+        closing_soon_30d:
+          type: integer
+        agencies_reference_count:
+          type: integer
+        active_agencies_count:
+          type: integer
+        total_listed_ceiling_usd:
+          type: number
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryCount'
+        agencies:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgencyCount'
+        last_ingest_at:
+          type:
+          - string
+          - 'null'
+        pseo_pages:
+          type: integer
+        eligibility_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/EligibilityOption'
+        plans:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/PlanSummary'
+    Grant:
+      type: object
+      description: One normalized US federal grant opportunity.
+      required:
+      - id
+      - opp_number
+      - title
+      - agency_name
+      - close_date
+      - official_url
+      properties:
+        id:
+          type: string
+          description: Grants.gov opportunity ID.
+        opp_number:
+          type: string
+          description: Opportunity number (NOFO ID).
+        title:
+          type: string
+          description: Opportunity title.
+        agency_code:
+          type: string
+          description: Agency code.
+        agency_name:
+          type: string
+          description: Funding agency name.
+        agency_slug:
+          type: string
+          description: URL slug for the agency page.
+        top_agency_code:
+          type: string
+          description: Top-level agency code.
+        category_code:
+          type: string
+          description: Grants.gov assistance category code.
+        category_slug:
+          type: string
+          description: URL slug for the grant category.
+        category_name:
+          type: string
+          description: Grant category name.
+        eligibility_tags:
+          type: array
+          items:
+            type: string
+          description: Normalized applicant eligibility tags.
+        eligibility_raw:
+          type: array
+          items:
+            type: string
+          description: Eligibility text from the Grants.gov synopsis.
+        award_ceiling:
+          type:
+          - number
+          - 'null'
+          description: Award ceiling in USD.
+        award_floor:
+          type:
+          - number
+          - 'null'
+          description: Award floor in USD.
+        estimated_funding:
+          type:
+          - number
+          - 'null'
+          description: Estimated total funding in USD.
+        agency_historical_median:
+          type:
+          - number
+          - 'null'
+          description: Historical agency award median in USD from USAspending.gov.
+        open_date:
+          type: string
+          description: Opportunity opening date (YYYY-MM-DD).
+        close_date:
+          type: string
+          description: Opportunity closing date (YYYY-MM-DD).
+        opp_status:
+          type: string
+          description: Grants.gov opportunity status.
+        cfda_list:
+          type: array
+          items:
+            type: string
+          description: CFDA / assistance listing numbers.
+        synopsis:
+          type: string
+          description: Opportunity synopsis.
+        official_url:
+          type: string
+          description: Official Grants.gov detail URL.
+        cost_sharing:
+          type: boolean
+          description: Whether cost sharing is required.
+        updated_at:
+          type: string
+          description: Last ingest timestamp (UTC ISO-8601).
+        days_until_close:
+          type:
+          - integer
+          - 'null'
+          description: Days until close_date.
+        closing_soon:
+          type: boolean
+          description: True when closing within 30 days.
+    GrantListResponse:
+      type: object
+      description: Paginated grant search result.
+      required:
+      - total
+      - limit
+      - offset
+      - items
+      properties:
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+    ExportJsonResponse:
+      type: object
+      description: JSON export envelope.
+      required:
+      - tier
+      - total_matching
+      - exported_count
+      - items
+      properties:
+        tier:
+          type: string
+          enum:
+          - sample-25
+          - subscriber
+        total_matching:
+          type: integer
+        exported_count:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+    ErrorResponse:
+      type: object
+      description: Error detail envelope.
+      required:
+      - detail
+      properties:
+        detail:
+          type: string
+    ValidationError:
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      properties:
+        loc:
+          type: array
+          items:
+            oneOf:
+            - type: string
+            - type: integer
+        msg:
+          type: string
+        type:
+          type: string
+    HTTPValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+    SavedSearch:
+      type: object
+      required:
+      - id
+      - subscription_id
+      - name
+      - frequency
+      - created_at
+      properties:
+        id:
+          type: string
+        subscription_id:
+          type: string
+        name:
+          type: string
+        query:
+          type: string
+        category_slug:
+          type: string
+        eligibility:
+          type: string
+        agency_slug:
+          type: string
+        min_award:
+          type: number
+        webhook_url:
+          type: string
+        frequency:
+          type: string
+          enum:
+          - daily
+          - weekly
+        created_at:
+          type: string
+    SavedSearchCreateRequest:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        query:
+          type: string
+          maxLength: 160
+          default: ''
+        category_slug:
+          type: string
+          maxLength: 80
+          default: ''
+        eligibility:
+          type: string
+          maxLength: 60
+          default: ''
+        agency_slug:
+          type: string
+          maxLength: 120
+          default: ''
+        min_award:
+          type: number
+          minimum: 0
+          default: 0
+        webhook_url:
+          type: string
+          maxLength: 300
+          default: ''
+        frequency:
+          type: string
+          enum:
+          - daily
+          - weekly
+          default: daily
+    SavedSearchListResponse:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedSearch'
+    SavedSearchCreateResponse:
+      type: object
+      required:
+      - ok
+      - item
+      properties:
+        ok:
+          type: boolean
+        item:
+          $ref: '#/components/schemas/SavedSearch'
+    DeleteSavedSearchResponse:
+      type: object
+      required:
+      - ok
+      - deleted_id
+      properties:
+        ok:
+          type: boolean
+        deleted_id:
+          type: string
+    McpRpcRequest:
+      type: object
+      description: JSON-RPC 2.0 request payload.
+      required:
+      - jsonrpc
+      - method
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+          - '2.0'
+        id:
+          oneOf:
+          - type: string
+          - type: integer
+          description: Request ID; omit for notifications.
+        method:
+          type: string
+          description: MCP method such as initialize, ping, tools/list or tools/call.
+        params:
+          type: object
+          additionalProperties: true
+          description: Method parameters.
+    McpRpcError:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+    McpRpcResponse:
+      type: object
+      description: JSON-RPC 2.0 response.
+      required:
+      - jsonrpc
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+          - '2.0'
+        id:
+          oneOf:
+          - type: string
+          - type: integer
+          - type: 'null'
+        result:
+          type: object
+          additionalProperties: true
+          description: Result for successful calls.
+        error:
+          $ref: '#/components/schemas/McpRpcError'
+    McpTool:
+      type: object
+      required:
+      - name
+      - description
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+    McpServerCard:
+      type: object
+      description: MCP server discovery card.
+      required:
+      - name
+      - title
+      - version
+      - description
+      - homepage
+      - endpoint
+      - transport
+      - authentication
+      - tools
+      - pricing
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        version:
+          type: string
+        description:
+          type: string
+        homepage:
+          type: string
+        endpoint:
+          type: string
+        transport:
+          type: object
+          required:
+          - type
+          - url
+          - protocolVersion
+          properties:
+            type:
+              type: string
+            url:
+              type: string
+            protocolVersion:
+              type: string
+        authentication:
+          type: object
+          required:
+          - required
+          properties:
+            required:
+              type: boolean
+            optional:
+              type: object
+              additionalProperties: true
+        tools:
+          type: array
+          items:
+            $ref: '#/components/schemas/McpTool'
+        pricing:
+          type: object
+          additionalProperties:
+            type: string
+x-apisguru-categories:
+- open_data
+- analytics
+x-providerName: grants.listingrail.com
+x-logo:
+  url: https://grants.listingrail.com/favicon.ico
+  backgroundColor: '#0f172a'
+  altText: GrantPulse
