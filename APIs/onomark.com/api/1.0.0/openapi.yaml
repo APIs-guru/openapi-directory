@@ -1,0 +1,704 @@
+openapi: 3.0.3
+info:
+  title: ONOMARK API
+  version: 1.0.0
+  summary: Trademark answers for the US & Canada, plus EU VAT, IBAN and email validation.
+  description: 'One API for two jobs: trademark answers per query for the United States and
+
+    Canada (verdict, matches and a plain-language risk explanation — answers
+
+    only, never raw register data), and European validations (VAT with
+
+    consultation number, IBAN structure, email format and mail-server checks,
+
+    and an SME combined check).
+
+
+    Billing is by prepaid credits: 25 free trial credits (valid 15 days, no
+
+    card), packs of 1,000 / 6,250 / 33,000 credits for €10 / €50 / €200.
+
+    Paid credits never expire. If a check cannot be completed, the call
+
+    returns 502 and the charge is fully refunded.
+
+
+    Get a key in the developer panel: https://onomark.com/developers/panel/
+
+    '
+  contact:
+    name: ONOMARK
+    url: https://onomark.com/developers/
+    email: support@onomark.com
+  license:
+    name: ONOMARK Terms of Service
+    url: https://onomark.com/terms/
+  x-providerName: onomark.com
+  x-serviceName: api
+  x-logo:
+    url: https://raw.githubusercontent.com/infobeingeniis-cpu/onomark-api/main/assets/isotipo-color.png
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/infobeingeniis-cpu/onomark-api/main/openapi.yaml
+    version: '3.1'
+servers:
+- url: https://nqnqpbusjrsartwjfznu.supabase.co/functions/v1/onomark-gateway
+  description: Production gateway
+security:
+- ApiKeyAuth: []
+tags:
+- name: Validation
+  description: European VAT, IBAN and email validations (1 credit each)
+- name: Bundles
+  description: Combined checks in a single call
+- name: Trademarks
+  description: Trademark answers for the United States and Canada
+paths:
+  /v1/validate/vat:
+    post:
+      tags:
+      - Validation
+      operationId: validateVat
+      summary: Validate an EU VAT number (1 credit)
+      description: 'Checks a European VAT number against the official consultation
+
+        service and returns validity, the registered company name and
+
+        address. Pass your own VAT number as requester to also receive the
+
+        official consultation number for your records.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VatRequest'
+            example:
+              country_code: IE
+              vat_number: 6388047V
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/VatResult'
+              example:
+                data:
+                  valid: true
+                  country_code: IE
+                  vat_number: 6388047V
+                  company_name: GOOGLE IRELAND LIMITED
+                  company_address: Gordon House, Barrow Street, Dublin 4, Ireland
+                  consultation_number: null
+                  checked_at: '2026-12-24T00:00:00.000Z'
+                credits_charged: 1
+                balance_after: 24
+                latency_ms: 812
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/InsufficientCredits'
+        '403':
+          $ref: '#/components/responses/KeyRevoked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/SourceUnavailable'
+  /v1/validate/iban:
+    post:
+      tags:
+      - Validation
+      operationId: validateIban
+      summary: Validate an IBAN's structure (1 credit)
+      description: ISO 13616 structure, mod-97 check digits, country and SEPA zone.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - iban
+              properties:
+                iban:
+                  type: string
+                  description: IBAN, with or without spaces.
+                  example: DE89 3704 0044 0532 0130 00
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/IbanResult'
+              example:
+                data:
+                  valid: true
+                  country: DE
+                  check_digits: '89'
+                  sepa_zone: true
+                  length: 22
+                credits_charged: 1
+                balance_after: 23
+                latency_ms: 41
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/InsufficientCredits'
+        '403':
+          $ref: '#/components/responses/KeyRevoked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/SourceUnavailable'
+  /v1/validate/email:
+    post:
+      tags:
+      - Validation
+      operationId: validateEmail
+      summary: Check an email address format and mail server (1 credit)
+      description: 'Format check plus a mail-server (MX) lookup for the domain.
+
+        Mailbox existence and deliverability are never claimed.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: someone@example.com
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/EmailResult'
+              example:
+                data:
+                  format_valid: true
+                  domain: example.com
+                  mx_found: true
+                  accepts_mail: true
+                  note: Format and mail-server checks only; mailbox existence is not verified.
+                credits_charged: 1
+                balance_after: 22
+                latency_ms: 96
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/InsufficientCredits'
+        '403':
+          $ref: '#/components/responses/KeyRevoked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/SourceUnavailable'
+  /v1/bundle/sme:
+    post:
+      tags:
+      - Bundles
+      operationId: bundleSme
+      summary: SME combined check — VAT + IBAN + email + company (20 credits)
+      description: 'One call for onboarding and invoicing flows: VAT validation with
+
+        consultation number (pass the requester inside `vat`), IBAN
+
+        structure, email checks and the company data attached to the VAT
+
+        registration.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - vat
+              - iban
+              - email
+              properties:
+                vat:
+                  $ref: '#/components/schemas/VatRequest'
+                iban:
+                  type: string
+                  example: DE89 3704 0044 0532 0130 00
+                email:
+                  type: string
+                  format: email
+                  example: billing@example.com
+            example:
+              vat:
+                country_code: IE
+                vat_number: 6388047V
+                requester_country_code: ES
+                requester_vat_number: B87654321
+              iban: DE89 3704 0044 0532 0130 00
+              email: billing@example.com
+      responses:
+        '200':
+          description: Combined result
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        vat:
+                          $ref: '#/components/schemas/VatResult'
+                        iban:
+                          $ref: '#/components/schemas/IbanResult'
+                        email:
+                          $ref: '#/components/schemas/EmailResult'
+                        company:
+                          description: Company data attached to the VAT registration, or null when none is returned.
+                          allOf:
+                          - $ref: '#/components/schemas/CompanyData'
+                          nullable: true
+              example:
+                data:
+                  vat:
+                    valid: true
+                    country_code: IE
+                    vat_number: 6388047V
+                    company_name: GOOGLE IRELAND LIMITED
+                    company_address: Gordon House, Barrow Street, Dublin 4, Ireland
+                    consultation_number: WAPIAAAAEXAMPLE
+                    checked_at: '2026-12-24T00:00:00.000Z'
+                  iban:
+                    valid: true
+                    country: DE
+                    check_digits: '89'
+                    sepa_zone: true
+                    length: 22
+                  email:
+                    format_valid: true
+                    domain: example.com
+                    mx_found: true
+                    accepts_mail: true
+                    note: Format and mail-server checks only; mailbox existence is not verified.
+                  company:
+                    name: GOOGLE IRELAND LIMITED
+                    address: Gordon House, Barrow Street, Dublin 4, Ireland
+                    country_code: IE
+                credits_charged: 20
+                balance_after: 980
+                latency_ms: 1640
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/InsufficientCredits'
+        '403':
+          $ref: '#/components/responses/KeyRevoked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/SourceUnavailable'
+  /v1/trademarks/search:
+    post:
+      tags:
+      - Trademarks
+      operationId: searchTrademarks
+      summary: Trademark answers for the US & Canada (100 → 50 credits by monthly volume)
+      description: 'Send a name and receive a verdict, up to 10 matching live trademarks
+
+        sorted by similarity, and a plain-language explanation of the risk.
+
+        Answers per query only — the underlying register data is never
+
+        returned in bulk, and results are capped per call.
+
+
+        Price by your account''s monthly trademark volume: 100 credits for
+
+        the first 500 calls in a month, 75 up to 2,000, then 50. At pack
+
+        prices that is roughly €1.00 down to €0.30 per check.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  description: The name to examine.
+                  example: nike
+                countries:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - US
+                    - CA
+                  default:
+                  - US
+                  - CA
+                  description: Registers to search. Defaults to both.
+                limit:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  default: 10
+                  description: Maximum matches to return.
+            example:
+              name: nike
+              countries:
+              - US
+              - CA
+              limit: 10
+      responses:
+        '200':
+          description: Verdict, matches and risk explanation
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Envelope'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/TrademarkResult'
+              example:
+                data:
+                  query: nike
+                  countries:
+                  - US
+                  - CA
+                  verdict: conflict
+                  matches:
+                  - country: US
+                    denominacion: NIKE
+                    titular: Nike, Inc.
+                    clases:
+                    - 25
+                    estado_registro: Registered
+                    similitud: 1.0
+                  explanation: An identical live trademark was found. Using this name carries a direct conflict risk.
+                  total_matches: 8
+                  truncated: true
+                credits_charged: 100
+                balance_after: 900
+                latency_ms: 1430
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/InsufficientCredits'
+        '403':
+          $ref: '#/components/responses/KeyRevoked'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          $ref: '#/components/responses/SourceUnavailable'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Your ONOMARK API key, shown once when created in the developer panel. Keys start with `onmk_`.
+  schemas:
+    Envelope:
+      type: object
+      description: Every successful response carries this envelope around its `data`.
+      required:
+      - data
+      - credits_charged
+      - balance_after
+      - latency_ms
+      properties:
+        data:
+          description: The endpoint's result object.
+        credits_charged:
+          type: integer
+          description: Credits charged for this call (0 when refunded).
+        balance_after:
+          type: integer
+          description: Your credit balance after this call.
+        latency_ms:
+          type: integer
+          description: Server-side processing time in milliseconds.
+    VatRequest:
+      type: object
+      required:
+      - country_code
+      - vat_number
+      properties:
+        country_code:
+          type: string
+          description: EU member state code, e.g. `IE`, `DE`, `ES`.
+          example: IE
+        vat_number:
+          type: string
+          description: The VAT number without the country prefix.
+          example: 6388047V
+        requester_country_code:
+          type: string
+          description: Optional. Your own country code — provide together with `requester_vat_number` to receive the official
+            consultation number.
+          example: ES
+        requester_vat_number:
+          type: string
+          description: Optional. Your own VAT number.
+          example: B87654321
+    VatResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        country_code:
+          type: string
+        vat_number:
+          type: string
+        company_name:
+          type: string
+          description: Registered name attached to the VAT number, when returned.
+          nullable: true
+        company_address:
+          type: string
+          description: Registered address attached to the VAT number, when returned.
+          nullable: true
+        consultation_number:
+          type: string
+          description: Official consultation number. Only returned when a requester was provided.
+          nullable: true
+        checked_at:
+          type: string
+          format: date-time
+    IbanResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        reason:
+          type: string
+          description: Present when `valid` is false — e.g. `format`, `length`, `country_not_supported`.
+        country:
+          type: string
+          description: Country code taken from the IBAN.
+        check_digits:
+          type: string
+        sepa_zone:
+          type: boolean
+        length:
+          type: integer
+        expected_length:
+          type: integer
+          description: Present when the length is wrong for the country.
+    EmailResult:
+      type: object
+      properties:
+        format_valid:
+          type: boolean
+        domain:
+          type: string
+          nullable: true
+        mx_found:
+          type: boolean
+        accepts_mail:
+          type: boolean
+          description: Whether the domain publishes mail servers. Mailbox existence is not verified.
+          nullable: true
+        note:
+          type: string
+    CompanyData:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        country_code:
+          type: string
+    TrademarkResult:
+      type: object
+      properties:
+        query:
+          type: string
+        countries:
+          type: array
+          items:
+            type: string
+        verdict:
+          type: string
+          enum:
+          - conflict
+          - high_risk
+          - review
+          - clear
+          description: '`conflict` — an identical live trademark was found.
+
+            `high_risk` — very similar live trademarks were found.
+
+            `review` — similar live trademarks exist; review the matches and their classes.
+
+            `clear` — no identical or similar live trademarks were found in the searched registers.
+
+            '
+        matches:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/TrademarkMatch'
+        explanation:
+          type: string
+          description: Plain-language explanation of the verdict.
+        total_matches:
+          type: integer
+          description: Total matches found before the per-call cap.
+        truncated:
+          type: boolean
+          description: True when more matches exist than were returned.
+    TrademarkMatch:
+      type: object
+      description: One matching registered trademark, with the register's own field names.
+      properties:
+        country:
+          type: string
+          enum:
+          - US
+          - CA
+        denominacion:
+          type: string
+          description: The mark as registered (the register's name for the trademark itself).
+        titular:
+          type: string
+          description: The registered owner.
+          nullable: true
+        clases:
+          description: Nice classes covered by the mark.
+        estado_registro:
+          type: string
+          description: Register status of the mark.
+          nullable: true
+        similitud:
+          type: number
+          description: Similarity score between the queried name and this mark, 0–1.
+          nullable: true
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Machine-readable error code.
+        detail:
+          type: string
+          description: Human-readable detail, when provided.
+  responses:
+    BadRequest:
+      description: Bad input — missing fields or a name under 2 characters. Never charged.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: country_code and vat_number are required
+    Unauthorized:
+      description: Missing or invalid API key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: missing_or_invalid_api_key
+    InsufficientCredits:
+      description: The credit balance does not cover this call.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: insufficient_credits
+    KeyRevoked:
+      description: This API key has been revoked.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: key_revoked
+    RateLimited:
+      description: Per-key rate limit reached. The response includes the key's `limit_per_min`.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: rate_limited
+              limit_per_min:
+                type: integer
+                example: 60
+    SourceUnavailable:
+      description: The check could not be completed. The charge is fully refunded.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: source_unavailable
+              detail:
+                type: string
+                example: The check could not be completed. No credits were charged.
+              credits_charged:
+                type: integer
+                example: 0
+              refunded:
+                type: boolean
+                example: true
+              balance_after:
+                type: integer
+                example: 1000
