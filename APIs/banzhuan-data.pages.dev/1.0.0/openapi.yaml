@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: Gold Radar API — MMO Gold Price Tracker
+  version: 1.0.0
+  description: >-
+    Hourly gold prices for 27 MMO markets (16 China games + OSRS, WoW Token,
+    EVE PLEX, Albion, PoE, CS2): current price, 24h/7d change, cash-out
+    discount, estimated hourly farming wage. Free, no key, CORS enabled.
+    Attribution to Gold Radar required.
+  contact:
+    name: Gold Radar
+    url: https://banzhuan-data.pages.dev/en/contact
+    email: alerts@kaimoweb.cloud
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+  x-apisguru-categories:
+    - games
+  x-logo:
+    url: https://banzhuan-data.pages.dev/icon-512.png
+  x-origin:
+    - format: openapi
+      url: https://banzhuan-data.pages.dev/openapi.json
+      version: "3.1"
+  x-providerName: banzhuan-data.pages.dev
+servers:
+  - url: https://banzhuan-data.pages.dev
+paths:
+  /api/data:
+    get:
+      operationId: getLatestPrices
+      summary: Latest hourly prices for all 27 games
+      responses:
+        "200":
+          description: Latest price snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: string
+                  games:
+                    type: object
+                  index:
+                    type: number
+  /widget:
+    get:
+      operationId: getWidget
+      summary: Embeddable HTML gold price widget (iframe)
+      parameters:
+        - name: game
+          in: query
+          schema:
+            type: string
+          description: Game slug, e.g. dnf, osrs-gold; omit for movers board
+        - name: lang
+          in: query
+          schema:
+            type: string
+            enum: [zh, en]
+        - name: theme
+          in: query
+          schema:
+            type: string
+            enum: [dark, light]
+      responses:
+        "200":
+          description: Widget HTML
+          content:
+            text/html:
+              schema:
+                type: string
+  /badge:
+    get:
+      operationId: getBadge
+      summary: SVG price badge for README/forum embedding
+      parameters:
+        - name: game
+          in: query
+          schema:
+            type: string
+        - name: lang
+          in: query
+          schema:
+            type: string
+            enum: [zh, en]
+      responses:
+        "200":
+          description: SVG badge
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+  /history.csv:
+    get:
+      operationId: getHistory
+      summary: Hourly median price history CSV
+      responses:
+        "200":
+          description: CSV history
+          content:
+            text/csv:
+              schema:
+                type: string
