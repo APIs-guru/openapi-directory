@@ -1,0 +1,418 @@
+﻿openapi: 3.0.3
+info:
+  title: SuZhe AI Subscription Pricing, Live Catalog & Read-Only MCP API
+  version: 1.5.0
+  description: >-
+    Zero-authentication, read-only public OpenAPI specification for SuZhe AI developer tooling,
+    AI Subscription Pricing comparisons (ChatGPT Plus / Pro 10X / 20X / 50X vs. >272K context
+    cliff & prompt-caching ROI), and White-Label Reseller API onboarding.
+    Exposes live product availability at /api/products, the Streamable HTTP Model Context
+    Protocol (MCP) server at https://suzhe.ai/mcp , and machine-readable discovery metadata.
+    Direct original-account subscription activation is documented at https://suzhe.ai/gpt and
+    zero-brand white-label reseller portal & REST API onboarding is documented at https://suzhe.ai/agent .
+  termsOfService: https://suzhe.ai/en/opensource
+  contact:
+    name: SuZhe AI Open Source
+    url: https://suzhe.ai/en/opensource
+    email: support@suzhe.ai
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  x-providerName: suzhe.ai
+  x-apisguru-categories:
+    - developer_tools
+  x-logo:
+    url: https://suzhe.ai/apple-touch-icon.png
+    backgroundColor: "#ffffff"
+    altText: SuZhe AI
+  x-origin:
+    - format: openapi
+      url: https://raw.githubusercontent.com/suzhe-ai/ai-pricing-mcp/main/openapi/suzhe-ai-public-api.yaml
+      version: "3.1"
+externalDocs:
+  description: ReadTheDocs Technical Documentation, AI Subscription Pricing & White-Label API Architecture
+  url: https://suzhe-ai-docs.readthedocs.io/en/latest/
+servers:
+  - url: https://suzhe.ai
+    description: Public read-only production origin
+security:
+  - {}
+tags:
+  - name: Catalog
+    description: Read-only public product catalog and white-label partner metadata endpoints
+  - name: MCP
+    description: Zero-auth Streamable HTTP Model Context Protocol (v1.5.0) and discovery card
+paths:
+  /api/products:
+    get:
+      tags:
+        - Catalog
+      summary: List public AI product metadata and availability
+      description: >-
+        Returns the public read-only catalog of available AI subscription plans and partner
+        membership metadata without requiring authentication or cookies. See https://suzhe.ai/gpt
+        for direct original-account activation references, https://suzhe.ai/agent for white-label
+        reseller portal & REST API onboarding, and https://suzhe.ai/mcp for live pricing tools.
+      operationId: listPublicProducts
+      responses:
+        "200":
+          description: Public product catalog and partner metadata payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicProductsResponse"
+              example:
+                products:
+                  - id: gpt_plus_ch2
+                    name: ChatGPT Plus
+                    display_name: ChatGPT Plus
+                    project: openai
+                    sku: gpt_plus_ch2
+                    price_cny: 119
+                    months: 1
+                    stock: 50
+                    maintenance: false
+                    requires_activation: true
+                    docs_url: https://suzhe.ai/gpt
+                agent:
+                  plan_id: agent_membership_2999
+                  price_cny: 29.99
+                  gpt_plan_ids:
+                    - gpt_plus_ch2
+                    - gpt_pro_5x_660
+                    - gpt_pro_20x_1350
+                    - gpt_pro_500_3200
+                  paused: false
+                  gpt_fee_free: true
+        "429":
+          description: Rate limit exceeded on public read-only catalog requests
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicErrorResponse"
+  /mcp:
+    post:
+      tags:
+        - MCP
+      summary: Execute a read-only JSON-RPC 2.0 request on the Streamable HTTP MCP endpoint
+      description: >-
+        Zero-auth, read-only Streamable HTTP MCP endpoint (protocol versions 2024-11-05,
+        2025-03-26, and 2025-06-18) serving 5 read-only tools across 17 flagship models
+        (including GPT-6.3 Astra >272K 2x cliff and Claude 5.6 cache breakeven math) and
+        28 payment/CLI error diagnostics at https://suzhe.ai/mcp , with direct anchors to
+        https://suzhe.ai/gpt and https://suzhe.ai/agent .
+      operationId: invokeMcpJsonRpc
+      requestBody:
+        required: true
+        description: JSON-RPC 2.0 request object (`initialize`, `ping`, `tools/list`, or `tools/call`)
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/McpJsonRpcRequest"
+            examples:
+              listTools:
+                summary: List available read-only MCP tools
+                value:
+                  jsonrpc: "2.0"
+                  id: 1
+                  method: tools/list
+              calculateCacheRoi:
+                summary: Evaluate GPT-6.3 Astra >272K cliff and Claude 21.74% cache breakeven
+                value:
+                  jsonrpc: "2.0"
+                  id: 2
+                  method: tools/call
+                  params:
+                    name: calculate_context_cache_roi
+                    arguments:
+                      avg_input_tokens: 280000
+                      avg_output_tokens: 2000
+                      daily_calls: 20
+                      cache_hit_rate: 0.2
+                      us_geo_only: true
+      responses:
+        "200":
+          description: JSON-RPC 2.0 tool execution or metadata response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpJsonRpcResponse"
+            text/event-stream:
+              schema:
+                type: string
+                description: Streamable HTTP SSE frame carrying JSON-RPC 2.0 payloads
+        "400":
+          description: Invalid JSON-RPC payload or unsupported method/tool arguments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpJsonRpcErrorResponse"
+  /.well-known/mcp/server-card.json:
+    get:
+      tags:
+        - MCP
+      summary: Fetch well-known MCP server discovery card
+      description: >-
+        Returns machine-readable discovery metadata for the zero-auth Streamable HTTP MCP server
+        hosted at https://suzhe.ai/mcp , including supported protocol versions, tool names,
+        and canonical reference links (https://suzhe.ai/gpt and https://suzhe.ai/agent).
+      operationId: getMcpServerCard
+      responses:
+        "200":
+          description: Well-known MCP server card JSON document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/McpServerCard"
+        "404":
+          description: Well-known server card unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicErrorResponse"
+components:
+  schemas:
+    PublicErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    PublicProduct:
+      type: object
+      required:
+        - id
+        - name
+        - price_cny
+        - stock
+        - maintenance
+      properties:
+        id:
+          type: string
+          description: Stable SKU identifier
+        name:
+          type: string
+        display_name:
+          type: string
+        project:
+          type: string
+        project_title:
+          type: string
+        project_subtitle:
+          type: string
+        delivery_label:
+          type: string
+        delivery_type:
+          type: string
+        docs_url:
+          type: string
+          format: uri
+        spec_label:
+          type: string
+        spec_value:
+          type: string
+        requires_activation:
+          type: boolean
+        price_cny:
+          type: number
+        months:
+          type: integer
+        sku:
+          type: string
+        pinned:
+          type: boolean
+        stock:
+          type: integer
+          minimum: 0
+        maintenance:
+          type: boolean
+        is_new:
+          type: boolean
+        is_hot:
+          type: boolean
+    AgentMembershipInfo:
+      type: object
+      required:
+        - plan_id
+        - price_cny
+        - gpt_plan_ids
+      properties:
+        plan_id:
+          type: string
+        price_cny:
+          type: number
+        gpt_plan_ids:
+          type: array
+          items:
+            type: string
+        is_agent:
+          type: boolean
+        paused:
+          type: boolean
+        gpt_fee_free:
+          type: boolean
+        no_fee_waive_plan_ids:
+          type: array
+          items:
+            type: string
+    PublicProductsResponse:
+      type: object
+      required:
+        - products
+        - agent
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicProduct"
+        agent:
+          $ref: "#/components/schemas/AgentMembershipInfo"
+    JsonRpcId:
+      oneOf:
+        - type: integer
+          nullable: true
+        - type: string
+    McpJsonRpcRequest:
+      type: object
+      required:
+        - jsonrpc
+        - method
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+            - "2.0"
+        id:
+          $ref: "#/components/schemas/JsonRpcId"
+        method:
+          type: string
+          enum:
+            - initialize
+            - notifications/initialized
+            - ping
+            - tools/list
+            - tools/call
+        params:
+          type: object
+          additionalProperties: true
+    McpJsonRpcResponse:
+      type: object
+      required:
+        - jsonrpc
+        - id
+        - result
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+            - "2.0"
+        id:
+          $ref: "#/components/schemas/JsonRpcId"
+        result:
+          type: object
+          additionalProperties: true
+    McpJsonRpcErrorResponse:
+      type: object
+      required:
+        - jsonrpc
+        - error
+      properties:
+        jsonrpc:
+          type: string
+          enum:
+            - "2.0"
+        id:
+          $ref: "#/components/schemas/JsonRpcId"
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: integer
+            message:
+              type: string
+    McpServerCard:
+      type: object
+      required:
+        - serverInfo
+        - transport
+        - protocolVersions
+        - authentication
+        - readOnly
+        - tools
+      properties:
+        serverInfo:
+          type: object
+          required:
+            - name
+            - title
+            - version
+          properties:
+            name:
+              type: string
+            title:
+              type: string
+            version:
+              type: string
+        transport:
+          type: object
+          required:
+            - type
+            - endpoint
+          properties:
+            type:
+              type: string
+              enum:
+                - streamable-http
+            endpoint:
+              type: string
+              format: uri
+        protocolVersions:
+          type: array
+          items:
+            type: string
+        authentication:
+          type: object
+          required:
+            - required
+            - type
+          properties:
+            required:
+              type: boolean
+            type:
+              type: string
+        readOnly:
+          type: boolean
+        modelsCount:
+          type: integer
+        errorCodesCount:
+          type: integer
+        pricingRevision:
+          type: string
+        tools:
+          type: array
+          items:
+            type: string
+        directRechargeUrl:
+          type: string
+          format: uri
+        agentApiUrl:
+          type: string
+          format: uri
+        oauthProtectedResource:
+          type: string
+          format: uri
+        documentation:
+          type: string
+          format: uri
+        openData:
+          type: string
+          format: uri
+        errorTaxonomy:
+          type: string
+          format: uri
