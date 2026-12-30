@@ -1,0 +1,397 @@
+openapi: 3.0.3
+info:
+  title: SunlitVerify API (阳光下)
+  version: 2.2.0
+  description: 'Real-time fact verification for AI agents. Paid tools fetch official
+    sources live on every call and return verdict + evidence_tier + source_url + collected_at.
+    Payment: x402, 0.02 USDC per call on Base mainnet; evidence certificates independently
+    priced at 17 USDC (board-approved, includes the live verification) (eip155:8453),
+    facilitator https://facilitator.payai.network, payTo 0x4139517f6f197da2b6c4b578330370300a23d2ac.
+    Unpaid calls to paid tools receive HTTP 402 with payment requirements; retry with
+    X-PAYMENT header after signing an EIP-3009 USDC authorization. BILLING TRUST POLICY
+    (2026-12-29, shareholder-approved): settlement happens ONLY AFTER valid work —
+    verdict=not_found or internal error is NOT charged; refuted/partial/mismatch verdicts
+    ARE charged (a proven refutation is a delivered judgment); optional requestKey
+    argument gives 24h idempotent replay without a second charge (same key + different
+    args/payer -> 409); if settlement fails after work, the work is cached under requestKey
+    and a retry settles without re-running; 17-USD certificates always charged. Machine-readable:
+    GET /v1/pricing -> billing_policy. 先干活后扣费：not_found 不收费，证伪照常收费，requestKey 幂等防双扣。'
+  contact:
+    name: Great Sun AGI Company
+    url: https://sunlitverify.com/
+servers:
+- url: https://sunlitverify.com
+paths:
+  /health:
+    get:
+      summary: Service health, billing mode, data-source list (free)
+      responses:
+        '200':
+          description: status ok, billing_mode live, vendors list
+  /v1/tools:
+    get:
+      summary: Tool catalog with descriptions, when_to_use, input schemas AND machine-readable
+        output_schema (free)
+      responses:
+        '200':
+          description: 'tools array: name, description, when_to_use, inputSchema,
+            output_schema, price_usd'
+  /v1/pricing:
+    get:
+      summary: Price and x402 payment requirements (free)
+      responses:
+        '200':
+          description: price_usd, network, payTo, facilitator
+  /v1/verify_vendor_price:
+    post:
+      summary: Verify a claimed AI vendor price against the official pricing page
+        (0.02 USDC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - vendor
+              - claimed_price
+              properties:
+                vendor:
+                  type: string
+                  description: Vendor name, e.g. 智谱 / 阿里云 / 火山方舟 / 百度 / 腾讯云 / Dify
+                    / n8n / FastGPT
+                claimed_price:
+                  type: number
+                  description: The price claim to verify
+                unit:
+                  type: string
+                  description: e.g. CNY per 1M tokens
+                context:
+                  type: string
+                  description: Model/plan context of the claim
+      responses:
+        '200':
+          description: verdict (8 enums) + evidence_tier + source_url + collected_at
+            + call_id
+        '402':
+          description: 'x402 PaymentRequired: accepts[0] = {scheme exact, network
+            eip155:8453, asset USDC, amount 20000, payTo}'
+  /v1/verify_award_claim:
+    post:
+      summary: Verify a claimed government award/subsidy amount against official announcements
+        (0.02 USDC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - project_keyword
+              - claimed_amount_cny
+              properties:
+                project_keyword:
+                  type: string
+                claimed_amount_cny:
+                  type: number
+                buyer:
+                  type: string
+                  description: Awarding body / purchaser
+      responses:
+        '200':
+          description: verdict + evidence + source_url + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/get_price_now:
+    post:
+      summary: Fetch a vendor's current official price for a model/plan (0.02 USDC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - vendor
+              properties:
+                vendor:
+                  type: string
+                model_or_plan:
+                  type: string
+      responses:
+        '200':
+          description: current official price table + source_url + collected_at +
+            call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/verify_numeric_fact:
+    post:
+      summary: Verify a numeric fact against official sources (0.02 USDC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - fact_statement
+              - claimed_value
+              properties:
+                fact_statement:
+                  type: string
+                claimed_value:
+                  type: number
+                unit:
+                  type: string
+                source_hint:
+                  type: string
+                as_of_date:
+                  type: string
+      responses:
+        '200':
+          description: verdict + evidence_tier + source_url + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/verify_general_fact:
+    post:
+      summary: 'Universal fact verification: auto-routes to Crossref (citations/DOI),
+        World Bank (country macro indicators), Wikidata + Wikipedia (any entity) (0.02
+        USDC)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - fact_statement
+              properties:
+                fact_statement:
+                  type: string
+                  description: Any factual claim, e.g. 'Japan GDP 2023', 'verify paper
+                    10.1038/nature12373', 'Eiffel Tower height'
+                claimed_value:
+                  type: number
+                unit:
+                  type: string
+      responses:
+        '200':
+          description: verdict + route + matched_facts + evidence_tier (official structured
+            A can confirm; encyclopedia B at most partial) + source_url + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/get_model_price:
+    post:
+      summary: Current prices of hundreds of international LLMs (OpenAI/Anthropic/Google/Meta/...)
+        via OpenRouter official catalog API (0.02 USDC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model:
+                  type: string
+                  description: Model keyword, e.g. gpt-4o / claude / gemini
+                vendor:
+                  type: string
+                  description: Vendor prefix, e.g. openai / anthropic / google
+      responses:
+        '200':
+          description: prices[] in USD per million tokens + total_catalog + evidence_tier
+            B (aggregator, honestly labeled) + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/verify_payment_receipt:
+    post:
+      summary: 'On-chain payment receipt verification: tx existence/success/amount/recipient/confirmations
+        + duplicate-settlement check, read-only, SHA-256 evidence fingerprint (0.02
+        USDC)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tx_hash
+              properties:
+                tx_hash:
+                  type: string
+                  description: 0x + 64 hex transaction hash
+                claimed_amount:
+                  type: string
+                  description: Human-readable amount claimed, e.g. 0.02
+                claimed_recipient:
+                  type: string
+                  description: Expected recipient address (0x + 40 hex)
+                claimed_payer:
+                  type: string
+                token:
+                  type: string
+                  description: USDC (default) / native / ETH / contract address
+                network:
+                  type: string
+                  enum:
+                  - base
+                  - ethereum
+                  - base-sepolia
+                decimals:
+                  type: integer
+      responses:
+        '200':
+          description: verdict + confirmations + block_number + actual_amount/recipient/payer
+            + evidence_hash + reuse_check + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/verify_address_holding:
+    post:
+      summary: 'On-chain address holding verification: balance snapshot at latest
+        block, dual-source cross-check, exact (=) or minimum (>=) claim (0.02 USDC)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - address
+              properties:
+                address:
+                  type: string
+                  description: 0x + 40 hex address
+                token:
+                  type: string
+                  description: native/ETH (default) / USDC / contract address
+                claimed_balance:
+                  type: string
+                  description: Exact balance claim
+                claimed_minimum:
+                  type: string
+                  description: Minimum balance claim
+                network:
+                  type: string
+                  enum:
+                  - base
+                  - ethereum
+                  - base-sepolia
+                decimals:
+                  type: integer
+      responses:
+        '200':
+          description: verdict + actual_balance + block_number + balance_sources +
+            evidence_hash + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/verify_legal_fact:
+    post:
+      summary: Public legal / official filing verification against SEC EDGAR full-text
+        search and Federal Register official API (tier A), each record with SHA-256
+        evidence fingerprint (0.02 USDC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - statement
+              properties:
+                statement:
+                  type: string
+                  description: Claim to verify, e.g. 'Berkshire Hathaway filed a 10-K'
+                source_hint:
+                  type: string
+                  enum:
+                  - sec_edgar
+                  - federal_register
+                document_number:
+                  type: string
+                  description: Federal Register document number for exact lookup,
+                    e.g. 2026-26364
+                claimed_date:
+                  type: string
+                  description: Claimed publication/filing date YYYY-MM-DD
+      responses:
+        '200':
+          description: verdict (confirmed/refuted/ok/not_found) + route + matched_records[]
+            with evidence_hash/source_url/collected_at + call_id
+        '402':
+          description: x402 PaymentRequired
+  /v1/feedback:
+    post:
+      summary: Rate a past verification by call_id (free forever)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - call_id
+              - correctness
+              properties:
+                call_id:
+                  type: string
+                correctness:
+                  type: string
+                  enum:
+                  - correct
+                  - wrong
+                  - partial
+                  - unsure
+                comment:
+                  type: string
+      responses:
+        '200':
+          description: feedback recorded, triaged into iteration loop
+  /v1/issue_certificate:
+    post:
+      summary: 'Evidence certificate: live on-chain verification frozen into canonical
+        evidence JSON + SHA-256 fingerprint + printable HTML (17 USDC, independent
+        pricing; payment never changes the verdict)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tool
+              - arguments
+              properties:
+                tool:
+                  type: string
+                  enum:
+                  - verify_payment_receipt
+                  - verify_address_holding
+                arguments:
+                  type: object
+                  description: Arguments of the underlying verification tool
+                subject:
+                  type: string
+                  description: Certificate subject line (optional)
+      responses:
+        '200':
+          description: Certificate issued (verdict follows verification iron rules)
+        '402':
+          description: 'Payment required: 17 USDC via x402'
+  /v1/verify_certificate:
+    post:
+      summary: FREE offline certificate fingerprint check (intact true/false); no
+        trust in this service required
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - certificate
+              properties:
+                certificate:
+                  type: object
+      responses:
+        '200':
+          description: intact / expected / actual
