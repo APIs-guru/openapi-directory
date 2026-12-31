@@ -1,0 +1,3428 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/amzn/selling-partner-api-models/036245af936731d2e4157d04ad1af93671988b69/models/orders-api-model/orders_2026-01-01.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/amazon.com/
+swagger: '2.0'
+info:
+  description: |-
+    The Selling Partner API for Orders returns orders information. This API supports the following types of orders:
+
+    - FBM (Fulfilled by Merchant)
+    - FBA (Fulfilled by Amazon) - read only
+    - Amazon Fresh
+
+    This API does not display order data that is more than two years old, except in the JP, AU, and SG marketplaces, for which data from 2016 and after is available.
+  version: '2026-01-01'
+  title: The Selling Partner API for Orders
+  contact:
+    name: Selling Partner API Developer Support
+    url: https://sellercentral.amazon.com/gp/mws/contactus.html
+  license:
+    name: Apache License 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  x-apisguru-categories:
+  - ecommerce
+  x-origin:
+  - format: swagger
+    url: https://raw.githubusercontent.com/amzn/selling-partner-api-models/main/models/orders-api-model/orders_2026-01-01.json
+    version: '2.0'
+  x-preferred: true
+  x-providerName: amazon.com
+  x-serviceName: selling-partner-orders
+host: sellingpartnerapi-na.amazon.com
+schemes:
+- https
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  /orders/2026-01-01/orders:
+    get:
+      tags:
+      - searchOrders
+      description: |-
+        Returns orders created or updated during the time period that you specify. You can filter the response for specific types of orders.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.0056 | 20 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may receive higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api) in the Selling Partner API documentation.
+      operationId: searchOrders
+      parameters:
+      - name: createdAfter
+        in: query
+        description: |-
+          The response includes orders created at or after this time. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+
+          **Note**: You must provide exactly one of `createdAfter` and `lastUpdatedAfter` in your request. If `createdAfter` is provided, neither `lastUpdatedAfter` nor `lastUpdatedBefore` may be provided.
+        required: false
+        type: string
+        format: date-time
+        x-example: '2025-01-01T00:00:00Z'
+      - name: createdBefore
+        in: query
+        description: |-
+          The response includes orders created at or before this time. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+
+          **Note**: If you include `createdAfter` in the request, `createdBefore` is optional, and if provided must be equal to or after the `createdAfter` date and at least two minutes before the time of the request. If `createdBefore` is provided, neither `lastUpdatedAfter` nor `lastUpdatedBefore` may be provided.
+        required: false
+        type: string
+        format: date-time
+        x-example: '2025-01-01T00:00:00Z'
+      - name: lastUpdatedAfter
+        in: query
+        description: |-
+          The response includes orders updated at or after this time. An update is any change made by Amazon or the seller, including changes to order status. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+
+          **Note**: You must provide exactly one of `createdAfter` and `lastUpdatedAfter`. If `lastUpdatedAfter` is provided, neither `createdAfter` nor `createdBefore` may be provided.
+        required: false
+        type: string
+        format: date-time
+        x-example: '2025-01-01T00:00:00Z'
+      - name: lastUpdatedBefore
+        in: query
+        description: |-
+          The response includes orders updated at or before this time. An update is any change made by Amazon or the seller, including changes to order status. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+
+          **Note**: If you include `lastUpdatedAfter` in the request, `lastUpdatedBefore` is optional, and if provided must be equal to or after the `lastUpdatedAfter` date and at least two minutes before the time of the request. If `lastUpdatedBefore` is provided, neither `createdAfter` nor `createdBefore` may be provided.
+        required: false
+        type: string
+        format: date-time
+        x-example: '2025-01-01T00:00:00Z'
+      - name: fulfillmentStatuses
+        in: query
+        description: A list of `FulfillmentStatus` values you can use to filter the results.
+        required: false
+        type: array
+        items:
+          type: string
+          enum:
+          - PENDING_AVAILABILITY
+          - PENDING
+          - UNSHIPPED
+          - PARTIALLY_SHIPPED
+          - SHIPPED
+          - CANCELLED
+          - UNFULFILLABLE
+          x-docgen-enum-table-extension:
+          - value: PENDING_AVAILABILITY
+            description: This status is available for pre-orders only. The order has been placed, payment has not been authorized, and the release date of the item is in the future. The order is not ready for shipment.
+          - value: PENDING
+            description: The order has been placed but is not ready for shipment. For standard orders, the initial order status is `PENDING`. For pre-orders, the initial order status is `PENDING_AVAILABILITY`, and the order passes into the `PENDING` status when payment authorization begins.
+          - value: UNSHIPPED
+            description: The order is ready for shipment, but no items in the order have been shipped.
+          - value: PARTIALLY_SHIPPED
+            description: At least one, but not all, items in the order have been shipped.
+          - value: SHIPPED
+            description: All items have been shipped to the customer.
+          - value: CANCELLED
+            description: The order has been canceled and will not be fulfilled.
+          - value: UNFULFILLABLE
+            description: The order cannot be fulfilled. This state only applies to Amazon-fulfilled orders that were not placed on Amazon's retail website.
+        x-example:
+        - PENDING
+        - UNSHIPPED
+      - name: marketplaceIds
+        in: query
+        description: |-
+          The response includes orders that were placed in marketplaces you include in this list.
+
+          Refer to [Marketplace IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids) for a complete list of `marketplaceId` values.
+        required: false
+        type: array
+        items:
+          type: string
+        maxItems: 50
+        x-example:
+        - ATVPDKIKX0DER
+        - A2EUQ1WTGCTBG2
+      - name: fulfilledBy
+        in: query
+        description: The response includes orders that are fulfilled by the parties that you include in this list.
+        required: false
+        type: array
+        items:
+          type: string
+          enum:
+          - MERCHANT
+          - AMAZON
+          x-docgen-enum-table-extension:
+          - value: MERCHANT
+            description: Fulfilled by the merchant
+          - value: AMAZON
+            description: Fulfilled by Amazon
+        x-example:
+        - AMAZON
+        - MERCHANT
+      - name: maxResultsPerPage
+        in: query
+        description: The maximum number of orders that can be returned per page. The value must be between 1 and 100. **Default:** 100.
+        required: false
+        type: integer
+        x-example: 50
+      - name: paginationToken
+        in: query
+        description: Pagination occurs when a request produces a response that exceeds the `maxResultsPerPage`. This means that the response is divided into individual pages. To retrieve the next page, you must pass the `nextToken` value as the `paginationToken` query parameter in the next request. You will not receive a `nextToken` value on the last page.
+        required: false
+        type: string
+        x-example: 2YgYW55IGNhcm5hbCBwbGVhc3VyZS4
+      - name: includedData
+        in: query
+        description: A list of datasets to include in the response.
+        required: false
+        type: array
+        items:
+          type: string
+          enum:
+          - BUYER
+          - RECIPIENT
+          - PROCEEDS
+          - EXPENSE
+          - PROMOTION
+          - CANCELLATION
+          - FULFILLMENT
+          - PACKAGES
+          - TAX
+          - PAYMENT
+          - FULFILLMENT_ORDERS
+          x-docgen-enum-table-extension:
+          - value: BUYER
+            description: Information about the buyer who purchased the order.
+          - value: RECIPIENT
+            description: Information about the recipient to whom the order is delivered.
+          - value: PROCEEDS
+            description: The revenue and financial breakdown for the order and order items.
+          - value: EXPENSE
+            description: The cost information about the order and order items.
+          - value: PROMOTION
+            description: The discount and promotional offer details applied to the order and order items.
+          - value: CANCELLATION
+            description: Cancellation information applied to the order and order items.
+          - value: FULFILLMENT
+            description: Information about how the order and order items are processed and shipped.
+          - value: PACKAGES
+            description: Information about shipping packages and tracking.
+          - value: TAX
+            description: The tax information associated with the order.
+          - value: PAYMENT
+            description: The payment information associated with the order.
+          - value: FULFILLMENT_ORDERS
+            description: The fulfillment orders associated with this order.
+        x-example:
+        - BUYER
+        - PACKAGES
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/SearchOrdersResponse'
+          examples:
+            application/json:
+              orders:
+              - orderId: '123-4567890-1234567'
+                orderAliases:
+                - aliasId: SELLER-ORDER-2024-001
+                  aliasType: SELLER_ORDER_ID
+                createdTime: '2024-12-25T10:30:00Z'
+                lastUpdatedTime: '2024-12-25T14:45:00Z'
+                programs:
+                - PRIME
+                - AMAZON_BUSINESS
+                associatedOrders:
+                - orderId: '123-4567890-1234566'
+                  associationType: REPLACEMENT_ORIGINAL_ID
+                salesChannel:
+                  channelName: AMAZON
+                  marketplaceId: ATVPDKIKX0DER
+                  marketplaceName: Amazon.com
+                buyer:
+                  buyerName: John Smith
+                  buyerEmail: buyer-email@marketplace.amazon.com
+                  buyerCompanyName: Smith Industries LLC
+                  buyerPurchaseOrderNumber: PO-2024-12345
+                recipient:
+                  deliveryAddress:
+                    name: John Smith
+                    companyName: Smith Industries LLC
+                    addressLine1: 123 Main Street
+                    addressLine2: Suite 456
+                    addressLine3: ''
+                    city: Seattle
+                    districtOrCounty: King County
+                    stateOrRegion: WA
+                    municipality: ''
+                    postalCode: '98101'
+                    countryCode: US
+                    phone: '555-123-4567'
+                    addressType: COMMERCIAL
+                  deliveryPreference:
+                    dropOffLocation: Front desk reception
+                    addressInstruction: Enter through main lobby, ask for John Smith at reception
+                    deliveryTime:
+                      businessHours:
+                      - dayOfWeek: MON
+                        timeWindows:
+                        - startTime:
+                            hour: 9
+                            minute: 0
+                          endTime:
+                            hour: 17
+                            minute: 0
+                      - dayOfWeek: TUE
+                        timeWindows:
+                        - startTime:
+                            hour: 9
+                            minute: 0
+                          endTime:
+                            hour: 17
+                            minute: 0
+                      - dayOfWeek: WED
+                        timeWindows:
+                        - startTime:
+                            hour: 9
+                            minute: 0
+                          endTime:
+                            hour: 17
+                            minute: 0
+                      - dayOfWeek: THU
+                        timeWindows:
+                        - startTime:
+                            hour: 9
+                            minute: 0
+                          endTime:
+                            hour: 17
+                            minute: 0
+                      - dayOfWeek: FRI
+                        timeWindows:
+                        - startTime:
+                            hour: 9
+                            minute: 0
+                          endTime:
+                            hour: 17
+                            minute: 0
+                      exceptionDates:
+                      - exceptionDate: '2024-12-31'
+                        exceptionDateType: CLOSED
+                        timeWindows: []
+                    deliveryCapabilities:
+                    - HAS_ACCESS_POINT
+                    - PALLET_ENABLED
+                proceeds:
+                  grandTotal:
+                    amount: '154.99'
+                    currencyCode: USD
+                  breakdowns:
+                  - type: ITEM
+                    subtotal:
+                      amount: '149.97'
+                      currencyCode: USD
+                  - type: TAX
+                    subtotal:
+                      amount: '0.02'
+                      currencyCode: USD
+                  - type: DELIVERY_TIP
+                    status: FINALIZED
+                    subtotal:
+                      amount: '5.00'
+                      currencyCode: USD
+                fulfillment:
+                  fulfillmentStatus: SHIPPED
+                  fulfilledBy: MERCHANT
+                  fulfillmentServiceLevel: STANDARD
+                  shipByWindow:
+                    earliestDateTime: '2024-12-26T00:00:00Z'
+                    latestDateTime: '2024-12-27T23:59:59Z'
+                  deliverByWindow:
+                    earliestDateTime: '2024-12-28T00:00:00Z'
+                    latestDateTime: '2024-12-30T23:59:59Z'
+                orderItems:
+                - orderItemId: '12345678901234'
+                  quantityOrdered: 2
+                  programs:
+                  - TRANSPARENCY
+                  - SUBSCRIBE_AND_SAVE
+                  product:
+                    asin: B08N5WRWNW
+                    title: Echo Dot (4th Gen) | Smart speaker with Alexa | Charcoal
+                    sellerSku: ECHO-DOT-4-CHARCOAL
+                    harmonizedSystemCode: '8518210000'
+                    countryOfOrigin: CN
+                    condition:
+                      conditionType: NEW
+                      conditionSubtype: NEW
+                      conditionNote: Brand new in original packaging
+                    price:
+                      unitPrice:
+                        amount: '49.99'
+                        currencyCode: USD
+                      priceDesignation: BUSINESS_PRICE
+                    customization:
+                      customizedUrl: https://amazon.com/custom/view/12345
+                  proceeds:
+                    proceedsTotal:
+                      amount: '100.00'
+                      currencyCode: USD
+                    breakdowns:
+                    - type: ITEM
+                      subtotal:
+                        amount: '99.98'
+                        currencyCode: USD
+                    - type: TAX
+                      subtotal:
+                        amount: '0.02'
+                        currencyCode: USD
+                      detailedBreakdowns:
+                      - subtype: ITEM
+                        value:
+                          amount: '0.02'
+                          currencyCode: USD
+                  promotion:
+                    breakdowns:
+                    - promotionId: PROMO-HOLIDAY-2024
+                  cancellation:
+                    cancellationRequest:
+                      requester: BUYER
+                      cancelReason: Changed mind about purchase
+                    cancellationExecution:
+                      cancelledBy: MERCHANT
+                      cancelReason: Buyer requested cancellation
+                  fulfillment:
+                    quantityFulfilled: 2
+                    quantityUnfulfilled: 0
+                    packing:
+                      giftOption:
+                        giftMessage: Happy Holidays! Enjoy your new smart speakers.
+                        giftWrapLevel: PREMIUM
+                    shipping:
+                      scheduledDeliveryWindow:
+                        earliestDateTime: '2024-12-28T09:00:00Z'
+                        latestDateTime: '2024-12-28T17:00:00Z'
+                      shippingConstraints:
+                        palletDelivery: MANDATORY
+                        cashOnDelivery: MANDATORY
+                        signatureConfirmation: MANDATORY
+                        recipientIdentityVerification: MANDATORY
+                        recipientAgeVerification: MANDATORY
+                - orderItemId: '12345678901235'
+                  quantityOrdered: 1
+                  programs: []
+                  product:
+                    asin: B07XJ8C8F5
+                    title: Fire TV Stick 4K with Alexa Voice Remote
+                    sellerSku: FIRE-TV-4K-2021
+                    condition:
+                      conditionType: NEW
+                      conditionSubtype: NEW
+                      conditionNote: ''
+                    price:
+                      unitPrice:
+                        amount: '49.99'
+                        currencyCode: USD
+                  proceeds:
+                    proceedsTotal:
+                      amount: '49.99'
+                      currencyCode: USD
+                    breakdowns:
+                    - type: ITEM
+                      subtotal:
+                        amount: '49.99'
+                        currencyCode: USD
+                  fulfillment:
+                    quantityFulfilled: 1
+                    quantityUnfulfilled: 0
+                    shipping:
+                      scheduledDeliveryWindow:
+                        earliestDateTime: '2024-12-28T09:00:00Z'
+                        latestDateTime: '2024-12-28T17:00:00Z'
+                      shippingConstraints:
+                        signatureConfirmation: MANDATORY
+                packages:
+                - packageReferenceId: PKG-2024-001
+                  createdTime: '2024-12-25T15:00:00Z'
+                  packageStatus:
+                    status: DELIVERED
+                    detailedStatus: DELIVERED
+                  carrier: UPS
+                  shipTime: '2024-12-25T14:00:00Z'
+                  shippingService: UPS Ground
+                  trackingNumber: 1Z999AA1234567890
+                  shipFromAddress:
+                    name: Smith Electronics Warehouse
+                    addressLine1: 456 Industrial Blvd
+                    addressLine2: Building A
+                    city: Bellevue
+                    districtOrCounty: King County
+                    stateOrRegion: WA
+                    postalCode: '98004'
+                    countryCode: US
+                  packageItems:
+                  - orderItemId: '12345678901234'
+                    quantity: 2
+                    transparencyCodes:
+                    - T12345ABCDE67890
+                    - T12346ABCDF67891
+                  - orderItemId: '12345678901235'
+                    quantity: 1
+                    transparencyCodes:
+                    - T67890GHIJK12345
+                fulfillmentOrders:
+                - fulfillmentOrderId: LdDv2jxM4
+              pagination:
+                nextToken: 2YgYW55IGNhcm5hbCBwbGVhc3VyZS4
+              lastUpdatedBefore: '2024-12-25T15:00:00Z'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  createdAfter:
+                    value: '2024-12-25T00:00:00Z'
+                  marketplaceIds:
+                    value:
+                    - A1VC38T7YXB528
+                  includedData:
+                    value:
+                    - BUYER
+                    - RECIPIENT
+                    - PROCEEDS
+                    - EXPENSE
+                    - PROMOTION
+                    - CANCELLATION
+                    - FULFILLMENT
+                    - PACKAGES
+              response:
+                orders:
+                - orderId: '250-1234567-8901234'
+                  orderAliases:
+                  - aliasId: JP-ORDER-2024-001
+                    aliasType: SELLER_ORDER_ID
+                  createdTime: '2024-12-25T02:30:00Z'
+                  lastUpdatedTime: '2024-12-25T06:45:00Z'
+                  programs:
+                  - PRIME
+                  associatedOrders: []
+                  salesChannel:
+                    channelName: AMAZON
+                    marketplaceId: A1VC38T7YXB528
+                    marketplaceName: Amazon.co.jp
+                  buyer:
+                    buyerName: John Smith
+                    buyerEmail: buyer-email@marketplace.amazon.co.jp
+                  recipient:
+                    deliveryAddress:
+                      name: John Smith
+                      addressLine1: 123 Business Park
+                      addressLine2: Suite 456
+                      city: Tokyo
+                      postalCode: '150-0002'
+                      countryCode: JP
+                      addressType: RESIDENTIAL
+                  proceeds:
+                    grandTotal:
+                      amount: '19940'
+                      currencyCode: JPY
+                  fulfillment:
+                    fulfillmentStatus: SHIPPED
+                    fulfilledBy: AMAZON
+                    fulfillmentServiceLevel: STANDARD
+                    shipByWindow:
+                      earliestDateTime: '2024-12-25T00:00:00Z'
+                      latestDateTime: '2024-12-25T23:59:59Z'
+                  orderItems:
+                  - orderItemId: '25012345678901'
+                    quantityOrdered: 1
+                    programs:
+                    - TRANSPARENCY
+                    product:
+                      asin: B08C1W5N87
+                      title: Echo Dot (第4世代) スマートスピーカー with Alexa チャコール
+                      sellerSku: ECHO-DOT-4-JP-CHARCOAL
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                        conditionNote: ''
+                      price:
+                        unitPrice:
+                          amount: '5980'
+                          currencyCode: JPY
+                      serialNumbers:
+                      - ED4JP-2024-ABC123456789
+                    proceeds:
+                      proceedsTotal:
+                        amount: '5980'
+                        currencyCode: JPY
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '5980'
+                          currencyCode: JPY
+                    expense:
+                      pointsCost:
+                        pointsGranted:
+                          pointsNumber: 60
+                          pointsMonetaryValue:
+                            amount: '60'
+                            currencyCode: JPY
+                    promotion:
+                      breakdowns:
+                      - promotionId: JP-WINTER-SALE-2024
+                    fulfillment:
+                      quantityFulfilled: 1
+                      quantityUnfulfilled: 0
+                  - orderItemId: '25012345678902'
+                    quantityOrdered: 2
+                    product:
+                      asin: B07PFFMP9P
+                      title: Fire TV Stick 4K Max ストリーミングデバイス
+                      sellerSku: FIRE-TV-4K-MAX-JP
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                        conditionNote: ''
+                      price:
+                        unitPrice:
+                          amount: '6980'
+                          currencyCode: JPY
+                      serialNumbers:
+                      - FTV4KMAXJP-2024-GHI123456789
+                      - FTV4KMAXJP-2024-JKL987654321
+                    proceeds:
+                      proceedsTotal:
+                        amount: '13960'
+                        currencyCode: JPY
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '13960'
+                          currencyCode: JPY
+                    expense:
+                      pointsCost:
+                        pointsGranted:
+                          pointsNumber: 140
+                          pointsMonetaryValue:
+                            amount: '140'
+                            currencyCode: JPY
+                    fulfillment:
+                      quantityFulfilled: 2
+                      quantityUnfulfilled: 0
+                pagination:
+                  nextToken: 2YgYW55IGNhcm5hbCBwbGVhc3VyZS4
+                createdBefore: '2024-12-25T03:00:00Z'
+            - request:
+                parameters:
+                  createdAfter:
+                    value: '2024-12-23T00:00:00Z'
+                  marketplaceIds:
+                    value:
+                    - A1F83G8C2ARO7P
+                  includedData:
+                    value:
+                    - BUYER
+                    - RECIPIENT
+                    - PROCEEDS
+                    - EXPENSE
+                    - PROMOTION
+                    - CANCELLATION
+                    - FULFILLMENT
+                    - PACKAGES
+                  paginationToken:
+                    value: 9ZhB4RmVyc2lvbiAxLjAgb2YgdGhl
+              response:
+                orders:
+                - orderId: '202-7654321-1098765'
+                  orderAliases:
+                  - aliasId: UK-CONSUMER-ORDER-2024-002
+                    aliasType: SELLER_ORDER_ID
+                  createdTime: '2024-12-24T14:20:00Z'
+                  lastUpdatedTime: '2024-12-24T18:45:00Z'
+                  programs:
+                  - PRIME
+                  salesChannel:
+                    channelName: AMAZON
+                    marketplaceId: A1F83G8C2ARO7P
+                    marketplaceName: Amazon.co.uk
+                  buyer:
+                    buyerName: Sarah Thompson
+                    buyerEmail: buyer-email@marketplace.amazon.co.uk
+                  recipient:
+                    deliveryAddress:
+                      name: Sarah Thompson
+                      addressLine1: 45 Oak Avenue
+                      addressLine2: Flat 2A
+                      addressLine3: ''
+                      city: London
+                      districtOrCounty: Greater London
+                      stateOrRegion: England
+                      municipality: ''
+                      postalCode: SW1A 1AA
+                      countryCode: GB
+                      phone: +44 20 7946 0958
+                      addressType: RESIDENTIAL
+                  proceeds:
+                    grandTotal:
+                      amount: '34.99'
+                      currencyCode: GBP
+                  fulfillment:
+                    fulfillmentStatus: SHIPPED
+                    fulfilledBy: MERCHANT
+                    fulfillmentServiceLevel: STANDARD
+                    shipByWindow:
+                      earliestDateTime: '2024-12-24T00:00:00Z'
+                      latestDateTime: '2024-12-25T23:59:59Z'
+                    deliverByWindow:
+                      earliestDateTime: '2024-12-26T00:00:00Z'
+                      latestDateTime: '2024-12-28T23:59:59Z'
+                  orderItems:
+                  - orderItemId: '20276543210987'
+                    quantityOrdered: 1
+                    measurement:
+                      unit: COUNT
+                      value: 1
+                    product:
+                      asin: B08C1W5N87
+                      title: Amazon Echo Dot (4th Generation) | Smart speaker with Alexa | Charcoal
+                      sellerSku: ECHO-DOT-4-UK-CHARCOAL-SINGLE
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                        conditionNote: ''
+                      price:
+                        unitPrice:
+                          amount: '34.99'
+                          currencyCode: GBP
+                    proceeds:
+                      proceedsTotal:
+                        amount: '34.99'
+                        currencyCode: GBP
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '34.99'
+                          currencyCode: GBP
+                    fulfillment:
+                      quantityFulfilled: 1
+                      quantityUnfulfilled: 0
+                      picking:
+                        substitutionPreference:
+                          substitutionType: CUSTOMER_PREFERENCE
+                          substitutionOptions:
+                          - asin: B08C1W5N88
+                            quantityOrdered: 1
+                            sellerSku: ECHO-DOT-4-UK-WHITE-SINGLE
+                            title: Amazon Echo Dot (4th Generation) | Smart speaker with Alexa | Glacier White
+                            measurement:
+                              unit: COUNT
+                              value: 1
+                          - asin: B08C1W5N89
+                            quantityOrdered: 1
+                            sellerSku: ECHO-DOT-4-UK-BLUE-SINGLE
+                            title: Amazon Echo Dot (4th Generation) | Smart speaker with Alexa | Twilight Blue
+                            measurement:
+                              unit: COUNT
+                              value: 1
+                  packages:
+                  - packageReferenceId: UK-PKG-CONSUMER-2024-002
+                    createdTime: '2024-12-24T19:00:00Z'
+                    packageStatus:
+                      status: IN_TRANSIT
+                      detailedStatus: OUT_FOR_DELIVERY
+                    carrier: DPD
+                    shipTime: '2024-12-25T14:00:00Z'
+                    shippingService: DPD Next Day Delivery
+                    trackingNumber: '15501234567890123456'
+                    shipFromAddress:
+                      name: SmartHome Electronics Warehouse
+                      addressLine1: Unit 7, Technology Park
+                      addressLine2: Innovation Drive
+                      addressLine3: ''
+                      city: Reading
+                      districtOrCounty: Berkshire
+                      stateOrRegion: England
+                      municipality: ''
+                      postalCode: RG6 1AZ
+                      countryCode: GB
+                    packageItems:
+                    - orderItemId: '20276543210987'
+                      quantity: 1
+                      transparencyCodes:
+                      - T98765ZYXWV43210UK
+                createdBefore: '2024-12-24T15:00:00Z'
+            - request:
+                parameters:
+                  createdAfter:
+                    value: '2024-12-20T00:00:00Z'
+                  marketplaceIds:
+                    value:
+                    - A2Q3Y263D00KWC
+                  includedData:
+                    value:
+                    - BUYER
+                    - RECIPIENT
+                    - PROCEEDS
+                    - FULFILLMENT
+                    - TAX
+                    - PAYMENT
+              response:
+                orders:
+                - orderId: '171-2345678-9012345'
+                  orderAliases:
+                  - aliasId: BR-BIZ-ORDER-2024-001
+                    aliasType: SELLER_ORDER_ID
+                  createdTime: '2024-12-22T15:30:00Z'
+                  lastUpdatedTime: '2024-12-23T10:00:00Z'
+                  programs:
+                  - AMAZON_BUSINESS
+                  - DELIVERY_BY_AMAZON
+                  salesChannel:
+                    channelName: AMAZON
+                    marketplaceId: A2Q3Y263D00KWC
+                    marketplaceName: Amazon.com.br
+                  buyer:
+                    buyerName: Carlos Oliveira
+                    buyerEmail: buyer-email@marketplace.amazon.com.br
+                    buyerCompanyName: Oliveira Tecnologia Ltda
+                    buyerPurchaseOrderNumber: PO-BR-2024-5678
+                  recipient:
+                    deliveryAddress:
+                      name: Carlos Oliveira
+                      companyName: Oliveira Tecnologia Ltda
+                      addressLine1: Avenida Paulista, 1000
+                      addressLine2: Sala 301
+                      city: São Paulo
+                      stateOrRegion: SP
+                      postalCode: '01310-100'
+                      countryCode: BR
+                      phone: +55 11 91234-5678
+                      extendedFields:
+                        streetName: Avenida Paulista
+                        streetNumber: '1000'
+                        complement: Sala 301
+                        neighborhood: Bela Vista
+                      addressType: COMMERCIAL
+                  proceeds:
+                    grandTotal:
+                      amount: '1599.90'
+                      currencyCode: BRL
+                  tax:
+                    taxRegistrations:
+                    - entityType: BUYER
+                      legalName: Oliveira Tecnologia Ltda
+                      taxRegistrationType: VAT
+                      taxRegistrationNumber: '1234567890'
+                    - entityType: MARKETPLACE
+                      taxRegistrationType: CNPJ
+                      taxRegistrationNumber: '15436940'
+                    - entityType: MERCHANT
+                      legalName: TechStore
+                    taxInvoicing:
+                      invoiceStatus: PROCESSING
+                  payment:
+                    paymentExecutions:
+                    - paymentMethod: CreditCard
+                      paymentAmount:
+                        amount: '1599.90'
+                        currencyCode: BRL
+                      acquirerId: 01.027.058/0001-91
+                      cardBrand: Visa
+                      authorizationCode: '123456'
+                  fulfillment:
+                    fulfillmentStatus: UNSHIPPED
+                    fulfilledBy: MERCHANT
+                    fulfillmentServiceLevel: STANDARD
+                    shipByWindow:
+                      earliestDateTime: '2024-12-23T00:00:00Z'
+                      latestDateTime: '2024-12-24T23:59:59Z'
+                    deliverByWindow:
+                      earliestDateTime: '2024-12-26T00:00:00Z'
+                      latestDateTime: '2024-12-30T23:59:59Z'
+                    promiseCalculationInputs:
+                      transitTime:
+                        details:
+                          carrier: Correios
+                          shippingService: SEDEX
+                        dataSource: THIRD_PARTY_INTEGRATOR
+                  orderItems:
+                  - orderItemId: '17123456789012'
+                    quantityOrdered: 1
+                    product:
+                      asin: B09B8V1LZ3
+                      title: Notebook Dell Inspiron 15 3000
+                      sellerSku: DELL-I15-BR-001
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                      price:
+                        unitPrice:
+                          amount: '1599.90'
+                          currencyCode: BRL
+                        priceDesignation: BUSINESS_PRICE
+                    proceeds:
+                      proceedsTotal:
+                        amount: '1599.90'
+                        currencyCode: BRL
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '1599.90'
+                          currencyCode: BRL
+                    fulfillment:
+                      quantityFulfilled: 0
+                      quantityUnfulfilled: 1
+                createdBefore: '2024-12-22T16:00:00Z'
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  createdAfter:
+                    value: TEST_CASE_400
+              response:
+                errors:
+                - code: InvalidInput
+                  message: Invalid Input
+                  details: Invalid Input
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The resource specified does not exist.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '429':
+          description: The frequency of requests was greater than allowed.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+  /orders/2026-01-01/orders/{orderId}:
+    get:
+      tags:
+      - getOrder
+      description: |-
+        Returns the order that you specify.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.5 | 30 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may receive higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api) in the Selling Partner API documentation.
+      operationId: getOrder
+      parameters:
+      - name: orderId
+        in: path
+        description: An Amazon-defined order identifier.
+        required: true
+        type: string
+      - name: includedData
+        in: query
+        description: A list of datasets to include in the response.
+        required: false
+        type: array
+        items:
+          type: string
+          enum:
+          - BUYER
+          - RECIPIENT
+          - PROCEEDS
+          - EXPENSE
+          - PROMOTION
+          - CANCELLATION
+          - FULFILLMENT
+          - PACKAGES
+          - TAX
+          - PAYMENT
+          - FULFILLMENT_ORDERS
+          x-docgen-enum-table-extension:
+          - value: BUYER
+            description: Information about the buyer who purchased the order.
+          - value: RECIPIENT
+            description: Information about the recipient to whom the order is delivered.
+          - value: PROCEEDS
+            description: The revenue and financial breakdown for the order and order items.
+          - value: EXPENSE
+            description: The cost information about the order and order items.
+          - value: PROMOTION
+            description: The discount and promotional offer details applied to the order and order items.
+          - value: CANCELLATION
+            description: Cancellation information applied to the order and order items.
+          - value: FULFILLMENT
+            description: Information about how the order and order items are processed and shipped.
+          - value: PACKAGES
+            description: Information about shipping packages and tracking.
+          - value: TAX
+            description: The tax information associated with the order.
+          - value: PAYMENT
+            description: The payment information associated with the order.
+          - value: FULFILLMENT_ORDERS
+            description: The fulfillment orders associated with this order.
+        x-example:
+        - BUYER
+        - PACKAGES
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/GetOrderResponse'
+          examples:
+            application/json:
+              order:
+                orderId: '202-1234567-8901234'
+                orderAliases:
+                - aliasId: UK-MERCHANT-ORDER-2024-001
+                  aliasType: SELLER_ORDER_ID
+                createdTime: '2024-12-25T09:15:00Z'
+                lastUpdatedTime: '2024-12-25T16:30:00Z'
+                programs:
+                - PRIME
+                salesChannel:
+                  channelName: AMAZON
+                  marketplaceId: A1F83G8C2ARO7P
+                  marketplaceName: Amazon.co.uk
+                buyer:
+                  buyerName: James Wilson
+                  buyerEmail: buyer-email@marketplace.amazon.co.uk
+                recipient:
+                  deliveryAddress:
+                    name: James Wilson
+                    companyName: Wilson Electronics Ltd
+                    addressLine1: 123 High Street
+                    addressLine2: Unit 4B
+                    addressLine3: ''
+                    city: Manchester
+                    districtOrCounty: Greater Manchester
+                    stateOrRegion: England
+                    municipality: ''
+                    postalCode: M1 2AB
+                    countryCode: GB
+                    phone: +44 161 123 4567
+                    addressType: COMMERCIAL
+                proceeds:
+                  grandTotal:
+                    amount: '103.97'
+                    currencyCode: GBP
+                  breakdowns:
+                  - type: ITEM
+                    subtotal:
+                      amount: '89.97'
+                      currencyCode: GBP
+                  - type: SHIPPING
+                    subtotal:
+                      amount: '10.00'
+                      currencyCode: GBP
+                  - type: TAX
+                    subtotal:
+                      amount: '4.00'
+                      currencyCode: GBP
+                fulfillment:
+                  fulfillmentStatus: SHIPPED
+                  fulfilledBy: MERCHANT
+                  fulfillmentServiceLevel: STANDARD
+                  shipByWindow:
+                    earliestDateTime: '2024-12-25T00:00:00Z'
+                    latestDateTime: '2024-12-26T23:59:59Z'
+                  deliverByWindow:
+                    earliestDateTime: '2024-12-27T00:00:00Z'
+                    latestDateTime: '2024-12-30T23:59:59Z'
+                orderItems:
+                - orderItemId: '20212345678901'
+                  quantityOrdered: 3
+                  programs:
+                  - TRANSPARENCY
+                  product:
+                    asin: B08DFPV54V
+                    title: Echo Dot (4th Gen) | Smart speaker with Alexa | Charcoal
+                    sellerSku: ECHO-DOT-4-UK-CHARCOAL-3PACK
+                    condition:
+                      conditionType: NEW
+                      conditionSubtype: NEW
+                      conditionNote: Brand new, sealed in original packaging
+                    price:
+                      unitPrice:
+                        amount: '29.99'
+                        currencyCode: GBP
+                      priceDesignation: BUSINESS_PRICE
+                    serialNumbers:
+                    - ED4UK-2024-ABC123456789
+                    - ED4UK-2024-DEF987654321
+                    - ED4UK-2024-GHI456789123
+                    customization:
+                      customizedUrl: ''
+                  proceeds:
+                    proceedsTotal:
+                      amount: '103.97'
+                      currencyCode: GBP
+                    breakdowns:
+                    - type: ITEM
+                      subtotal:
+                        amount: '89.97'
+                        currencyCode: GBP
+                    - type: SHIPPING
+                      subtotal:
+                        amount: '10.00'
+                        currencyCode: GBP
+                    - type: TAX
+                      subtotal:
+                        amount: '4.00'
+                        currencyCode: GBP
+                      detailedBreakdowns:
+                      - subtype: ITEM
+                        value:
+                          amount: '3.00'
+                          currencyCode: GBP
+                      - subtype: SHIPPING
+                        value:
+                          amount: '1.00'
+                          currencyCode: GBP
+                  promotion:
+                    breakdowns:
+                    - promotionId: UK-BOXING-DAY-2024
+                  fulfillment:
+                    quantityFulfilled: 3
+                    quantityUnfulfilled: 0
+                    packing:
+                      giftOption:
+                        giftMessage: Happy Christmas! Hope you enjoy your new smart speakers.
+                        giftWrapLevel: PREMIUM
+                    shipping:
+                      scheduledDeliveryWindow:
+                        earliestDateTime: '2024-12-27T09:00:00Z'
+                        latestDateTime: '2024-12-27T17:00:00Z'
+                      shippingConstraints:
+                        signatureConfirmation: MANDATORY
+                        recipientIdentityVerification: MANDATORY
+                      internationalShipping:
+                        iossNumber: IM1234567890
+                packages:
+                - packageReferenceId: UK-PKG-2024-001
+                  createdTime: '2024-12-25T16:45:00Z'
+                  packageStatus:
+                    status: IN_TRANSIT
+                    detailedStatus: OUT_FOR_DELIVERY
+                  carrier: Royal Mail
+                  shipTime: '2024-12-26T14:00:00Z'
+                  shippingService: Royal Mail Tracked 48
+                  trackingNumber: RR123456789GB
+                  shipFromAddress:
+                    name: TechGear UK Warehouse
+                    addressLine1: Industrial Estate Unit 15
+                    addressLine2: Riverside Business Park
+                    addressLine3: ''
+                    city: Birmingham
+                    districtOrCounty: West Midlands
+                    stateOrRegion: England
+                    municipality: ''
+                    postalCode: B12 0XY
+                    countryCode: GB
+                  packageItems:
+                  - orderItemId: '20212345678901'
+                    quantity: 3
+                    transparencyCodes:
+                    - T12345ABCDE67890UK
+                    - T12346ABCDF67891UK
+                    - T12347ABCDG67892UK
+                fulfillmentOrders:
+                - fulfillmentOrderId: LdDv2jxM4
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  orderId:
+                    value: '171-9876543-2109876'
+                  includedData:
+                    value:
+                    - BUYER
+                    - RECIPIENT
+                    - PROCEEDS
+                    - EXPENSE
+                    - PROMOTION
+                    - CANCELLATION
+                    - FULFILLMENT
+                    - PACKAGES
+              response:
+                order:
+                  orderId: '171-9876543-2109876'
+                  orderAliases:
+                  - aliasId: BR-CONSUMER-ORDER-2024-003
+                    aliasType: SELLER_ORDER_ID
+                  createdTime: '2024-12-24T20:30:00Z'
+                  lastUpdatedTime: '2024-12-25T08:15:00Z'
+                  programs:
+                  - PRIME
+                  salesChannel:
+                    channelName: AMAZON
+                    marketplaceId: A2Q3Y263D00KWC
+                    marketplaceName: Amazon.com.br
+                  buyer:
+                    buyerName: Maria Silva Santos
+                    buyerEmail: buyer-email@marketplace.amazon.com.br
+                  recipient:
+                    deliveryAddress:
+                      name: Maria Silva Santos
+                      addressLine1: Rua das Flores, 123
+                      addressLine2: Apartamento 45
+                      addressLine3: ''
+                      city: São Paulo
+                      districtOrCounty: ''
+                      stateOrRegion: SP
+                      municipality: ''
+                      postalCode: '01234-567'
+                      countryCode: BR
+                      phone: +55 11 98765-4321
+                      extendedFields:
+                        streetName: Rua das Flores
+                        streetNumber: '123'
+                        complement: Apartamento 45
+                        neighborhood: Vila Madalena
+                      addressType: RESIDENTIAL
+                  proceeds:
+                    grandTotal:
+                      amount: '299.90'
+                      currencyCode: BRL
+                  fulfillment:
+                    fulfillmentStatus: UNSHIPPED
+                    fulfilledBy: MERCHANT
+                    fulfillmentServiceLevel: STANDARD
+                    shipByWindow:
+                      earliestDateTime: '2024-12-26T00:00:00Z'
+                      latestDateTime: '2024-12-27T23:59:59Z'
+                    deliverByWindow:
+                      earliestDateTime: '2024-12-28T00:00:00Z'
+                      latestDateTime: '2024-12-31T23:59:59Z'
+                    labelPrintingWindow:
+                      earliestDateTime: '2024-12-26T17:00:00Z'
+                  orderItems:
+                  - orderItemId: '17198765432109'
+                    quantityOrdered: 1
+                    product:
+                      asin: B08N5WRWNW
+                      title: Echo Dot (4ª Geração) | Smart Speaker com Alexa | Cor Preta
+                      sellerSku: ECHO-DOT-4-BR-PRETO
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                        conditionNote: ''
+                      price:
+                        unitPrice:
+                          amount: '299.90'
+                          currencyCode: BRL
+                    proceeds:
+                      proceedsTotal:
+                        amount: '299.90'
+                        currencyCode: BRL
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '299.90'
+                          currencyCode: BRL
+                    promotion:
+                      breakdowns:
+                      - promotionId: BR-NATAL-2024
+                    fulfillment:
+                      quantityFulfilled: 0
+                      quantityUnfulfilled: 1
+                      packing:
+                        giftOption:
+                          giftMessage: Feliz Natal! Espero que goste do seu novo alto-falante inteligente!
+                          giftWrapLevel: STANDARD
+            - request:
+                parameters:
+                  orderId:
+                    value: '028-1234567-8901234'
+                  includedData:
+                    value:
+                    - BUYER
+                    - RECIPIENT
+                    - PROCEEDS
+                    - FULFILLMENT
+                    - TAX
+              response:
+                order:
+                  orderId: '028-1234567-8901234'
+                  orderAliases:
+                  - aliasId: TR-ORDER-2025-001
+                    aliasType: SELLER_ORDER_ID
+                  createdTime: '2025-03-15T10:30:00Z'
+                  lastUpdatedTime: '2025-03-15T14:20:00Z'
+                  salesChannel:
+                    channelName: AMAZON
+                    marketplaceId: A33AVAJ2PDY3EV
+                    marketplaceName: Amazon.com.tr
+                  buyer:
+                    buyerName: Mehmet Yilmaz
+                    buyerEmail: buyer-email@marketplace.amazon.com.tr
+                  recipient:
+                    deliveryAddress:
+                      name: Mehmet Yilmaz
+                      addressLine1: Istiklal Caddesi No:42
+                      addressLine2: Kat 3
+                      addressLine3: ''
+                      city: Istanbul
+                      districtOrCounty: Beyoglu
+                      stateOrRegion: Istanbul
+                      municipality: ''
+                      postalCode: '34430'
+                      countryCode: TR
+                      addressType: COMMERCIAL
+                  proceeds:
+                    grandTotal:
+                      amount: '125.00'
+                      currencyCode: TRY
+                  fulfillment:
+                    fulfillmentStatus: SHIPPED
+                    fulfilledBy: MERCHANT
+                    fulfillmentServiceLevel: STANDARD
+                    shipByWindow:
+                      earliestDateTime: '2025-03-16T00:00:00Z'
+                      latestDateTime: '2025-03-17T23:59:59Z'
+                    deliverByWindow:
+                      earliestDateTime: '2025-03-18T00:00:00Z'
+                      latestDateTime: '2025-03-21T23:59:59Z'
+                  tax:
+                    taxRegistrations:
+                    - entityType: BUYER
+                      taxRegistrationType: BUSINESS
+                      taxRegistrationNumber: TR1234567890
+                      legalName: Test company name
+                      taxRegistrationAddress:
+                        name: Mehmet Yilmaz
+                        companyName: Test company name
+                        addressLine1: Istiklal Caddesi No:42
+                        addressLine2: Kat 3
+                        city: Istanbul
+                        stateOrRegion: Istanbul
+                        postalCode: '34430'
+                        countryCode: TR
+                      taxRegistrationAttributes:
+                      - key: TAX_OFFICE
+                        value: tax office
+                    taxInvoicing:
+                      buyerInvoicePreference: BUSINESS
+                  orderItems:
+                  - orderItemId: '02812345678901'
+                    quantityOrdered: 2
+                    product:
+                      asin: B09V3KXJPB
+                      title: Fire HD 10 tablet | 10.1 inch, 1080p Full HD
+                      sellerSku: FIRE-HD10-TR-BLK
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                        conditionNote: ''
+                      price:
+                        unitPrice:
+                          amount: '62.50'
+                          currencyCode: TRY
+                    proceeds:
+                      proceedsTotal:
+                        amount: '125.00'
+                        currencyCode: TRY
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '125.00'
+                          currencyCode: TRY
+                    fulfillment:
+                      quantityFulfilled: 2
+                      quantityUnfulfilled: 0
+                    tax:
+                      taxCalculationBreakdowns:
+                      - reportingScheme: IOSS
+                      taxCollections:
+                      - model: MARKETPLACE_FACILITATOR
+                        responsibleParty: Amazon Services Europe S.a.r.L.
+            - request:
+                parameters:
+                  orderId:
+                    value: '114-9876543-1234567'
+                  includedData:
+                    value:
+                    - RECIPIENT
+                    - PROCEEDS
+                    - FULFILLMENT
+              response:
+                order:
+                  orderId: '114-9876543-1234567'
+                  createdTime: '2025-03-10T14:00:00Z'
+                  lastUpdatedTime: '2025-03-10T14:30:00Z'
+                  programs:
+                  - IN_STORE_PICK_UP
+                  salesChannel:
+                    channelName: AMAZON
+                    marketplaceId: ATVPDKIKX0DER
+                    marketplaceName: Amazon.com
+                  recipient:
+                    deliveryAddress:
+                      name: 'Test Store #1234'
+                      companyName: Test Store
+                      addressLine1: 100 Main Street
+                      addressLine2: Suite 200
+                      addressLine3: ''
+                      city: Seattle
+                      districtOrCounty: ''
+                      stateOrRegion: WA
+                      municipality: ''
+                      postalCode: '98101'
+                      countryCode: US
+                      phone: +1 206 555 0100
+                      addressType: COMMERCIAL
+                  proceeds:
+                    grandTotal:
+                      amount: '49.99'
+                      currencyCode: USD
+                  fulfillment:
+                    fulfillmentStatus: UNSHIPPED
+                    fulfilledBy: MERCHANT
+                    fulfillmentServiceLevel: STANDARD
+                  preFulfillment:
+                    preFulfillmentStatus: ACKNOWLEDGED
+                  orderItems:
+                  - orderItemId: '11498765431234'
+                    quantityOrdered: 1
+                    product:
+                      asin: B0BSHF7WHW
+                      title: All-new Echo Pop | Full sound compact smart speaker with Alexa
+                      sellerSku: ECHO-POP-US-BLK
+                      condition:
+                        conditionType: NEW
+                        conditionSubtype: NEW
+                        conditionNote: ''
+                      price:
+                        unitPrice:
+                          amount: '39.99'
+                          currencyCode: USD
+                      itemIdentifiers:
+                      - type: VIN
+                        value: 9BWZZZ377VT004251
+                      - type: VRN
+                        value: NYC2E19
+                    proceeds:
+                      proceedsTotal:
+                        amount: '49.99'
+                        currencyCode: USD
+                      breakdowns:
+                      - type: ITEM
+                        subtotal:
+                          amount: '39.99'
+                          currencyCode: USD
+                      - type: TAX
+                        subtotal:
+                          amount: '10.00'
+                          currencyCode: USD
+                    fulfillment:
+                      quantityFulfilled: 0
+                      quantityUnfulfilled: 1
+                    associatedOrderItems:
+                    - orderId: '333-1234567-7654321'
+                      orderItemId: '11498765435678'
+                      associationType: VALUE_ADD_SERVICE
+                    tradeIns:
+                    - product:
+                        itemIdentifiers:
+                        - type: VIN
+                          value: WVWZZZ3CZWE123456
+                        - type: VRN
+                          value: LM19 DEF
+                        brand: Volkswagen
+                        modelName: Golf
+                        modelYear: '2019'
+                        modelVariant: R-Line
+                      condition:
+                        usageReadings:
+                        - type: ODOMETER
+                          measurement:
+                            value: 34550
+                            unit: MILES
+                      valuation:
+                        valuationAmount:
+                          amount: '12500.00'
+                          currencyCode: USD
+                        loanPayoffAmount:
+                          amount: '3200.00'
+                          currencyCode: USD
+                        lienholderName: Barclays Partner Finance
+                        valuationUrl: https://autos.amazon.com/valuations/rpt/abc123-def456
+                    paymentApplication:
+                      paymentPreferences:
+                        paymentType: LEASE
+                        financeAmount:
+                          amount: '22495.00'
+                          currencyCode: USD
+                        financingFeeAmount:
+                          amount: '10.00'
+                          currencyCode: USD
+                        totalFinanceCost:
+                          amount: '2276.00'
+                          currencyCode: USD
+                        totalPayableAmount:
+                          amount: '24771.00'
+                          currencyCode: USD
+                        initialPaymentAmount:
+                          amount: '5000.00'
+                          currencyCode: USD
+                        monthlyPaymentAmount:
+                          amount: '412.85'
+                          currencyCode: USD
+                        customerAnnualPercentRate: '4.9'
+                        representativeAnnualPercentRate: '7.4'
+                        financeDuration: 48
+                        annualAllowedUsage:
+                          value: 10000
+                          unit: MILES
+                        excessUsageRate:
+                          amount: '0.10'
+                          currencyCode: USD
+                        endOfTermValue:
+                          amount: '4954.20'
+                          currencyCode: USD
+                        lenderCode: BMWFS-US
+                      applicants:
+                      - type: PRIMARY
+                        firstName: Jane
+                        middleName: Q
+                        lastName: Doe
+                        email: jane.doe@example.com
+                        phone: '+15555550100'
+                        address:
+                          addressLine1: 123 Any Street
+                          addressLine2: Apt 4B
+                          city: Anytown
+                          stateOrRegion: WA
+                          postalCode: '98101'
+                          countryCode: US
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  orderId:
+                    value: TEST_CASE_400
+              response:
+                errors:
+                - code: InvalidInput
+                  message: Invalid Input
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The resource specified does not exist.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '429':
+          description: The frequency of requests was greater than allowed.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+  /orders/2026-01-01/orders/{orderId}/cancellation:
+    put:
+      tags:
+      - cancelOrder
+      description: |-
+        Cancels the order you specify. Partial cancellations are not supported.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 1 | 5 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may receive higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api) in the Selling Partner API documentation.
+      operationId: cancelOrder
+      parameters:
+      - name: orderId
+        in: path
+        description: An Amazon-defined order identifier.
+        required: true
+        type: string
+      - name: body
+        in: body
+        description: The request body of the `cancelOrder` operation, which includes the reason for the cancellation.
+        required: true
+        schema:
+          $ref: '#/definitions/CancelOrderRequest'
+      responses:
+        '202':
+          description: Success.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          examples:
+            application/json: {}
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  orderId:
+                    value: '902-1106328-1059050'
+                  body:
+                    value:
+                      cancelReasonCode: NO_INVENTORY
+              response: {}
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  orderId:
+                    value: TEST_CASE_400
+                  body:
+                    value:
+                      cancelReasonCode: NO_INVENTORY
+              response:
+                errors:
+                - code: InvalidInput
+                  message: 'OrderId: TEST_CASE_400 is invalid, should be in 3-7-7 format.'
+        '401':
+          description: The request's Authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The resource specified does not exist.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '429':
+          description: The frequency of requests was greater than allowed.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+definitions:
+  SearchOrdersResponse:
+    description: A list of orders.
+    type: object
+    required:
+    - orders
+    properties:
+      orders:
+        description: An array containing all orders that match the search criteria.
+        type: array
+        items:
+          $ref: '#/definitions/Order'
+      pagination:
+        $ref: '#/definitions/Pagination'
+        description: Pagination occurs when a request has results that exceed the response limit. This means the results are divided into individual pages. To retrieve a different page, you must pass the token value as the `paginationToken` query parameter in the subsequent request. All other parameters must be provided with the same values that were provided with the request that generated this token, with the exception of `maxResultsPerPage` and `includedData`, which can be modified between calls. The token will expire after 24 hours. When there are no other pages to fetch, the `pagination` field will be absent from the response.
+      lastUpdatedBefore:
+        type: string
+        format: date-time
+        description: Only orders updated before the specified time are returned. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      createdBefore:
+        type: string
+        format: date-time
+        description: Only orders placed before the specified time are returned. The date must be in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+  Pagination:
+    type: object
+    description: Pagination occurs when a request has results that exceed the response limit. This means the results are divided into individual pages. To retrieve a different page, you must pass the token value as the `paginationToken` query parameter in the subsequent request. All other parameters must be provided with the same values that were provided with the request that generated this token, with the exception of `maxResultsPerPage` and `includedData`, which can be modified between calls. The token will expire after 24 hours. When there are no other pages to fetch, the `pagination` field will be absent from the response.
+    properties:
+      nextToken:
+        description: A token that can be used to fetch the next page of results.
+        type: string
+  GetOrderResponse:
+    description: Order details.
+    type: object
+    required:
+    - order
+    properties:
+      order:
+        description: All available information about the requested order.
+        $ref: '#/definitions/Order'
+  CancelOrderRequest:
+    type: object
+    required:
+    - cancelReasonCode
+    properties:
+      cancelReasonCode:
+        description: The reason code that specifies why the order is being canceled.
+        $ref: '#/definitions/CancelReasonCode'
+    description: The request body of the `cancelOrder` operation, which includes the reason for the cancellation.
+    example:
+      cancelReasonCode: NO_INVENTORY
+  CancelReasonCode:
+    description: Predefined codes that specify why an order is canceled, used for tracking and reporting purposes.
+    type: string
+    enum:
+    - NO_INVENTORY
+    - BUYER_CANCELLED
+    - SHIPPING_ADDRESS_UNDELIVERABLE
+    - CUSTOMER_EXCHANGE
+    - PRICING_ERROR
+    x-docgen-enum-table-extension:
+    - value: NO_INVENTORY
+      description: Cancellation due to insufficient stock.
+    - value: BUYER_CANCELLED
+      description: Cancellation requested by the customer.
+    - value: SHIPPING_ADDRESS_UNDELIVERABLE
+      description: Cancellation due to invalid or inaccessible delivery address.
+    - value: CUSTOMER_EXCHANGE
+      description: Cancellation for product exchange purposes.
+    - value: PRICING_ERROR
+      description: Cancellation due to incorrect product pricing.
+  Order:
+    description: Comprehensive information about a customer order.
+    type: object
+    required:
+    - orderId
+    - createdTime
+    - lastUpdatedTime
+    - salesChannel
+    - orderItems
+    properties:
+      orderId:
+        description: An Amazon-defined order identifier.
+        type: string
+      orderAliases:
+        description: Alternative identifiers that can be used to reference this order, such as seller-defined order numbers.
+        type: array
+        items:
+          $ref: '#/definitions/Alias'
+      createdTime:
+        type: string
+        format: date-time
+        description: The time when the customer placed the order. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      lastUpdatedTime:
+        type: string
+        format: date-time
+        description: The most recent time when any aspect of this order was modified by Amazon or the seller. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+      programs:
+        type: array
+        description: "Special programs associated with this order that may affect fulfillment or customer experience. \n\n**Possible values**: `AMAZON_BAZAAR`, `AMAZON_BUSINESS`, `AMAZON_EASY_SHIP`, `AMAZON_GLOBAL_STORE`, `AMAZON_HAUL`, `DELIVERY_BY_AMAZON`, `FBM_SHIP_PLUS`, `INVOICE_BY_AMAZON`, `IN_STORE_PICK_UP`, `PREMIUM`, `PREORDER`, `PRIME`"
+        items:
+          type: string
+      associatedOrders:
+        description: Other orders that have a direct relationship to this order, such as replacement or exchange orders.
+        type: array
+        items:
+          $ref: '#/definitions/AssociatedOrder'
+      salesChannel:
+        description: Information about where this order was placed.
+        $ref: '#/definitions/SalesChannel'
+      buyer:
+        description: Information about the customer who purchased this order.
+        $ref: '#/definitions/Buyer'
+      recipient:
+        description: Information about the person or location where this order should be delivered.
+        $ref: '#/definitions/Recipient'
+      proceeds:
+        description: Financial information about this order.
+        $ref: '#/definitions/OrderProceeds'
+      payment:
+        description: Payment information for the order.
+        $ref: '#/definitions/OrderPayment'
+      tax:
+        description: Tax-related information for the order.
+        $ref: '#/definitions/OrderTax'
+      fulfillment:
+        description: Information about how this order is being processed and shipped.
+        $ref: '#/definitions/OrderFulfillment'
+      preFulfillment:
+        description: Information about the pre-fulfillment status of an order in the Amazon Autos program. Before fulfillment begins, Amazon asks the seller to confirm whether they intend to fulfill the order, and the seller accepts or rejects the request. For orders outside of Amazon Autos, this object isn't returned.
+        $ref: '#/definitions/OrderPreFulfillment'
+      orderItems:
+        description: The list of all order items included in this order.
+        type: array
+        items:
+          $ref: '#/definitions/OrderItem'
+      packages:
+        description: Shipping packages created for this order, including tracking information. **Note:** Only available for merchant-fulfilled (FBM) orders.
+        type: array
+        items:
+          $ref: '#/definitions/OrderPackage'
+      fulfillmentOrders:
+        description: The list of fulfillment orders associated with this customer order. Each entry corresponds to one fulfillment unit created by Amazon for this order. **Note:** Only available for Easy Ship and Seller Flex.
+        type: array
+        items:
+          $ref: '#/definitions/FulfillmentOrder'
+  Alias:
+    description: An alternative identifier that provides a different way to reference the same order.
+    type: object
+    required:
+    - aliasId
+    - aliasType
+    properties:
+      aliasId:
+        description: The alternative identifier value that can be used to reference this order.
+        type: string
+      aliasType:
+        description: |-
+          The kind of alternative identifier this represents.
+
+          **Possible values**: `SELLER_ORDER_ID`
+        type: string
+  AssociatedOrder:
+    description: Another order that has a direct business relationship with the current order, such as replacements or exchanges.
+    type: object
+    properties:
+      orderId:
+        description: The unique identifier of the related order that is associated with the current order.
+        type: string
+      associationType:
+        description: |-
+          The relationship between the current order and the associated order.
+
+          **Possible values**: `REPLACEMENT_ORIGINAL_ID`, `EXCHANGE_ORIGINAL_ID`
+        type: string
+  SalesChannel:
+    description: Information about where the customer placed this order.
+    type: object
+    required:
+    - channelName
+    properties:
+      channelName:
+        description: |-
+          The name of the sales platform or channel where the customer placed this order.
+
+          **Possible values**: `AMAZON`, `NON_AMAZON`
+        type: string
+      marketplaceId:
+        description: The unique identifier for the specific marketplace within the sales channel where this order was placed.
+        type: string
+      marketplaceName:
+        description: The human-readable name of the marketplace where this order was placed.
+        type: string
+  Buyer:
+    description: Information about the customer who purchased the order.
+    type: object
+    properties:
+      buyerName:
+        description: The full name of the customer who placed the order.
+        type: string
+      buyerEmail:
+        description: The anonymized email address of the buyer. **Note:** Only available for merchant-fulfilled (FBM) orders.
+        type: string
+      buyerCompanyName:
+        description: The name of the company or organization for a business order.
+        type: string
+      buyerPurchaseOrderNumber:
+        description: The purchase order (PO) number entered by the buyer at checkout. Only returned for orders where the buyer entered a PO number at checkout.
+        type: string
+  Recipient:
+    description: Information about the recipient to whom the order should be delivered.
+    type: object
+    properties:
+      deliveryAddress:
+        description: The address where the order should be delivered to the customer.
+        $ref: '#/definitions/CustomerAddress'
+      deliveryPreference:
+        description: Special instructions and preferences that the customer specifies for how the order should be delivered.
+        $ref: '#/definitions/DeliveryPreference'
+  OrderProceeds:
+    description: The money that the seller receives from the sale of the order.
+    type: object
+    properties:
+      grandTotal:
+        description: The total amount that the seller receives from the sale of the order.
+        $ref: '#/definitions/Money'
+      breakdowns:
+        description: Categorized proceeds for the order. Proceed categories are either aggregated across all order items (such as `ITEM`, `SHIPPING`, and `TAX`) or applied at the order level (such as `DELIVERY_TIP`).
+        type: array
+        items:
+          $ref: '#/definitions/OrderProceedsBreakdown'
+  OrderProceedsBreakdown:
+    description: An entry detailing proceeds information.
+    type: object
+    required:
+    - type
+    - subtotal
+    properties:
+      type:
+        description: "The proceeds category. \n\n**Possible values**: `ITEM`, `SHIPPING`, `GIFT_WRAP`, `COD_FEE`, `TAX`, `DISCOUNT`, `DELIVERY_TIP`, `OTHER`. **Note:** `DELIVERY_TIP` is charged separately and not attributed to a specific item. The remaining categories are aggregated across all order items."
+        type: string
+      status:
+        description: |-
+          The processing status of the charge. Only present for categories processed separately after checkout, such as `DELIVERY_TIP`.
+
+          **Possible values**: `PENDING`, `FINALIZED`.
+        type: string
+      subtotal:
+        description: The monetary amount for the proceeds category.
+        $ref: '#/definitions/Money'
+  OrderFulfillment:
+    description: Information about how the order is being processed, packed, and shipped to the customer.
+    type: object
+    required:
+    - fulfillmentStatus
+    properties:
+      fulfillmentStatus:
+        description: The current status of the order in the fulfillment process, from pending to handover to carrier.
+        $ref: '#/definitions/FulfillmentStatus'
+      fulfilledBy:
+        description: |-
+          Specifies whether Amazon or the merchant is responsible for fulfilling this order.
+
+          **Possible values**: `AMAZON`, `MERCHANT`.
+        type: string
+      fulfillmentServiceLevel:
+        description: |-
+          The category of the shipping speed option selected by the customer at checkout.
+
+          **Possible values**: `EXPEDITED`, `FREE_ECONOMY`, `NEXT_DAY`, `PRIORITY`, `SAME_DAY`, `SECOND_DAY`, `SCHEDULED`, `STANDARD`.
+        type: string
+      shipByWindow:
+        description: The promised time period within which the order must be shipped to meet the customer's delivery expectations.
+        $ref: '#/definitions/DateTimeRange'
+      deliverByWindow:
+        description: The promised time period within which the order should be delivered to the customer.
+        $ref: '#/definitions/DateTimeRange'
+      labelPrintingWindow:
+        description: |-
+          The earliest time available to print the shipping label for the order. Printing is available any time after the earliestDateTime. Response does not include a latestDateTime.
+
+          Note: If blank, printing is available at any time.
+        $ref: '#/definitions/DateTimeRange'
+      promiseCalculationInputs:
+        description: The inputs used to calculate a promise date for this order.
+        $ref: '#/definitions/PromiseCalculationInputs'
+  PromiseCalculationInputs:
+    description: The inputs used to calculate a promise date.
+    type: object
+    properties:
+      transitTime:
+        description: The transit time used to calculate the promise date.
+        $ref: '#/definitions/TransitTimeInput'
+  TransitTimeInput:
+    description: The carrier data that determined the transit time, and the source that supplied the data.
+    type: object
+    properties:
+      details:
+        description: The carrier and shipping service used to calculate the transit time.
+        $ref: '#/definitions/TransitTimeInputDetails'
+      dataSource:
+        description: |-
+          The source of the transit time data.
+
+          **Possible values**:
+          - `AMAZON_AUTOMATED` (Amazon selected the shipping service using settings generated on the seller's behalf.)
+          - `SELLER_SET` (The seller configured the transit time through a shipping template they maintain.)
+          - `THIRD_PARTY_INTEGRATOR` (The transit time came from a live shipping quote that Amazon obtained from a third-party integrator for the seller's order.)
+        type: string
+  TransitTimeInputDetails:
+    description: Details about the carrier and shipping service used to calculate the transit time.
+    type: object
+    properties:
+      carrier:
+        description: The carrier name. For example, `Correios`.
+        type: string
+      shippingService:
+        description: The shipping service. For example, `SEDEX`.
+        type: string
+  OrderItem:
+    description: Information about a single product within an order.
+    type: object
+    required:
+    - orderItemId
+    - quantityOrdered
+    - product
+    properties:
+      orderItemId:
+        description: A unique identifier for this specific item within the order.
+        type: string
+      quantityOrdered:
+        description: The number of units of this item that the customer ordered.
+        type: integer
+      measurement:
+        description: The unit of measure and value for items sold by weight, volume, or other measurements rather than simple count.
+        $ref: '#/definitions/Measurement'
+      associatedOrderItems:
+        description: A list of order items associated with this item. For example, a value-add service purchased with the product, or a product covered by a warranty protection plan.
+        type: array
+        items:
+          $ref: '#/definitions/AssociatedOrderItem'
+        example:
+        - orderId: '123-4567890-7654321'
+          orderItemId: '12345678904321'
+          associationType: VALUE_ADD_SERVICE
+        - orderId: '903-4153187-3171039'
+          orderItemId: '6248989267365'
+          associationType: WARRANTY
+          asin: B0BC9Z7PJT
+          purchasePrice:
+            amount: '139.99'
+            currencyCode: USD
+      programs:
+        type: array
+        description: |-
+          Special programs that apply specifically to this item within the order.
+
+          **Possible values**: `TRANSPARENCY`, `SUBSCRIBE_AND_SAVE`
+        items:
+          type: string
+      product:
+        description: Information about the product being ordered.
+        $ref: '#/definitions/ItemProduct'
+      proceeds:
+        description: The money that the seller receives from the sale of this specific item.
+        $ref: '#/definitions/ItemProceeds'
+      expense:
+        description: The expense information related to this specific item.
+        $ref: '#/definitions/ItemExpense'
+      promotion:
+        description: Details about any discounts, coupons, or promotional offers applied to this item.
+        $ref: '#/definitions/ItemPromotion'
+      cancellation:
+        description: The cancellation information of the order item.
+        $ref: '#/definitions/ItemCancellation'
+      fulfillment:
+        description: Information about how the order item should be processed, packed, and shipped to the customer.
+        $ref: '#/definitions/ItemFulfillment'
+      tax:
+        description: Tax-related information for this order item.
+        $ref: '#/definitions/ItemTax'
+      tradeIns:
+        description: Items that the customer traded in toward the purchase of this order item. Only present for orders in the Amazon Autos program, where the list is empty if the customer didn't trade anything in. For orders outside of Amazon Autos, this property isn't returned.
+        type: array
+        items:
+          $ref: '#/definitions/TradeIn'
+      paymentApplication:
+        description: The customer's payment application for this order item, including how they want to pay and information about each applicant. This object is returned for all payment types, including `CASH`, on orders in the Amazon Autos program.
+        $ref: '#/definitions/PaymentApplication'
+  OrderPackage:
+    description: Information about a physical shipping package, including tracking details. **Note:** Only available for merchant-fulfilled (FBM) orders.
+    type: object
+    required:
+    - packageReferenceId
+    properties:
+      packageReferenceId:
+        description: A unique identifier for this package within the context of the order.
+        type: string
+      createdTime:
+        description: The exact time when this shipping package was created and prepared for shipment. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+        type: string
+        format: date-time
+      packageStatus:
+        description: The current status of this package.
+        $ref: '#/definitions/PackageStatus'
+      carrier:
+        description: The carrier responsible for transporting this package to the customer.
+        type: string
+      shipTime:
+        description: The exact time when this package was handed over to the carrier and began its journey to the customer. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+        type: string
+        format: date-time
+      shippingService:
+        description: The specific shipping method or service used for delivering this package.
+        type: string
+      trackingNumber:
+        description: The carrier-provided tracking number that customers can use to monitor the package's delivery progress.
+        type: string
+      shipFromAddress:
+        description: The physical address from which this package was shipped, typically the merchant's warehouse or fulfillment center.
+        $ref: '#/definitions/MerchantAddress'
+      packageItems:
+        description: A list of all order items included in this specific package.
+        type: array
+        items:
+          $ref: '#/definitions/PackageItem'
+  DeliveryPreference:
+    description: Contains all delivery instructions that the customer provides for the shipping address.
+    type: object
+    properties:
+      dropOffLocation:
+        type: string
+        description: The drop-off location selected by the customer.
+      addressInstruction:
+        type: string
+        description: Building instructions, nearby landmark, or navigation instructions.
+      deliveryTime:
+        $ref: '#/definitions/PreferredDeliveryTime'
+        description: Business hours and days when the delivery is preferred.
+      deliveryCapabilities:
+        type: array
+        items:
+          $ref: '#/definitions/PreferredDeliveryCapability'
+        description: A list of miscellaneous delivery capabilities associated with the shipping address.
+  CustomerAddress:
+    description: The physical address of the customer.
+    type: object
+    properties:
+      name:
+        description: The full name of the person who will receive the delivery at this address.
+        type: string
+      companyName:
+        type: string
+        description: The name of the business or organization at this address.
+      addressLine1:
+        description: The primary street address.
+        type: string
+      addressLine2:
+        description: Additional address information.
+        type: string
+      addressLine3:
+        description: Additional address information.
+        type: string
+      city:
+        description: The city of the address.
+        type: string
+      districtOrCounty:
+        description: The district or county of the address.
+        type: string
+      stateOrRegion:
+        description: The state, province, or region of the address.
+        type: string
+      municipality:
+        type: string
+        description: The municipality of the address.
+      postalCode:
+        description: The postal code, ZIP code, or equivalent mailing code of the address.
+        type: string
+      countryCode:
+        description: The two-letter country code identifying the country of the address, in ISO 3166-1 format.
+        type: string
+      phone:
+        description: |-
+          The contact phone number for delivery coordination and customer communication.
+
+          **Note**: The buyer phone number will be suppressed in some cases, including but not limited to:
+
+          - All FBA (Fulfillment by Amazon) orders.
+          - Shipped FBM (Fulfilled by the merchant) orders when current date is past the latest delivery date.
+        type: string
+      extendedFields:
+        description: |-
+          Additional address components specific to certain countries that provide more detailed location information.
+
+          **Note**: Only available with Brazil shipping addresses.
+        $ref: '#/definitions/AddressExtendedFields'
+      addressType:
+        description: |-
+          The type of location.
+
+          **Possible values**: `RESIDENTIAL`, `COMMERCIAL`, `PICKUP_POINT`
+        type: string
+  AddressExtendedFields:
+    description: "Additional address components that provide more detailed location information, helping with precise delivery routing. \n\n**Note**: Only available with Brazil shipping addresses."
+    type: object
+    properties:
+      streetName:
+        type: string
+        description: The name of the street.
+      streetNumber:
+        type: string
+        description: The house, building, or property number associated with the location's street address.
+      complement:
+        type: string
+        description: The floor number / unit number.
+      neighborhood:
+        type: string
+        description: The neighborhood. This value is only used in some countries (such as Brazil).
+  MerchantAddress:
+    description: The physical address of the merchant.
+    type: object
+    properties:
+      name:
+        description: The name of the business or facility at this address.
+        type: string
+      addressLine1:
+        description: The primary street address of the merchant's location.
+        type: string
+      addressLine2:
+        description: Additional address information.
+        type: string
+      addressLine3:
+        description: Additional address information.
+        type: string
+      city:
+        description: The city of the address.
+        type: string
+      districtOrCounty:
+        description: The district or county of the address.
+        type: string
+      stateOrRegion:
+        description: The state, province, or region of the address.
+        type: string
+      municipality:
+        type: string
+        description: The municipality of the address.
+      postalCode:
+        description: The postal code or ZIP code of the address.
+        type: string
+      countryCode:
+        description: The two-letter country code for the address, in ISO 3166-1 format.
+        type: string
+  FulfillmentStatus:
+    description: The current fulfillment status of an order, indicating where the order is in the fulfillment process from placement to handover to carrier.
+    type: string
+    enum:
+    - PENDING_AVAILABILITY
+    - PENDING
+    - UNSHIPPED
+    - PARTIALLY_SHIPPED
+    - SHIPPED
+    - CANCELLED
+    - UNFULFILLABLE
+    x-docgen-enum-table-extension:
+    - value: PENDING_AVAILABILITY
+      description: This status is available for pre-orders only. The order has been placed, payment has not been authorized, and the release date of the item is in the future. The order is not ready for shipment.
+    - value: PENDING
+      description: The order has been placed but is not ready for shipment. For standard orders, the initial order status is `PENDING`. For pre-orders, the initial order status is `PENDING_AVAILABILITY`, and the order passes into the `PENDING` status when payment authorization begins.
+    - value: UNSHIPPED
+      description: The order is ready for shipment, but no items in the order have been shipped.
+    - value: PARTIALLY_SHIPPED
+      description: At least one, but not all, items in the order have been shipped.
+    - value: SHIPPED
+      description: All items have been shipped to the customer.
+    - value: CANCELLED
+      description: The order has been canceled and will not be fulfilled.
+    - value: UNFULFILLABLE
+      description: The order cannot be fulfilled. This state only applies to Amazon-fulfilled orders that were not placed on Amazon's retail website.
+  OrderPreFulfillment:
+    description: Pre-fulfillment details for the order. Contains the order's current pre-fulfillment status.
+    type: object
+    required:
+    - preFulfillmentStatus
+    properties:
+      preFulfillmentStatus:
+        description: The current pre-fulfillment status of the order.
+        $ref: '#/definitions/PreFulfillmentStatus'
+  PreFulfillmentStatus:
+    description: The order's current pre-fulfillment status. Orders move from `PENDING` to `AWAITING_SELLER_ACTION`, and then to `ACKNOWLEDGED` or `REJECTED` based on the seller's response. Pre-fulfillment happens before fulfillment and is tracked separately from `fulfillment.fulfillmentStatus`.
+    type: string
+    enum:
+    - PENDING
+    - AWAITING_SELLER_ACTION
+    - ACKNOWLEDGED
+    - MODIFICATION_LOCKED
+    - REJECTED
+    x-docgen-enum-table-extension:
+    - value: PENDING
+      description: The pre-fulfillment process for this order has not yet been initiated.
+    - value: AWAITING_SELLER_ACTION
+      description: A pre-fulfillment request has been sent to the seller and is waiting for the seller's response.
+    - value: ACKNOWLEDGED
+      description: The seller acknowledged the pre-fulfillment request and intends to fulfill the order.
+    - value: MODIFICATION_LOCKED
+      description: The pre-fulfillment for this order has been locked for modifications to the order. This is not used currently by any program.
+    - value: REJECTED
+      description: The seller rejected the pre-fulfillment request because they don't intend to fulfill the order.
+  Measurement:
+    type: object
+    description: Specifies the unit of measure and quantity for items that are sold by weight, volume, length, or other measurements rather than simple count.
+    required:
+    - unit
+    - value
+    properties:
+      unit:
+        type: string
+        description: The specific unit of measurement used to quantify this item.
+        enum:
+        - OUNCES
+        - POUNDS
+        - KILOGRAMS
+        - GRAMS
+        - MILLIGRAMS
+        - INCHES
+        - FEET
+        - METERS
+        - CENTIMETERS
+        - MILLIMETERS
+        - SQUARE_METERS
+        - SQUARE_CENTIMETERS
+        - SQUARE_FEET
+        - SQUARE_INCHES
+        - GALLONS
+        - PINTS
+        - QUARTS
+        - FLUID_OUNCES
+        - LITERS
+        - CUBIC_METERS
+        - CUBIC_FEET
+        - CUBIC_INCHES
+        - CUBIC_CENTIMETERS
+        - COUNT
+        x-docgen-enum-table-extension:
+        - value: OUNCES
+          description: The item is measured in ounces.
+        - value: POUNDS
+          description: The item is measured in pounds.
+        - value: KILOGRAMS
+          description: The item is measured in kilograms.
+        - value: GRAMS
+          description: The item is measured in grams.
+        - value: MILLIGRAMS
+          description: The item is measured in milligrams.
+        - value: INCHES
+          description: The item is measured in inches.
+        - value: FEET
+          description: The item is measured in feet.
+        - value: METERS
+          description: The item is measured in meters.
+        - value: CENTIMETERS
+          description: The item is measured in centimeters.
+        - value: MILLIMETERS
+          description: The item is measured in millimeters.
+        - value: SQUARE_METERS
+          description: The item is measured in square meters.
+        - value: SQUARE_CENTIMETERS
+          description: The item is measured in square centimeters.
+        - value: SQUARE_FEET
+          description: The item is measured in square feet.
+        - value: SQUARE_INCHES
+          description: The item is measured in square inches.
+        - value: GALLONS
+          description: The item is measured in gallons.
+        - value: PINTS
+          description: The item is measured in pints.
+        - value: QUARTS
+          description: The item is measured in quarts.
+        - value: FLUID_OUNCES
+          description: The item is measured in fluid ounces.
+        - value: LITERS
+          description: The item is measured in liters.
+        - value: CUBIC_METERS
+          description: The item is measured in cubic meters.
+        - value: CUBIC_FEET
+          description: The item is measured in cubic feet.
+        - value: CUBIC_INCHES
+          description: The item is measured in cubic inches.
+        - value: CUBIC_CENTIMETERS
+          description: The item is measured in cubic centimeters.
+        - value: COUNT
+          description: The item is measured by count.
+      value:
+        type: number
+        description: The numerical quantity or amount being measured in the specified unit.
+  UsageMeasurement:
+    type: object
+    description: Specifies the unit of measure and quantity for a usage reading that indicates how much an item has been used.
+    required:
+    - unit
+    - value
+    properties:
+      unit:
+        type: string
+        description: The specific unit of measurement used to quantify this usage reading.
+        enum:
+        - MILES
+        - KILOMETERS
+        - PERCENT
+        - COUNT
+        x-docgen-enum-table-extension:
+        - value: MILES
+          description: The usage reading is expressed as an odometer distance in miles.
+        - value: KILOMETERS
+          description: The usage reading is expressed as an odometer distance in kilometers.
+        - value: PERCENT
+          description: The usage reading is expressed as a percentage, such as battery health.
+        - value: COUNT
+          description: The usage reading is expressed as a count.
+      value:
+        type: number
+        description: The numerical quantity or amount of the usage reading in the specified unit.
+  ItemProduct:
+    description: Product information for an order item.
+    type: object
+    properties:
+      asin:
+        description: The Amazon Standard Identification Number (ASIN) of the item.
+        $ref: '#/definitions/Asin'
+      title:
+        description: The product name or title as displayed to customers in the marketplace.
+        type: string
+      sellerSku:
+        description: The item's seller stock keeping unit (SKU).
+        $ref: '#/definitions/SKU'
+      harmonizedSystemCode:
+        description: 'The tariff classification for the product offer when the order was placed, in the nomenclature the order''s marketplace uses: the World Customs Organization''s Harmonized System (HS) or a country-specific extension of it, such as the US Harmonized Tariff Schedule (HTS) or Turkiye''s GTIP. For example, 8518210000.'
+        type: string
+      countryOfOrigin:
+        description: The country in which the product was manufactured or produced, captured from the product offer when the order was placed. An ISO 3166-1 alpha-2 country code. For example, CN.
+        type: string
+      condition:
+        description: Information about the physical condition and quality of the item being sold.
+        $ref: '#/definitions/ItemCondition'
+      price:
+        description: Pricing information for this product.
+        $ref: '#/definitions/ItemPrice'
+      serialNumbers:
+        description: Unique serial numbers for products that require individual tracking, typically provided for FBA orders.
+        type: array
+        items:
+          type: string
+      customization:
+        description: Information about any personalization or customization applied to this product.
+        $ref: '#/definitions/ItemCustomization'
+      itemIdentifiers:
+        description: Additional identifiers associated with this product.
+        type: array
+        items:
+          $ref: '#/definitions/ItemIdentifier'
+  ItemProceeds:
+    description: The money that the seller receives from the sale of this specific item.
+    type: object
+    properties:
+      proceedsTotal:
+        description: The total monetary amount for this order item.
+        $ref: '#/definitions/Money'
+      breakdowns:
+        description: The breakdown of proceeds.
+        type: array
+        items:
+          $ref: '#/definitions/ItemProceedsBreakdown'
+  ItemExpense:
+    description: The expense information related to this specific item.
+    type: object
+    properties:
+      pointsCost:
+        description: The cost of points.
+        $ref: '#/definitions/ItemPointsCost'
+  ItemPromotion:
+    description: Details about any discounts, coupons, or promotional offers applied to this item.
+    type: object
+    properties:
+      breakdowns:
+        description: A list of promotions applied to the order item.
+        type: array
+        items:
+          $ref: '#/definitions/ItemPromotionBreakdown'
+  ItemCancellation:
+    description: The cancellation information of the order item.
+    type: object
+    properties:
+      cancellationRequest:
+        description: Details of the cancellation request submitted for this order item.
+        $ref: '#/definitions/ItemCancellationRequest'
+      cancellationExecution:
+        description: Details about how the cancellation request was processed for this order item.
+        $ref: '#/definitions/ItemCancellationExecution'
+  ItemFulfillment:
+    description: Information about how the order item should be processed, packed, and shipped to the customer.
+    type: object
+    properties:
+      quantityFulfilled:
+        description: The number of units of this item that have been successfully processed and shipped.
+        type: integer
+      quantityUnfulfilled:
+        description: The number of units of this item that remain to be processed and shipped.
+        type: integer
+      picking:
+        description: Information related to the warehouse picking process for this item.
+        $ref: '#/definitions/ItemPicking'
+      packing:
+        description: Information related to the packaging process for this item.
+        $ref: '#/definitions/ItemPacking'
+      shipping:
+        description: Information related to the shipping and delivery process for this item.
+        $ref: '#/definitions/ItemShipping'
+  PreferredDeliveryTime:
+    type: object
+    description: Customer-specified time preferences for when deliveries should be attempted at the destination address.
+    properties:
+      businessHours:
+        type: array
+        items:
+          $ref: '#/definitions/BusinessHour'
+        description: Business hours when the business is open for deliveries.
+      exceptionDates:
+        type: array
+        items:
+          $ref: '#/definitions/ExceptionDate'
+        description: Specific dates within the next 30 days when normal business hours do not apply.
+  BusinessHour:
+    type: object
+    description: Business days and hours when the destination is open for deliveries.
+    properties:
+      dayOfWeek:
+        type: string
+        description: Specific day of the week for which operating hours are being defined.
+        enum:
+        - SUN
+        - MON
+        - TUE
+        - WED
+        - THU
+        - FRI
+        - SAT
+        x-docgen-enum-table-extension:
+        - value: SUN
+          description: Sunday
+        - value: MON
+          description: Monday
+        - value: TUE
+          description: Tuesday
+        - value: WED
+          description: Wednesday
+        - value: THU
+          description: Thursday
+        - value: FRI
+          description: Friday
+        - value: SAT
+          description: Saturday
+      timeWindows:
+        type: array
+        description: Collection of time windows during which the location is available for deliveries on the specified day.
+        items:
+          $ref: '#/definitions/TimeWindow'
+  ExceptionDate:
+    type: object
+    description: Special dates when normal business hours are modified or suspended, requiring different delivery scheduling.
+    properties:
+      exceptionDate:
+        description: Specific calendar date when normal operating hours do not apply. In [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format at day granularity.
+        type: string
+        format: date
+      exceptionDateType:
+        description: Operational status of the business on the specified exception date.
+        type: string
+        enum:
+        - CLOSED
+        - OPEN
+        x-docgen-enum-table-extension:
+        - value: CLOSED
+          description: Business operations are suspended on this date.
+        - value: OPEN
+          description: Business operations are active on this date.
+      timeWindows:
+        type: array
+        description: Alternative operating hours that apply specifically to this exception date.
+        items:
+          $ref: '#/definitions/TimeWindow'
+  TimeWindow:
+    type: object
+    description: Specific time interval defining the start and end times.
+    properties:
+      startTime:
+        $ref: '#/definitions/HourMinute'
+        description: The beginning of the time window.
+      endTime:
+        $ref: '#/definitions/HourMinute'
+        description: The end of the time window.
+  HourMinute:
+    type: object
+    description: The time when the business opens or closes.
+    properties:
+      hour:
+        type: integer
+        description: The hour when the business opens or closes, in 24-hour format (0-23).
+      minute:
+        type: integer
+        description: The minute when the business opens or closes.
+  PreferredDeliveryCapability:
+    description: "Special delivery capabilities available at the shipping address that may affect delivery options and methods. \n\n**Possible values**:\n- `HAS_ACCESS_POINT` (Delivery location includes designated pickup or drop-off access points)\n- `PALLET_ENABLED` (Address is equipped to receive large pallet deliveries)\n- `PALLET_DISABLED` (Address cannot accommodate pallet delivery methods)"
+    type: string
+  ItemCondition:
+    description: Detailed information about the physical condition and quality state of the item being sold.
+    type: object
+    properties:
+      conditionType:
+        description: |-
+          The primary condition category that broadly describes the item's state.
+
+          **Possible values**: `NEW`, `USED`, `COLLECTIBLE`, `REFURBISHED`, `PREORDER`, `CLUB`.
+        type: string
+      conditionSubtype:
+        description: |-
+          A more specific condition classification that provides additional detail about the item's quality within the main condition type.
+
+          **Possible values**: `NEW`, `MINT`, `VERY_GOOD`, `GOOD`, `ACCEPTABLE`, `POOR`, `CLUB`, `OEM`, `WARRANTY`, `REFURBISHED_WARRANTY`, `REFURBISHED`, `OPEN_BOX`, `ANY`, `OTHER`.
+        type: string
+      conditionNote:
+        description: Additional details provided by the seller to describe the specific condition of this particular item.
+        type: string
+  ItemPrice:
+    description: Pricing information for the order item.
+    type: object
+    properties:
+      unitPrice:
+        description: The price charged for a single unit of this product, before any quantity-based calculations.
+        $ref: '#/definitions/Money'
+      priceDesignation:
+        description: |-
+          Indicates that the selling price is a special price that is only available for Amazon Business orders. For more information about the Amazon Business Seller Program, refer to the [Amazon Business website](https://www.amazon.com/b2b/info/amazon-business).
+
+          **Possible value**: `BUSINESS_PRICE`
+        type: string
+  ItemCustomization:
+    description: Information about any personalization, customization, or special modifications applied to this order item.
+    type: object
+    properties:
+      customizedUrl:
+        description: The URL of the customized data for custom orders from the Amazon Custom program.
+        type: string
+  ItemIdentifier:
+    description: Additional product identifier. Each identifier consists of a `type` and a `value`.
+    type: object
+    required:
+    - type
+    - value
+    properties:
+      type:
+        description: |-
+          The type of identifier.
+
+          **Possible values**: `VIN` (vehicle identification number), `VRN` (vehicle registration number), `STOCK_NUMBER` (the seller's stock number)
+        type: string
+      value:
+        description: The identifier's value. For example, the vehicle's VIN when `type` is `VIN`.
+        type: string
+  TradeIn:
+    description: Information about a single trade-in item submitted by the customer toward the purchase of an order item. Trade-ins are only present for orders in the Amazon Autos program.
+    type: object
+    properties:
+      product:
+        description: Information about the product being submitted for trade-in.
+        $ref: '#/definitions/TradeInProduct'
+      condition:
+        description: Information about the physical condition and quality of the trade-in product.
+        $ref: '#/definitions/TradeInCondition'
+      valuation:
+        description: The financial appraisal details for the trade-in product.
+        $ref: '#/definitions/TradeInValuation'
+  TradeInProduct:
+    description: Contains details about the trade-in product.
+    type: object
+    properties:
+      itemIdentifiers:
+        description: Additional identifiers associated with the trade-in product.
+        type: array
+        items:
+          $ref: '#/definitions/ItemIdentifier'
+      brand:
+        description: The brand or manufacturer of the trade-in product.
+        type: string
+      modelName:
+        description: The model name of the trade-in product.
+        type: string
+      modelYear:
+        description: The model year of the trade-in product.
+        type: string
+      modelVariant:
+        description: The variant designation of the trade-in product.
+        type: string
+  TradeInCondition:
+    description: Information about the physical condition and quality of a trade-in product.
+    type: object
+    properties:
+      usageReadings:
+        description: Usage measurements for the trade-in product at the time of valuation.
+        type: array
+        items:
+          $ref: '#/definitions/UsageReading'
+  UsageReading:
+    description: A single usage measurement for the trade-in product.
+    type: object
+    required:
+    - type
+    - measurement
+    properties:
+      type:
+        description: |-
+          The type of usage measurement.
+
+          **Possible values**: `ODOMETER`, `BATTERY_HEALTH`, `CHARGE_CYCLES`
+        type: string
+      measurement:
+        description: The recorded value and its unit of measure.
+        $ref: '#/definitions/UsageMeasurement'
+  TradeInValuation:
+    description: The financial appraisal details for a trade-in product.
+    type: object
+    properties:
+      valuationAmount:
+        description: The estimated trade-in value of the product.
+        $ref: '#/definitions/Money'
+      loanPayoffAmount:
+        description: The outstanding loan or finance balance on the trade-in product. Absent when the product is owned outright.
+        $ref: '#/definitions/Money'
+      valuationUrl:
+        description: The URL to the complete valuation report.
+        type: string
+      lienholderName:
+        description: The name of the lienholder. Present only when a loan payoff amount exists.
+        type: string
+  PaymentApplication:
+    description: The customer's payment application for an order item, including how they want to pay (such as `CASH`, `FINANCE`, or `LEASE`) and information about each applicant. Only available for orders in the Amazon Autos program.
+    type: object
+    properties:
+      paymentPreferences:
+        description: The customer's preferred payment type and terms for this order item, such as the finance amount, initial payment, and total amount payable. These are the preferences the customer stated at checkout, not terms approved by a lender.
+        $ref: '#/definitions/PaymentPreferences'
+      applicants:
+        description: The list of applicants on the payment application, including personally identifiable information (PII) such as name, email address, phone number, and address.
+        type: array
+        items:
+          $ref: '#/definitions/Applicant'
+  PaymentPreferences:
+    description: The customer's preferred payment type and payment terms for an order item. These are the preferences the customer stated at checkout, not terms approved by a lender.
+    type: object
+    required:
+    - paymentType
+    properties:
+      paymentType:
+        description: |-
+          The customer's preferred way to pay for the item.
+
+          - `CASH`: The customer pays for the purchase in full without a lender. Only `paymentType` is returned. Available in the US and UK.
+          - `HP` (Hire Purchase): The customer pays an initial deposit, followed by fixed monthly installments over an agreed term. Ownership transfers to the customer after the final payment. Available in the UK.
+          - `PCP` (Personal Contract Purchase): The customer pays smaller monthly installments than with `HP`, followed by a larger final payment at the end of the term. At the end of the term, the customer can pay the final payment to keep the vehicle, return the vehicle, or put any equity toward a new purchase. Available in the UK.
+          - `FINANCE`: The customer makes fixed payments over an agreed term. Ownership transfers to the customer after the final payment. Available in the US.
+          - `LEASE`: The customer pays to use the vehicle over an agreed term and returns it at the end. Ownership doesn't transfer. Available in the US.
+
+          **Possible values**: `CASH`, `HP`, `PCP`, `FINANCE`, `LEASE`
+        type: string
+      financeAmount:
+        description: The total amount being financed after deducting the initial payment and offsetting any trade-in equity.
+        $ref: '#/definitions/Money'
+      financingFeeAmount:
+        description: The financing fee disclosed to the customer and applicable to the finance agreement.
+        $ref: '#/definitions/Money'
+      totalFinanceCost:
+        description: The total cost of credit over the full finance term, including interest and all other fees specific to the finance agreement. Represents the difference between the sum of all payments and the original financed amount.
+        $ref: '#/definitions/Money'
+      totalPayableAmount:
+        description: The total sum the customer is obligated to repay over the full finance term, comprising the principal (financed amount), all interest charges, and any applicable fees.
+        $ref: '#/definitions/Money'
+      initialPaymentAmount:
+        description: The upfront cash deposit (down payment) the customer intends to pay at the point of sale.
+        $ref: '#/definitions/Money'
+      monthlyPaymentAmount:
+        description: The fixed monthly installment amount payable over the finance term.
+        $ref: '#/definitions/Money'
+      customerAnnualPercentRate:
+        description: The annual percentage rate (APR) applied to this specific order, expressed as a decimal string (for example, `6.9`).
+        $ref: '#/definitions/Decimal'
+      representativeAnnualPercentRate:
+        description: The advertised annual percentage rate (APR) that at least 51% of applicants are expected to receive, as mandated by the UK Financial Conduct Authority (FCA) under the Consumer Credit (Advertisements) Regulations 2010. Expressed as a decimal string (for example, `7.4`).
+        $ref: '#/definitions/Decimal'
+      financeDuration:
+        description: The finance term length, in months (for example, `48`).
+        type: integer
+      annualAllowedUsage:
+        description: The contracted annual usage allowance. Present only when `paymentType` is `PCP` or `LEASE`.
+        $ref: '#/definitions/UsageMeasurement'
+      excessUsageRate:
+        description: The penalty charged per unit of usage that exceeds the contracted `annualAllowedUsage`, payable at the end of the contract. Present only when `paymentType` is `PCP` or `LEASE`.
+        $ref: '#/definitions/Money'
+      endOfTermValue:
+        description: The value of the vehicle at the end of the contract. For `PCP`, this is the Guaranteed Future Value (GFV), the optional final balloon payment the customer can pay to take ownership of the vehicle. For `LEASE`, this is the residual value of the vehicle at the end of the lease. Present only when `paymentType` is `PCP` or `LEASE`.
+        $ref: '#/definitions/Money'
+      lenderCode:
+        description: The identifier code of the finance provider underwriting the agreement (for example, `BMWFS-UK`).
+        type: string
+  Applicant:
+    description: Information about an applicant on a payment application.
+    type: object
+    required:
+    - type
+    properties:
+      type:
+        description: |-
+          The role of the applicant on the payment application.
+
+          - `PRIMARY`: The primary applicant.
+          - `CO_APPLICANT`: The co-applicant.
+
+          **Possible values**: `PRIMARY`, `CO_APPLICANT`
+        type: string
+      firstName:
+        description: The first name of the applicant.
+        type: string
+      middleName:
+        description: The middle name of the applicant.
+        type: string
+      lastName:
+        description: The last name of the applicant.
+        type: string
+      email:
+        description: The email address of the applicant.
+        type: string
+      phone:
+        description: The phone number of the applicant, including the country calling code (for example, `+447700900000`).
+        type: string
+      address:
+        description: The address of the applicant.
+        $ref: '#/definitions/CustomerAddress'
+  ItemProceedsBreakdown:
+    description: Detailed proceeds breakdown for a specific order item.
+    type: object
+    required:
+    - type
+    - subtotal
+    properties:
+      type:
+        description: "Category classification of the proceeds breakdown. \n\n**Possible values**: `ITEM`, `SHIPPING`, `GIFT_WRAP`, `COD_FEE`, `OTHER`, `TAX`, `DISCOUNT`"
+        type: string
+      subtotal:
+        description: Monetary amount for the proceeds breakdown.
+        $ref: '#/definitions/Money'
+      detailedBreakdowns:
+        description: Further granular breakdown of the subtotal.
+        type: array
+        items:
+          $ref: '#/definitions/ItemProceedsDetailedBreakdown'
+  ItemProceedsDetailedBreakdown:
+    description: Further granular breakdown of the subtotal of the proceeds breakdown, only available for TAX and DISCOUNT proceeds types.
+    type: object
+    properties:
+      subtype:
+        description: "Specific classification of the further granular breakdown. \n\n**Possible values**: `ITEM`, `SHIPPING`, `GIFT_WRAP`, `COD_FEE`, `OTHER`, `DISCOUNT`"
+        type: string
+      value:
+        description: Monetary amount for the further granular breakdown.
+        $ref: '#/definitions/Money'
+  ItemPointsCost:
+    description: Information about Amazon Points granted with the purchase of an item, including both quantity and monetary equivalent value.
+    type: object
+    properties:
+      pointsGranted:
+        description: Details of the Amazon Points granted, including count and monetary value.
+        $ref: '#/definitions/PointsGranted'
+  PointsGranted:
+    description: Information about Amazon Points awarded with an item purchase.
+    type: object
+    properties:
+      pointsNumber:
+        type: integer
+        description: Total number of Amazon Points granted to the customer's account for this item purchase.
+      pointsMonetaryValue:
+        description: Cash equivalent value of the awarded Amazon Points.
+        $ref: '#/definitions/Money'
+  ItemPromotionBreakdown:
+    description: Detailed information about a specific promotional offer applied to an order item.
+    type: object
+    properties:
+      promotionId:
+        description: Unique identifier for the promotion applied to this item.
+        type: string
+  ItemCancellationRequest:
+    description: Detailed information about a cancellation request submitted for a specific order item.
+    type: object
+    properties:
+      requester:
+        description: "Entity that initiated the cancellation request for this item. \n\n**Possible values**: `BUYER`"
+        type: string
+      cancelReason:
+        description: Explanation provided for why the cancellation was requested.
+        type: string
+  ItemCancellationExecution:
+    description: Detailed information about how the cancellation was processed for a specific order item.
+    type: object
+    properties:
+      cancelledBy:
+        description: "The entity that executed the cancellation for this item. \n\n**Possible values**: `BUYER`, `MERCHANT`, `AMAZON`."
+        type: string
+      cancelReason:
+        description: The provided explanation for why the cancellation occurred.
+        type: string
+  ItemPicking:
+    description: Information related to the warehouse picking process for an order item.
+    type: object
+    properties:
+      substitutionPreference:
+        description: Substitution preference for an order item when it becomes unavailable during fulfillment.
+        $ref: '#/definitions/ItemSubstitutionPreference'
+  ItemPacking:
+    description: Information related to the packaging process for an order item.
+    type: object
+    properties:
+      giftOption:
+        description: Gift wrapping and messaging specified for this item.
+        $ref: '#/definitions/GiftOption'
+      serialNumberRequirement:
+        description: Whether serial numbers must be provided for this line item.
+        $ref: '#/definitions/SerialNumberRequirement'
+    example:
+      giftOption:
+        giftMessage: Happy Holidays! Enjoy your new smart speakers.
+        giftWrapLevel: PREMIUM
+      serialNumberRequirement:
+        requirementType: REQUIRED
+  ItemShipping:
+    description: Information related to the shipping and delivery process for an order item.
+    type: object
+    properties:
+      scheduledDeliveryWindow:
+        description: When this item is expected to be delivered to the customer.
+        $ref: '#/definitions/DateTimeRange'
+      shippingConstraints:
+        description: Special shipping requirements and restrictions that apply to this item.
+        $ref: '#/definitions/ItemShippingConstraints'
+      internationalShipping:
+        description: Additional information needed for cross-border delivery of this item.
+        $ref: '#/definitions/ItemInternationalShipping'
+  GiftOption:
+    description: Gift wrapping and personalization options selected by the customer for an order item.
+    type: object
+    properties:
+      giftMessage:
+        description: Personal message from the buyer to be included with the gift-wrapped item.
+        type: string
+      giftWrapLevel:
+        description: Type or quality level of gift wrapping service selected by the customer.
+        type: string
+  SerialNumberRequirement:
+    description: Whether serial numbers must be provided for this line item.
+    type: object
+    properties:
+      requirementType:
+        description: "The requirement type for this request. \n\n**Possible values**: `REQUIRED`"
+        type: string
+  ItemSubstitutionPreference:
+    type: object
+    description: Substitution preference for an order item when it becomes unavailable during fulfillment.
+    required:
+    - substitutionType
+    properties:
+      substitutionType:
+        type: string
+        description: Source and nature of the substitution preferences for this item.
+        enum:
+        - CUSTOMER_PREFERENCE
+        - AMAZON_RECOMMENDED
+        - DO_NOT_SUBSTITUTE
+        x-docgen-enum-table-extension:
+        - value: CUSTOMER_PREFERENCE
+          description: Substitution preferences defined by the customer
+        - value: AMAZON_RECOMMENDED
+          description: Substitution options suggested by Amazon's system
+        - value: DO_NOT_SUBSTITUTE
+          description: Prohibition against any item substitutions
+      substitutionOptions:
+        type: array
+        description: List of alternative products that can be substituted for the original item if it becomes unavailable.
+        items:
+          $ref: '#/definitions/ItemSubstitutionOption'
+  ItemSubstitutionOption:
+    type: object
+    description: Alternative product that can be substituted for an original order item when it becomes unavailable during fulfillment.
+    properties:
+      asin:
+        type: string
+        description: Amazon Standard Identification Number of the substitute product.
+      quantityOrdered:
+        type: integer
+        description: Number of units of the substitute item to be selected if substitution occurs.
+      sellerSku:
+        type: string
+        description: The item's seller stock keeping unit (SKU).
+      title:
+        type: string
+        description: Product name or title of the substitute item as displayed to customers.
+      measurement:
+        description: Unit of measure and quantity specifications for the substitute product.
+        $ref: '#/definitions/Measurement'
+  ItemShippingConstraints:
+    description: Special shipping requirements and restrictions that must be observed when shipping an order item.
+    type: object
+    properties:
+      palletDelivery:
+        description: The line item must be delivered by pallet.
+        $ref: '#/definitions/ConstraintType'
+      cashOnDelivery:
+        description: Payment must be collected from the customer at the time of delivery.
+        $ref: '#/definitions/ConstraintType'
+      signatureConfirmation:
+        description: The recipient of the line item must sign to confirm its delivery.
+        $ref: '#/definitions/ConstraintType'
+      recipientIdentityVerification:
+        description: The person receiving the line item must be the same as the intended recipient of the order.
+        $ref: '#/definitions/ConstraintType'
+      recipientAgeVerification:
+        description: The carrier must confirm that the recipient is of the legal age to receive the line item upon delivery.
+        $ref: '#/definitions/ConstraintType'
+  ConstraintType:
+    type: string
+    description: Classification of the enforcement level required for shipping and delivery constraints.
+    enum:
+    - MANDATORY
+    x-docgen-enum-table-extension:
+    - value: MANDATORY
+      description: Constraint that must be strictly enforced for delivery.
+  ItemInternationalShipping:
+    description: Additional requirements needed for cross-border shipping of an order item.
+    type: object
+    properties:
+      iossNumber:
+        description: Import One-Stop Shop registration number required for EU VAT compliance when shipping from outside the European Union. Sellers shipping to the EU from outside the EU must provide this IOSS number to their carrier when Amazon has collected the VAT on the sale.
+        type: string
+  PackageStatus:
+    description: Current status and detailed tracking information for a shipping package throughout the delivery process.
+    type: object
+    required:
+    - status
+    properties:
+      status:
+        description: Primary status classification of the package in the shipping workflow.
+        type: string
+        enum:
+        - PENDING
+        - IN_TRANSIT
+        - SHIPPED
+        - DELIVERED
+        - CANCELLED
+        - UNDELIVERABLE
+        x-docgen-enum-table-extension:
+        - value: PENDING
+          description: Package preparation stage before carrier handoff
+        - value: IN_TRANSIT
+          description: Package movement phase within carrier network
+        - value: SHIPPED
+          description: Package dispatch confirmation to customer
+        - value: DELIVERED
+          description: Package completion at final destination
+        - value: CANCELLED
+          description: Package shipment termination before delivery
+        - value: UNDELIVERABLE
+          description: Package delivery failure
+      detailedStatus:
+        description: "Granular status information providing specific details about the package's current location and handling stage. \n\n**Possible values**:\n- `PENDING_SCHEDULE` (Package awaiting pickup scheduling)\n- `PENDING_PICK_UP` (Package ready for carrier collection from seller)\n- `PENDING_DROP_OFF` (Package awaiting seller delivery to carrier)\n- `PENDING_CARRIER_SCAN` (Package awaiting first carrier scan)\n- `LABEL_CANCELLED` (Shipping label canceled by seller)\n- `PICKED_UP` (Package collected by carrier from seller location)\n- `DROPPED_OFF` (Package delivered to carrier by seller)\n- `AT_ORIGIN_FC` (Package at originating fulfillment center)\n- `AT_DESTINATION_FC` (Package at destination fulfillment center)\n- `DELIVERED` (Package successfully delivered to recipient)\n- `REJECTED_BY_BUYER` (Package refused by intended recipient)\n- `UNDELIVERABLE` (Package cannot be delivered due to address or access issues)\n- `RETURNING_TO_SELLER` (Package in transit back to seller)\n- `RETURNED_TO_SELLER` (Package successfully returned to seller)\n- `LOST` (Package location unknown or confirmed lost)\n- `OUT_FOR_DELIVERY` (Package on delivery vehicle for final delivery)\n- `DAMAGED` (Package damaged during transit)\n"
+        type: string
+  PackageItem:
+    description: Individual order item contained within a shipping package.
+    type: object
+    required:
+    - orderItemId
+    - quantity
+    properties:
+      orderItemId:
+        description: Unique identifier of the order item included in this package.
+        type: string
+      quantity:
+        description: Number of units of this item included in the package shipment.
+        type: integer
+      transparencyCodes:
+        description: The transparency codes associated with this item for product authentication.
+        type: array
+        items:
+          type: string
+  OrderPayment:
+    description: Payment information about the order.
+    type: object
+    properties:
+      paymentExecutions:
+        description: A list of payment executions for the order.
+        type: array
+        items:
+          $ref: '#/definitions/PaymentExecution'
+  PaymentExecution:
+    description: Payment execution details for an order.
+    type: object
+    properties:
+      paymentMethod:
+        description: The payment method used for this payment execution (for example, CashOnDelivery, ConvenienceStore, CreditCard, Invoice, Pix, and so on).
+        type: string
+      paymentAmount:
+        description: The monetary value of the payment execution.
+        $ref: '#/definitions/Money'
+      acquirerId:
+        description: "The unique identifier of the payment processor or acquiring bank that authorizes the payment. \n\n**Note**: This attribute is only available for orders in the Brazil (BR) marketplace when the `paymentMethod` is `CreditCard` or `Pix`."
+        type: string
+      cardBrand:
+        description: |-
+          The card network or brand used in the payment transaction (for example, Visa or Mastercard).
+
+          **Note**: This attribute is only available for orders in the Brazil (BR) marketplace when the `paymentMethod` is `CreditCard`.
+        type: string
+      authorizationCode:
+        description: |-
+          The unique code that confirms the payment authorization.
+
+          **Note**: This attribute is only available for orders in the Brazil (BR) marketplace when the `paymentMethod` is `CreditCard` or `Pix`.
+        type: string
+  OrderTax:
+    description: Tax information about the order.
+    type: object
+    properties:
+      taxRegistrations:
+        description: A list of tax registrations associated with the order.
+        type: array
+        items:
+          $ref: '#/definitions/OrderTaxRegistration'
+      taxInvoicing:
+        description: Tax invoicing information for the order.
+        $ref: '#/definitions/OrderTaxInvoicing'
+  OrderTaxRegistration:
+    description: Tax registration information for an entity associated with the order.
+    type: object
+    properties:
+      entityType:
+        description: |-
+          The type of entity that the tax registration belongs to.
+
+          **Possible values**:
+          - `BUYER` (Indicates that this is the buyer's tax registration information)
+          - `MERCHANT` (Indicates that this is the merchant's tax registration information)
+          - `MARKETPLACE` (Indicates that this is the marketplace's tax registration information)
+        type: string
+      legalName:
+        description: The legal name associated with the tax registration.
+        type: string
+      taxRegistrationType:
+        description: |-
+          The type of the tax registration number.
+
+          **Possible values**: `BUSINESS`, `VAT`, `CST`, `CPF`, `CNPJ`
+        type: string
+      taxRegistrationNumber:
+        description: The tax registration number that identifies the entity for tax purposes.
+        type: string
+      taxRegistrationAddress:
+        description: The address associated with the tax registration.
+        $ref: '#/definitions/CustomerAddress'
+      taxRegistrationAttributes:
+        description: Additional attributes related to the tax registration.
+        type: array
+        items:
+          $ref: '#/definitions/TaxRegistrationAttribute'
+  TaxRegistrationAttribute:
+    description: An additional attribute associated with a tax registration.
+    type: object
+    properties:
+      key:
+        description: |-
+          The name of the tax registration attribute.
+
+          **Possible values**: `TAX_OFFICE`
+        type: string
+      value:
+        description: The value of the tax registration attribute.
+        type: string
+  OrderTaxInvoicing:
+    description: Tax invoicing information for the order.
+    type: object
+    properties:
+      buyerInvoicePreference:
+        description: "The buyer's invoicing preference, which indicates whether the seller should issue an individual or a business invoice to the buyer. \n\n **Note**: This attribute is only available in the Turkey marketplace. \n\n**Possible values**:\n- `INDIVIDUAL` (Issues an individual invoice to the buyer)\n- `BUSINESS` (Issues a business invoice to the buyer)"
+        type: string
+      invoiceStatus:
+        description: |-
+          The status of the invoice. Only available for Easy Ship orders and orders in the Brazil marketplace.
+
+          **Possible values**:
+          - `NOT_REQUIRED` (The order does not require an electronic invoice to be uploaded)
+          - `NOT_FOUND` (The order requires an electronic invoice but it is not uploaded)
+          - `PROCESSING` (The required electronic invoice was uploaded and is processing)
+          - `ERRORED` (The uploaded electronic invoice was not accepted)
+          - `ACCEPTED` (The uploaded electronic invoice was accepted)
+        type: string
+  AssociatedOrderItem:
+    description: An associated order item that a customer has purchased with the product. For example, a tire installation service purchased with tires, or a warranty protection plan purchased with a product.
+    type: object
+    properties:
+      orderId:
+        description: The order identifier of the associated order item.
+        type: string
+      orderItemId:
+        description: The order item identifier of the associated order item.
+        type: string
+      associationType:
+        description: |-
+          The type of association between the order items.
+
+          **Possible values**:
+          - `VALUE_ADD_SERVICE` (The associated item is a service order)
+          - `WARRANTY` (The associated item is a product covered by a warranty or protection plan)
+        type: string
+      asin:
+        description: The ASIN of the associated order item.
+        type: string
+      purchasePrice:
+        description: The purchase price of the associated order item (the amount the customer paid, excluding shipping, tax, gift wrap, and promotions).
+        $ref: '#/definitions/Money'
+    example:
+      orderId: '123-4567890-7654321'
+      orderItemId: '12345678904321'
+      associationType: VALUE_ADD_SERVICE
+  ItemTax:
+    description: Tax information for an order item.
+    type: object
+    properties:
+      taxCalculationBreakdowns:
+        description: A list of tax calculation breakdowns for the order item.
+        type: array
+        items:
+          $ref: '#/definitions/ItemTaxCalculationBreakdown'
+      taxCollections:
+        description: A list of tax collections for the order item.
+        type: array
+        items:
+          $ref: '#/definitions/ItemTaxCollection'
+  ItemTaxCalculationBreakdown:
+    description: Tax calculation breakdowns for an order item.
+    type: object
+    properties:
+      reportingScheme:
+        description: |-
+          The tax reporting scheme applied to this order item.
+
+          **Possible values**:
+          - `UOSS` (Union one stop shop. The item being purchased is held in the EU for shipment)
+          - `IOSS` (Import one stop shop. The item being purchased is not held in the EU for shipment)
+        type: string
+  ItemTaxCollection:
+    description: Tax collection information for an order item.
+    type: object
+    properties:
+      model:
+        description: |-
+          The tax collection model applied to the item.
+
+          **Possible values**:
+          - `MARKETPLACE_FACILITATOR` (Tax is withheld and remitted to the taxing authority by Amazon on behalf of the seller)
+        type: string
+      responsibleParty:
+        description: The party responsible for withholding the taxes and remitting them to the taxing authority.
+        type: string
+  Asin:
+    description: The Amazon Standard Identification Number (ASIN), which uniquely identifies a product (catalog item).
+    type: string
+  SKU:
+    description: The seller SKU of a product (catalog item). This is a unique number assigned by the seller when listing an item.
+    type: string
+  Money:
+    description: An amount of money, including units in the form of currency.
+    properties:
+      amount:
+        $ref: '#/definitions/Decimal'
+      currencyCode:
+        description: The three-letter currency code that identifies the currency type, following ISO 4217 international standards.
+        type: string
+    required:
+    - amount
+    - currencyCode
+    type: object
+  Decimal:
+    description: A decimal number with no loss of precision. Follows RFC 7159 for number representation.
+    type: string
+  DateTimeRange:
+    description: A time period with start and end boundaries.
+    type: object
+    properties:
+      earliestDateTime:
+        description: The beginning of the time period, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+        type: string
+        format: date-time
+      latestDateTime:
+        description: The end of the time period, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) format.
+        type: string
+        format: date-time
+  Error:
+    description: Error response returned when the request is unsuccessful.
+    required:
+    - code
+    - message
+    type: object
+    properties:
+      code:
+        description: An error code that identifies the type of error that occurred.
+        type: string
+      message:
+        description: A message that describes the error condition.
+        type: string
+      details:
+        description: Additional details that can help the caller understand or fix the issue.
+        type: string
+  ErrorList:
+    type: object
+    description: A list of error responses returned when a request is unsuccessful.
+    required:
+    - errors
+    properties:
+      errors:
+        description: A list of errors.
+        type: array
+        items:
+          $ref: '#/definitions/Error'
+  FulfillmentOrder:
+    description: Information about a fulfillment order associated with a customer order. A fulfillment order represents a unit of fulfillment created by Amazon for the order. **Note:** Only available for Easy Ship and Seller Flex.
+    type: object
+    required:
+    - fulfillmentOrderId
+    properties:
+      fulfillmentOrderId:
+        description: The Fulfillment Order ID assigned by Amazon after fulfillment planning. This identifier is identical to the Shipment ID required by External Fulfillment APIs.
+        type: string

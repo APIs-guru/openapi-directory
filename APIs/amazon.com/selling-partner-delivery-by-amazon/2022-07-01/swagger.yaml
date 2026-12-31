@@ -1,0 +1,544 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/amzn/selling-partner-api-models/036245af936731d2e4157d04ad1af93671988b69/models/delivery-by-amazon/deliveryShipmentInvoiceV2022-07-01.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/amazon.com/
+swagger: '2.0'
+info:
+  description: The Selling Partner API for Delivery Shipment Invoicing helps you programmatically retrieve shipment invoice information in the Brazil Amazon store for a selling partner’s orders.
+  version: '2022-07-01'
+  title: Selling Partner API for Delivery Shipment Invoicing
+  contact:
+    name: Selling Partner API Developer Support
+    url: https://sellercentral.amazon.com/gp/mws/contactus.html
+  license:
+    name: Apache License 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  x-apisguru-categories:
+  - ecommerce
+  x-origin:
+  - format: swagger
+    url: https://raw.githubusercontent.com/amzn/selling-partner-api-models/main/models/delivery-by-amazon/deliveryShipmentInvoiceV2022-07-01.json
+    version: '2.0'
+  x-providerName: amazon.com
+  x-serviceName: selling-partner-delivery-by-amazon
+host: sellingpartnerapi-na.amazon.com
+schemes:
+- https
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  /delivery/2022-07-01/invoice:
+    post:
+      tags:
+      - deliveryShipmentInvoice
+      description: |-
+        Submits a shipment invoice for a given order or shipment. You must specify either an `orderId` or `shipmentId` as query parameter. If both parameters are supplied, `orderId` takes precedence over `shipmentId`.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 1.133 | 25 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that were applied to the requested operation, when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon/sp-api/docs/usage-plans-and-rate-limits).
+      operationId: submitInvoice
+      parameters:
+      - name: orderId
+        in: query
+        description: The identifier for the order.
+        required: false
+        type: string
+        x-example: '123-1234567-1234567'
+      - name: shipmentId
+        in: query
+        description: The identifier for the shipment.
+        required: false
+        type: string
+        x-example: '1234567890123'
+      - name: body
+        in: body
+        description: The request body that specifies invoice, program and `marketplaceId` values.
+        required: true
+        schema:
+          $ref: '#/definitions/SubmitInvoiceRequest'
+        x-example:
+          invoiceContent: SGF2ZSB0byBkZWFsIHdpdGggQmFzZTY0IGZvcm1hdD8==
+          contentMD5Value: 9906bd8f227f6a43f1e27db4b9258ad4==
+          invoiceType: Outbound
+          programType: EasyShip
+          marketplaceId: A2Q3Y263D00KWC
+      responses:
+        '200':
+          description: Success.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  orderId:
+                    value: '000-0000000-0000000'
+                  body:
+                    value:
+                      invoiceContent: SGF2ZSB0byBkZWFsIHdpdGggQmFzZTY0IGZvcm1hdD8=
+                      contentMD5Value: 9906bd8f227f6a43f1e27db4b9258ad4
+                      invoiceType: Outbound
+                      programType: EasyShip
+                      marketplaceId: A2Q3Y263D00KWC
+              response: {}
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  shipmentId:
+                    value: BadIDForShipment
+                  body:
+                    value:
+                      invoiceContent: NonBase64EncodedValue
+                      contentMD5Value: 8f6df519a2125946820bc34a561164c2
+                      invoiceType: InvalidInvoiceType
+                      programType: InvalidProgramType
+                      marketplaceId: InvalidMarketplaceId
+              response:
+                errors:
+                - code: EntityNotFound
+                  message: Entity (ShipmentId, BadIDForShipment) was not found
+        '401':
+          description: The request's Authorization header is not formatted correctly or does not contain a valid token.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+        '404':
+          description: The resource specified does not exist.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+        '429':
+          description: The frequency of requests was greater than allowed.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/SubmitInvoiceResponse'
+    parameters: []
+  /delivery/2022-07-01/invoice/status:
+    get:
+      tags:
+      - deliveryShipmentInvoice
+      description: |-
+        Returns the invoice status for the order or shipment you specify. You must specify either an `orderId`, `shipmentId`, or `invoiceId` as a query parameter. If multiple parameters are supplied, `orderId` takes precedence over `shipmentId`, which takes precedence over `invoiceId`.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 1.133 | 25 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that were applied to the requested operation, when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon/sp-api/docs/usage-plans-and-rate-limits).
+      operationId: getInvoiceStatus
+      parameters:
+      - name: orderId
+        in: query
+        description: The order identifier.
+        required: false
+        type: string
+        x-example: '123-1234567-1234567'
+      - name: shipmentId
+        in: query
+        description: The shipment identifier.
+        required: false
+        type: string
+        x-example: '1234567890123'
+      - name: invoiceId
+        in: query
+        description: The invoice access key (NF-e access key for Brazilian invoices). Use this to retrieve the status of a specific invoice.
+        required: false
+        type: string
+        x-example: '35200000000000000000000000000000000000000000'
+      - name: marketplaceId
+        in: query
+        description: The Amazon store identifier.
+        required: true
+        type: string
+        x-example: A2Q3Y263D00KWC
+      - name: invoiceType
+        in: query
+        description: The invoice's type.
+        required: true
+        type: string
+        enum:
+        - Outbound
+        x-docgen-enum-table-extension:
+        - value: Outbound
+          description: The outbound invoice type.
+        x-example: Outbound
+      - name: programType
+        in: query
+        description: The Amazon program that seller is currently enrolled.
+        required: true
+        type: string
+        enum:
+        - EasyShip
+        - FbaOnSite
+        - SelfShip
+        x-docgen-enum-table-extension:
+        - value: EasyShip
+          description: EasyShip program (also known as DBA in Brazil - Delivered By Amazon).
+        - value: FbaOnSite
+          description: Fulfilled by Amazon (On Site) program.
+        - value: SelfShip
+          description: SelfShip program (sellers directly deliver orders to customers)
+        x-example: EasyShip
+      responses:
+        '200':
+          description: Success.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  orderId:
+                    value: '000-0000000-0000000'
+                  marketplaceId:
+                    value: A2Q3Y263D00KWC
+                  invoiceType:
+                    value: Outbound
+                  programType:
+                    value: EasyShip
+              response:
+                amazonShipmentId: '1111111111111'
+                amazonOrderId: '000-0000000-0000000'
+                invoiceStatus: Accepted
+                orderInvoicingStatus: Accepted
+                invoices:
+                - id: '35200000000000000000000000000000000000000000'
+                  status: Accepted
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  shipmentId:
+                    value: BadIDForShipment
+              response:
+                errors:
+                - code: InvalidInput
+                  message: Invalid Shipment Id
+                  details: '''BadIDForShipment'' is an invalid shipment Id'
+        '401':
+          description: The request's Authorization header is not formatted correctly or does not contain a valid token.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+        '404':
+          description: The resource specified does not exist.
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+        '429':
+          description: The frequency of requests was greater than allowed.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          schema:
+            $ref: '#/definitions/GetInvoiceStatusResponse'
+    parameters: []
+definitions:
+  ErrorList:
+    type: array
+    description: A list of error responses returned when a request is unsuccessful.
+    items:
+      $ref: '#/definitions/Error'
+  Error:
+    type: object
+    required:
+    - code
+    - message
+    properties:
+      code:
+        type: string
+        description: An error code that identifies the type of error that occurred.
+      message:
+        type: string
+        description: A message that describes the error condition.
+      details:
+        type: string
+        description: Additional details that can help the caller understand or fix the issue.
+    description: An error response returned when the request is unsuccessful.
+  SubmitInvoiceRequest:
+    type: object
+    required:
+    - contentMD5Value
+    - invoiceContent
+    - invoiceType
+    - programType
+    - marketplaceId
+    properties:
+      invoiceContent:
+        description: The binary object representing an invoice's content.
+        $ref: '#/definitions/Blob'
+      marketplaceId:
+        type: string
+        description: An Amazon store identifier.
+      contentMD5Value:
+        type: string
+        description: MD5 sum for validating the invoice data. For more information about calculating this value, see [Working with Content-MD5 Checksums](https://docs.developer.amazonservices.com/en_US/dev_guide/DG_MD5.html).
+      invoiceType:
+        description: The type of an invoice.
+        $ref: '#/definitions/InvoiceType'
+      programType:
+        description: The Amazon program that the seller is currently enrolled.
+        $ref: '#/definitions/ProgramType'
+    description: The request schema for the `submitInvoice` operation.
+  Blob:
+    type: string
+    format: byte
+    description: Shipment invoice document content.
+  SubmitInvoiceResponse:
+    type: object
+    properties:
+      errors:
+        description: A list of errors returned by this API.
+        $ref: '#/definitions/ErrorList'
+    description: The response schema for the submitInvoice operation.
+  ShipmentInvoiceStatus:
+    type: string
+    description: The shipment invoice status.
+    enum:
+    - Processing
+    - Accepted
+    - Errored
+    - NotFound
+    x-docgen-enum-table-extension:
+    - value: Processing
+      description: The invoice validation process is in progress.
+    - value: Accepted
+      description: The invoice validation process succeeded, and the invoice was successfully ingested.
+    - value: Errored
+      description: The invoice validation process failed.
+    - value: NotFound
+      description: The requested invoice was not found.
+  InvoiceType:
+    type: string
+    description: The invoice type.
+    enum:
+    - Outbound
+    x-docgen-enum-table-extension:
+    - value: Outbound
+      description: The outbound invoice type.
+  ProgramType:
+    type: string
+    description: The Amazon program type.
+    enum:
+    - EasyShip
+    - FbaOnSite
+    - SelfShip
+    x-docgen-enum-table-extension:
+    - value: EasyShip
+      description: EasyShip program (also known as DBA in Brazil - Delivered By Amazon).
+    - value: FbaOnSite
+      description: Fulfilled by Amazon (On Site) program.
+    - value: SelfShip
+      description: SelfShip program (sellers directly deliver orders to customers)
+  GetInvoiceStatusResponse:
+    type: object
+    properties:
+      amazonOrderId:
+        type: string
+        description: The Amazon-defined order identifier.
+      amazonShipmentId:
+        type: string
+        description: The Amazon-defined shipment identifier.
+      invoiceStatus:
+        description: The current processing status of a shipment invoice.
+        $ref: '#/definitions/ShipmentInvoiceStatus'
+      orderInvoicingStatus:
+        type: string
+        enum:
+        - Processing
+        - Accepted
+        - PartiallyAccepted
+        - Rejected
+        description: The invoicing status of the order, considering the aggregated results of all invoices sent.
+        x-docgen-enum-table-extension:
+        - value: Processing
+          description: At least one invoice is still being processed, none rejected.
+        - value: Accepted
+          description: All invoices have been accepted.
+        - value: PartiallyAccepted
+          description: A mix of accepted and rejected or processing invoices.
+        - value: Rejected
+          description: All invoices have been rejected.
+      invoices:
+        type: array
+        items:
+          $ref: '#/definitions/InvoiceStatus'
+        description: List of individual invoice statuses for the order.
+      errors:
+        description: A list of errors returned by this API.
+        $ref: '#/definitions/ErrorList'
+    description: The response schema for the getInvoiceStatus operation.
+  InvoiceStatus:
+    type: object
+    properties:
+      id:
+        type: string
+        description: The unique invoice identifier (NF-e access key for Brazilian invoices).
+      status:
+        type: string
+        enum:
+        - Processing
+        - Accepted
+        - Rejected
+        - NotFound
+        description: The current status of this invoice.
+        x-docgen-enum-table-extension:
+        - value: Processing
+          description: The invoice is still being processed.
+        - value: Accepted
+          description: The invoice has been accepted.
+        - value: Rejected
+          description: The invoice has been rejected.
+        - value: NotFound
+          description: The invoice was not found.
+    required:
+    - id
+    - status
+    description: Individual invoice status entry.
