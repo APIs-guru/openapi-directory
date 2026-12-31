@@ -1,0 +1,680 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML, redacted credential-like example values.
+# Source: https://raw.githubusercontent.com/akamai/akamai-apis/9105c85a088f259eebdfa121fc4c3aaafc69a501/apis/identity-management/v1/openapi.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/akamai.com/
+openapi: '3.0.0'
+externalDocs:
+  description: See documentation for Akamai's Identity and Access Management API
+  url: https://techdocs.akamai.com/iam-api/reference
+info:
+  title: 'Akamai: Identity and Access Management API'
+  version: '1'
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  x-apisguru-categories:
+  - cloud
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/akamai/akamai-apis/main/apis/identity-management/v1/openapi.json
+    version: '3.0'
+  x-preferred: false
+  x-providerName: akamai.com
+  x-serviceName: identity-management
+paths:
+  /open-identities/tokens/{accessToken}:
+    get:
+      description: View an API client's details. This operation lets you get a specific API client by passing the client's token in the request.
+      operationId: get-identity-access-token
+      summary: Get a client by its access token
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/get-identity-access-token
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              example:
+                authorization:
+                  accessToken: REDACTED
+                  authorizationId: 137850
+                  baseURL: https://akaa-ylebtkmgfpnm5p4y-syw7bxjr2y4fgo5q.luna.akamaiapis.net/
+                  description: IDM Auth
+                  name: IDM Auth
+                  openIdentityId: B-C-4NPCYX
+                  serviceProviderId: 1
+                  serviceProviderName: LUNA
+                  ccuParams:
+                    purgeByCacheTag: true
+                    purgeByCpcode: true
+                    purgeCpcodes:
+                    - 461295
+                    - 461145
+                  services:
+                  - description: Traffic Management Configurations
+                    endPoint: /config-gtm/v1/
+                    serviceId: 406
+                    serviceName: Traffic Management Configurations
+                    grantScopes:
+                    - description: READ-ONLY
+                      name: READ-ONLY
+                    - description: READ-WRITE
+                      name: READ-WRITE
+                identity:
+                  activeCredentialCount: 1
+                  allowAccountSwitch: true
+                  clientDescription: reporting client
+                  clientName: Client Name
+                  createdBy: jsmith
+                  createdDate: '2016-02-24T22:43:12.000Z'
+                  openIdentityId: 24n75iohuvt3ta2v
+                  uiIdentityId: 1-abcd
+                  uiUserName: johnDoe
+                  useLunaUserAccess: true
+                  actions:
+                    delete: false
+                    deactivateAll: true
+                    editAuth: true
+                    lock: true
+                    transfer: false
+                groupAccess:
+                - groupId: 18385
+                  isBlocked: false
+                  roleId: 14
+                  subGroups:
+                  - groupId: 18436
+                    isBlocked: false
+                    roleId: 11111
+                    subGroups: []
+              schema:
+                additionalProperties: false
+                description: This object encapsulates the response schema for creating API client.
+                type: object
+                properties:
+                  authorization:
+                    description: An API client's combination of services and grant scopes that allow you to make calls with that client.
+                    type: object
+                    properties:
+                      accessToken:
+                        description: Part of the client secret that identifies your API client and lets you access applications and resources. Tokens are unique per client.
+                        type: string
+                      authorizationId:
+                        description: Unique identifier of the authorization.
+                        type: integer
+                      baseURL:
+                        description: The base URL for the service.
+                        type: string
+                      ccuParams:
+                        description: '`ccuParams` are only applicable for CCU OPEN clients.'
+                        type: object
+                        properties:
+                          purgeByCacheTag:
+                            description: If `purgeByCacheTag` is `true` you can purge by cache tag with your API client.
+                            type: boolean
+                          purgeByCpcode:
+                            description: If `purgeByCpCode` is `true` you can purge that CP code with your API client.
+                            type: boolean
+                          purgeCpcodes:
+                            type: array
+                            items:
+                              description: Lists all CP codes that your API client is allowed to purge.
+                              type: integer
+                      description:
+                        description: Description of the API client's authorization.
+                        type: string
+                      name:
+                        description: Name of the authorization.
+                        type: string
+                      openIdentityId:
+                        description: The unique identifier of the API client.
+                        type: string
+                      serviceProviderId:
+                        description: A unique identifier for a service provider.
+                        type: integer
+                      serviceProviderName:
+                        description: The name of the service provider, like DNS or CCU.
+                        type: string
+                      services:
+                        type: array
+                        items:
+                          description: Lists APIs you'd like to use, like Diagnostic Tools or Sandbox.
+                          type: object
+                          properties:
+                            description:
+                              description: The description of a service.
+                              type: string
+                            endPoint:
+                              description: The endpoint to access a service.
+                              type: string
+                            grantScopes:
+                              type: array
+                              items:
+                                description: The amount of access you give to an API client on a per-service basis.
+                                type: object
+                                properties:
+                                  description:
+                                    description: The description of a grant scope.
+                                    type: string
+                                  name:
+                                    description: The name of a grant scope.
+                                    type: string
+                            serviceId:
+                              description: A unique identifier for a service.
+                              type: integer
+                            serviceName:
+                              description: 'The name of a service, like Diagnostic Tools, or Identity Management: API.'
+                              type: string
+                  groupAccess:
+                    type: array
+                    items:
+                      description: The groups an API client can access.
+                      type: object
+                      properties:
+                        groupId:
+                          description: The group's unique identifier.
+                          type: integer
+                        groupName:
+                          description: The human-readable name for a group.
+                          type: string
+                        isBlocked:
+                          description: If `true`, the API client has access to the group's parent, but cannot access the child group.
+                          type: boolean
+                        parentGroupId:
+                          description: The unique identifier for the parent group within the group tree. If you are viewing group info for a root-level group, you may not see this member.
+                          type: string
+                        roleDescription:
+                          description: The human-readable description for a role.
+                          type: string
+                        roleId:
+                          description: A role's unique identifier.
+                          type: integer
+                        roleName:
+                          description: The human-readable name for a role.
+                          type: string
+                        subGroups:
+                          type: array
+                          items:
+                            description: Children of the parent group, represented as an array of `groupAccess` objects. Permissions cascade downward from parent to child unless the child group's `isBlocked` is `true`.
+                            type: object
+                  identity:
+                    description: The API client. API clients contain a set of permissions and tokens, providing a user with access to specific APIs.
+                    type: object
+                    properties:
+                      actions:
+                        description: Encapsulates the different ways you can edit an API client, such as changing its owner, changing its access rights to Control Center services or resources, or by deleting it.
+                        type: object
+                        properties:
+                          delete:
+                            description: If the client's `delete` is `true`, you can delete the API client. If `delete` is `false`, contact an admin on your account to have them delete the client.
+                            type: boolean
+                          deactivateAll:
+                            description: If the client's `deactivateAll` is `true`, you can deactivate all credentials for the API client at once. Otherwise, you need to deactivate the credentials individually.
+                            type: boolean
+                          editAuth:
+                            description: If the client's `editAuth` is `true`,  you can change the client's group and role assignments, and which API services it can access.
+                            type: boolean
+                          lock:
+                            description: If the client's `lock` is `true`, you can lock the client to prevent anyone from using it to access services on Control Center.
+                            type: boolean
+                          transfer:
+                            description: If the client's `transfer` is `true`, you can give this API client to a different user.
+                            type: boolean
+                      activeCredentialCount:
+                        description: Number of credentials active for the API client.
+                        type: integer
+                      allowAccountSwitch:
+                        description: If you can use the API client to manage more than one account.
+                        type: boolean
+                      clientDescription:
+                        description: Description of the API client.
+                        type: string
+                      clientName:
+                        description: The API client's human-readable name.
+                        type: string
+                      createdBy:
+                        description: The user who created the API client.
+                        type: string
+                      createdDate:
+                        description: The date the API client was made.
+                        format: date-time
+                        type: string
+                      openIdentityId:
+                        description: Unique identifier for an API client.
+                        type: string
+                      uiIdentityId:
+                        description: The unique identifier of the user the API client is being created for.
+                        type: string
+                      uiUserName:
+                        description: The human-readable username of the person who owns the API client.
+                        type: string
+                      useLunaUserAccess:
+                        description: If the API client's permissions are tied to a Control Center user's permissions.
+                        type: boolean
+                x-akamai:
+                  file-path: schemas/identity.yaml
+      parameters:
+      - description: Optionally enable `actions` to include them as part of the response object.
+        example: '{{actions}}'
+        in: query
+        name: actions
+        schema:
+          example: true
+          type: boolean
+        x-akamai:
+          file-path: parameters/actions-query.yaml
+    parameters:
+    - description: An access token identifies a collection of APIs belonging to an API client.
+      example: '{{accessToken}}'
+      in: path
+      name: accessToken
+      required: true
+      schema:
+        example: akaa-onah2fsgph6i7sx2-j4vrsb3rbyqxuslo
+        type: string
+      x-akamai:
+        file-path: parameters/accessToken-path.yaml
+  /open-identities/{openIdentityId}/account-switch-keys:
+    get:
+      description: The response object contains the `accountSwitchKeys` and account names you can access based on the permissions of your API client. Once you have the `accountSwitchKeys` you need, [you can make an API call to another account](https://techdocs.akamai.com/developer/docs/manage-many-accounts-with-one-api-client).
+      operationId: get-account-switch-keys
+      summary: List account switch keys
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/get-account-switch-keys
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  description: This object encapsulates a collection of contexts the open client can manage.
+                  type: object
+                  properties:
+                    accountName:
+                      description: The name you supply for an account.
+                      type: string
+                    accountSwitchKey:
+                      description: The identifier for an account other than your API client's default.
+                      type: string
+                x-akamai:
+                  file-path: schemas/get-open-identities-openidentityid-account-switch-keys-response.yaml
+              example:
+              - accountName: Main Street Corporation
+                accountSwitchKey: 1-EFGH
+              - accountName: Digital Company
+                accountSwitchKey: 1-ABCD:Z-XYZ
+              - accountName: Internet Company
+                accountSwitchKey: 1-ABCD:Z-PQR
+      parameters:
+      - description: Optionally filter results by `accountId` or `accountName`. Enter at least three characters in the string to filter the results.
+        example: '{{search}}'
+        in: query
+        name: search
+        schema:
+          example: 1-2ABCD
+          type: string
+        x-akamai:
+          file-path: parameters/search-query.yaml
+    parameters:
+    - description: A unique identifier for each API client.
+      example: '{{openIdentityId}}'
+      in: path
+      name: openIdentityId
+      required: true
+      schema:
+        example: pa444oyidwo6j4hy
+        type: string
+      x-akamai:
+        file-path: parameters/openIdentityId-path.yaml
+  /open-identities/{openIdentityId}/credentials:
+    post:
+      description: Create a new credential for an API client. Only the owner of an identity can create credentials for it.  Credentials are in `active` status at creation, and by  default expire two years from their creation date.  However, credentials expire differently when the API client is based on Control Center user permissions, and follow the same rotation schedule  listed for user passwords on those accounts. Run the [Update a credential](https://techdocs.akamai.com/iam-api/reference/put-identity-credential) operation to change the expiration date, description or status.  Save information from the response information like the `credentialID` for future use.  This is the only time you will see the client secret. If you do not save it at this time, you will need to create a new credential.
+      operationId: post-identity-credential
+      summary: Create a credential
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/post-identity-credential
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              example:
+                clientSecret: REDACTED
+                clientToken: akaa-abcdakjsdkfnanva-abcdakjsdkfnanv
+                createdOn: '2016-11-01T23:06:59.000Z'
+                credentialId: 14111
+                description: New credential for John.
+                expiresOn: '2018-11-01T23:06:59.000Z'
+                status: ACTIVE
+              schema:
+                additionalProperties: false
+                description: This object encapsulates all members for the credential data structure.
+                type: object
+                required:
+                - credentialId
+                - clientToken
+                - createdOn
+                - expiresOn
+                - status
+                - description
+                properties:
+                  clientSecret:
+                    description: The client secret.
+                    type: string
+                  clientToken:
+                    description: Identifies your client.
+                    type: string
+                  createdOn:
+                    description: The date the credential was made.
+                    format: date-time
+                    type: string
+                  credentialId:
+                    description: Uniquely identifies each credential.
+                    type: integer
+                  description:
+                    description: Lets you add your own notes or description for your credential.
+                    type: string
+                  expiresOn:
+                    description: The date the credential no longer provides access. The default expiration date is 2 years from the creation date.
+                    format: date-time
+                    type: string
+                  status:
+                    description: Shows whether a credential is `ACTIVE`, `INACTIVE`, or `DELETED`. You can switch a credential's `status` between `ACTIVE` and `INACTIVE`, but once you change the status to `DELETED`, you have actually deleted it and it cannot be reactivated.
+                    type: string
+                    enum:
+                    - ACTIVE
+                    - INACTIVE
+                    - DELETED
+                x-akamai:
+                  file-path: schemas/credential.yaml
+    get:
+      description: Get an API client's credentials.
+      operationId: get-identity-credentials
+      summary: List credentials
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/get-identity-credentials
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                description: A collection of credentials.
+                type: array
+                items:
+                  additionalProperties: false
+                  type: object
+                  required:
+                  - credentialId
+                  - clientToken
+                  - createdOn
+                  - expiresOn
+                  - status
+                  - description
+                  properties:
+                    clientToken:
+                      type: string
+                    createdOn:
+                      format: date-time
+                      type: string
+                    credentialId:
+                      type: integer
+                    description:
+                      type: string
+                    expiresOn:
+                      format: date-time
+                      type: string
+                    status:
+                      type: string
+                  x-akamai:
+                    file-path: schemas/credential-nosecret.yaml
+                x-akamai:
+                  file-path: schemas/credentials.yaml
+              example:
+              - clientToken: akaa-abcdakjsdkfnanva-abcdakjsdkfnanv
+                createdOn: '2016-11-01T23:06:59.000Z'
+                credentialId: 99999
+                description: John's access to Property Manager
+                expiresOn: '2018-11-01T23:06:59.000Z'
+                status: ACTIVE
+              - clientToken: akaa-abcdakjsdkfnanva-abcdakjsdkouoiuo
+                createdOn: '2016-11-01T23:06:59.000Z'
+                credentialId: 88888
+                description: John's access to Event Center
+                expiresOn: '2018-11-01T23:06:59.000Z'
+                status: INACTIVE
+      parameters:
+      - description: Optionally enable `actions` to include them as part of the response object.
+        example: '{{actions}}'
+        in: query
+        name: actions
+        schema:
+          example: true
+          type: boolean
+        x-akamai:
+          file-path: parameters/actions-query.yaml
+    parameters:
+    - description: A unique identifier for each API client.
+      example: '{{openIdentityId}}'
+      in: path
+      name: openIdentityId
+      required: true
+      schema:
+        example: pa444oyidwo6j4hy
+        type: string
+      x-akamai:
+        file-path: parameters/openIdentityId-path.yaml
+  /open-identities/{openIdentityId}/credentials/deactivate:
+    post:
+      description: Deactivate all credentials for an API client. This does not delete the OPEN identity or the credentials. To deactivate a single credential, run the [Update a credential](https://techdocs.akamai.com/iam-api/reference/put-identity-credential) operation and set the status to `INACTIVE`.
+      operationId: post-identity-credential-deactivate
+      summary: Deactivate all credentials
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/post-identity-credential-deactivate
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            '*/*': {}
+    parameters:
+    - description: A unique identifier for each API client.
+      example: '{{openIdentityId}}'
+      in: path
+      name: openIdentityId
+      required: true
+      schema:
+        example: pa444oyidwo6j4hy
+        type: string
+      x-akamai:
+        file-path: parameters/openIdentityId-path.yaml
+  /open-identities/{openIdentityId}/credentials/{credentialId}:
+    get:
+      description: Get details for a single credential. Use [Update a credential](https://techdocs.akamai.com/iam-api/reference/put-identity-credential) to change the credential's expiration date, or toggle the credential's activation status.
+      operationId: get-identity-credential
+      summary: Get a credential
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/get-identity-credential
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              example:
+                clientToken: akaa-abcdakjsdkfnanva-abcdakjsdkfnanv
+                createdOn: '2016-11-01T23:06:59.000Z'
+                credentialId: 99999
+                description: Credential with no secret
+                expiresOn: '2018-11-01T23:06:59.000Z'
+                status: ACTIVE
+              schema:
+                additionalProperties: false
+                type: object
+                required:
+                - credentialId
+                - clientToken
+                - createdOn
+                - expiresOn
+                - status
+                - description
+                properties:
+                  clientToken:
+                    type: string
+                  createdOn:
+                    format: date-time
+                    type: string
+                  credentialId:
+                    type: integer
+                  description:
+                    type: string
+                  expiresOn:
+                    format: date-time
+                    type: string
+                  status:
+                    type: string
+                x-akamai:
+                  file-path: schemas/credential-nosecret.yaml
+      parameters:
+      - description: Optionally enable `actions` to include them as part of the response object.
+        example: '{{actions}}'
+        in: query
+        name: actions
+        schema:
+          example: true
+          type: boolean
+        x-akamai:
+          file-path: parameters/actions-query.yaml
+    put:
+      description: Edit credential details. You can change the expiration date, description, or toggle the activation status. This is not the same as rotating a credential. For credential rotation, see [Rotate credentials](https://techdocs.akamai.com/iam-api/reference/rotate-credentials).
+      operationId: put-identity-credential
+      summary: Update a credential
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/put-identity-credential
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              clientToken: akaa-abcdakjsdkfnanva-abcdakjsdkfnanv
+              createdOn: '2020-11-01T23:06:59.000Z'
+              credentialId: 99999
+              description: Credential with no secret
+              expiresOn: '2021-11-01T23:06:59.000Z'
+              status: ACTIVE
+            schema:
+              additionalProperties: false
+              type: object
+              required:
+              - expiresOn
+              - status
+              properties:
+                clientToken:
+                  description: Identifies your client.
+                  example: '{{clientToken}}'
+                  type: string
+                createdOn:
+                  description: The date the credential was made.
+                  example: '{{createdOn}}'
+                  format: date-time
+                  type: string
+                credentialId:
+                  description: Uniquely identifies each credential.
+                  example: '{{credentialId}}'
+                  type: integer
+                description:
+                  example: '{{description}}'
+                  type: string
+                expiresOn:
+                  example: '{{expiresOn}}'
+                  format: date-time
+                  type: string
+                status:
+                  example: '{{status}}'
+                  type: string
+              x-akamai:
+                file-path: schemas/update-credential.yaml
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            application/json:
+              example:
+                clientToken: akaa-abcdakjsdkfnanva-abcdakjsdkfnanv
+                createdOn: '2020-11-01T23:06:59.000Z'
+                credentialId: 99999
+                description: Credential with no secret
+                expiresOn: '2021-11-01T23:06:59.000Z'
+                status: ACTIVE
+              schema:
+                additionalProperties: false
+                type: object
+                required:
+                - credentialId
+                - clientToken
+                - createdOn
+                - expiresOn
+                - status
+                - description
+                properties:
+                  clientToken:
+                    type: string
+                  createdOn:
+                    format: date-time
+                    type: string
+                  credentialId:
+                    type: integer
+                  description:
+                    type: string
+                  expiresOn:
+                    format: date-time
+                    type: string
+                  status:
+                    type: string
+                x-akamai:
+                  file-path: schemas/credential-nosecret.yaml
+    delete:
+      description: Delete a credential. You can only delete inactive credentials.
+      operationId: delete-identity-credential
+      summary: Remove a credential
+      externalDocs:
+        description: See documentation for this operation in Akamai's Identity and Access Management API
+        url: https://techdocs.akamai.com/iam-api/reference/delete-identity-credential
+      responses:
+        '200':
+          description: Successful response.
+          content:
+            '*/*': {}
+    parameters:
+    - description: A credential's unique identifier.
+      example: '{{credentialId}}'
+      in: path
+      name: credentialId
+      required: true
+      schema:
+        example: 345678
+        type: integer
+      x-akamai:
+        file-path: parameters/credentialId-path.yaml
+    - description: A unique identifier for each API client.
+      example: '{{openIdentityId}}'
+      in: path
+      name: openIdentityId
+      required: true
+      schema:
+        example: pa444oyidwo6j4hy
+        type: string
+      x-akamai:
+        file-path: parameters/openIdentityId-path.yaml
+x-readme:
+  samples-languages:
+  - curl
+  - python
+  - node
+servers:
+- url: https://{hostname}/identity-management/v1
