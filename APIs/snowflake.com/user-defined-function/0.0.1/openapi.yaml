@@ -1,0 +1,1111 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, bundled shared components.
+# Source: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/990e25d97236a11826c9eed40e587c2b859e5680/specifications/user-defined-function.yaml
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/snowflake.com/
+openapi: '3.0.0'
+servers:
+- description: Snowflake REST Server
+  url: https://org-account.snowflakecomputing.com
+info:
+  version: '0.0.1'
+  title: Snowflake User Defined Function API
+  description: The Snowflake User Defined Function API is a REST API that you can use to access, update, and perform certain actions on User Defined Function resource in a Snowflake database.
+  contact:
+    name: Snowflake, Inc.
+    url: https://snowflake.com
+    email: support@snowflake.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/snowflakedb/snowflake-rest-api-specs/blob/990e25d97236a11826c9eed40e587c2b859e5680/LICENSE
+  x-apisguru-categories:
+  - cloud
+  - analytics
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/user-defined-function.yaml
+    version: '3.0'
+  x-providerName: snowflake.com
+  x-serviceName: user-defined-function
+paths:
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions:
+    post:
+      summary: Create a UDF
+      tags:
+      - user-defined-function
+      description: Create a UDF
+      operationId: createUserDefinedFunction
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/createMode'
+      - $ref: '#/components/parameters/copyGrants'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDefinedFunction'
+    get:
+      summary: List UDFs
+      tags:
+      - user-defined-function
+      description: List UDFs
+      operationId: listUserDefinedFunctions
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/like'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserDefinedFunction'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions/{nameWithArgs}:
+    get:
+      summary: Fetch a UDF
+      tags:
+      - user-defined-function
+      description: Fetch a UDF
+      operationId: fetchUserDefinedFunction
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/nameWithArgs'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDefinedFunction'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+    delete:
+      summary: Delete a UDF
+      tags:
+      - user-defined-function
+      description: Delete a UDF
+      operationId: deleteUserDefinedFunction
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/nameWithArgs'
+      - $ref: '#/components/parameters/ifExists'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions/{name}:execute:
+    post:
+      summary: Execute a UDF.
+      tags:
+      - user-defined-function
+      description: Execute a UDF.
+      operationId: executeUserDefinedFunction
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/name'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDefinedFunctionArguments'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+          content:
+            application/json:
+              schema:
+                type: object
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions/{nameWithArgs}:rename:
+    post:
+      summary: Rename a UDF
+      tags:
+      - user-defined-function
+      description: Rename a UDF
+      operationId: renameUserDefinedFunction
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/nameWithArgs'
+      - $ref: '#/components/parameters/ifExists'
+      - name: targetDatabase
+        description: Database of the target resource. Defaults to the source's database
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+      - name: targetSchema
+        description: Schema of the target resource. Defaults to the source's schema
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+      - name: targetName
+        description: Name of the target resource.
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions/{nameWithArgs}:set-tags:
+    post:
+      summary: Set tags on a user-defined function.
+      tags:
+      - user-defined-function
+      description: Set tags on a user-defined function.
+      operationId: setTags
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/nameWithArgs'
+      - $ref: '#/components/parameters/ifExists'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TagAssignment'
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions/{nameWithArgs}:unset-tags:
+    post:
+      summary: Unset tags from a user-defined function.
+      tags:
+      - user-defined-function
+      description: Unset tags from a user-defined function.
+      operationId: unsetTags
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/nameWithArgs'
+      - $ref: '#/components/parameters/ifExists'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TagReference'
+  /api/v2/databases/{database}/schemas/{schema}/user-defined-functions/{nameWithArgs}:get-tags:
+    get:
+      summary: Get the tag assignments for a user-defined function.
+      tags:
+      - user-defined-function
+      description: Returns all tags assigned to a user-defined function. This operation requires an active warehouse.
+      operationId: getTags
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/nameWithArgs'
+      - $ref: '#/components/parameters/withLineage'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TagAssignment'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+components:
+  schemas:
+    UserDefinedFunction:
+      type: object
+      description: A snowflake UDF
+      properties:
+        name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: The name of the UDF
+        is_temporary:
+          type: boolean
+          description: Specifies whether the UDF is temporary or not
+        is_aggregate:
+          type: boolean
+          description: Specifies whether the UDF is an aggregate function. Applicable only for Python language type
+        is_memoizable:
+          type: boolean
+          description: Indicates whether the function is memoizable. Applicable only for Python language type.
+        is_table_function:
+          type: boolean
+          readOnly: true
+          description: True if the UDF is a table function; false otherwise.
+        valid_for_clustering:
+          type: boolean
+          readOnly: true
+          description: True if the UDF is valid for clustering; false otherwise.
+        is_secure:
+          type: boolean
+          description: Specifies whether the function/procedure is secure or not
+        arguments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Argument'
+          description: List of arguments for the function/procedure
+        return_type:
+          $ref: '#/components/schemas/ReturnType'
+          description: Return type of the function/procedure. Should be a SQL data type or a table
+        language_config:
+          $ref: '#/components/schemas/FunctionLanguage'
+          description: Language that the function/procedure is written in
+        comment:
+          type: string
+          description: Specifies a comment for the function/procedure
+        body:
+          type: string
+          description: Function/procedure definition
+        created_on:
+          type: string
+          format: date-time
+          readOnly: true
+          description: The date and time when the function/procedure was created
+        schema_name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          readOnly: true
+          description: The name of the schema in which the function/procedure exists.
+        database_name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          readOnly: true
+          description: The name of the database in which the function/procedure exists.
+        min_num_arguments:
+          type: integer
+          readOnly: true
+          description: The minimum number of arguments
+        max_num_arguments:
+          type: integer
+          readOnly: true
+          description: The maximum number of arguments
+        owner:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          readOnly: true
+          description: Role that owns the function/procedure
+        owner_role_type:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          readOnly: true
+          description: The type of role that owns the function/procedure
+        is_builtin:
+          type: boolean
+          readOnly: true
+          description: If the function/procedure is built-in or not (user-defined)
+        log_level:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Severity level of messages that should be ingested and displayed in the event table.
+        trace_level:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Controls how trace events are ingested into the event table.
+      required:
+      - name
+      - arguments
+      - return_type
+      - language_config
+    Argument:
+      type: object
+      properties:
+        name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: Argument name
+        datatype:
+          type: string
+          description: Argument data type
+        default_value:
+          type: string
+          description: Default value of the argument
+      required:
+      - name
+      - datatype
+    ReturnType:
+      type: object
+      properties:
+        type:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: Type of the return, can be either DATATYPE or TABLE
+      required:
+      - type
+      discriminator:
+        propertyName: type
+        mapping:
+          DATATYPE: ReturnDataType
+          TABLE: ReturnTable
+    ReturnDataType:
+      allOf:
+      - $ref: '#/components/schemas/ReturnType'
+      properties:
+        datatype:
+          type: string
+          description: Return data type
+        nullable:
+          type: boolean
+          description: Argument null return acceptance criteria
+      required:
+      - datatype
+    ReturnTable:
+      allOf:
+      - $ref: '#/components/schemas/ReturnType'
+      properties:
+        column_list:
+          type: array
+          items:
+            $ref: '#/components/schemas/ColumnType'
+          description: List of table columns to return
+    ColumnType:
+      type: object
+      properties:
+        name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: Argument name
+        datatype:
+          type: string
+          description: Argument data type
+      required:
+      - name
+      - datatype
+    FunctionLanguage:
+      type: object
+      properties:
+        language:
+          type: string
+          description: 'Language that the function/procedure is written in. Possible values include: JAVA, JAVASCRIPT, PYTHON, SCALA, SQL'
+        called_on_null_input:
+          type: boolean
+          description: Decide if the function/procedure can receive null input
+        is_volatile:
+          type: boolean
+          description: " Specifies the behavior of the UDF when returning results. This Field is deprecated for Procedure.\n            \n            If true, UDF might return different values for different rows, even for the same input. \n            This field is deprecated for Procedure.\n\n            If false, UDF assumes that the function, when called with the same inputs, will always return the same result. \n            This guarantee is not checked. Specifying IMMUTABLE for a UDF that returns different values for the same input will result in undefined behavior.\n        "
+      required:
+      - language
+      discriminator:
+        propertyName: language
+        mapping:
+          JAVA: JavaFunction
+          PYTHON: PythonFunction
+          SCALA: ScalaFunction
+          JAVASCRIPT: JavaScriptFunction
+          SQL: SQLFunction
+    BaseLanguage:
+      allOf:
+      - $ref: '#/components/schemas/FunctionLanguage'
+      properties:
+        packages:
+          type: array
+          items:
+            type: string
+          description: Packages to include with the function/procedure
+        imports:
+          type: array
+          items:
+            type: string
+          description: List of imports
+        handler:
+          type: string
+          description: Fully qualified method name including the package and the class
+      required:
+      - packages
+      - handler
+    JavaFunction:
+      allOf:
+      - $ref: '#/components/schemas/BaseLanguage'
+      properties:
+        external_access_integrations:
+          type: array
+          items:
+            type: string
+          description: List of external access integrations attached to this function/procedure
+        secrets:
+          type: object
+          additionalProperties:
+            type: string
+          description: Secrets to be used with this function/procedure for external access
+        target_path:
+          type: string
+          description: Specifies where Snowflake should write the compiled code for inline procedures
+        runtime_version:
+          type: string
+          description: "Specifies the Java JDK runtime version to use. \n                    The supported versions of Java are 11.x and 17.x (Preview support)"
+      required:
+      - runtime_version
+    PythonFunction:
+      allOf:
+      - $ref: '#/components/schemas/BaseLanguage'
+      properties:
+        external_access_integrations:
+          type: array
+          items:
+            type: string
+          description: List of external access integrations attached to this function/procedure
+        secrets:
+          type: object
+          additionalProperties:
+            type: string
+          description: Secrets to be used with this function/procedure for external access
+        runtime_version:
+          type: string
+          description: |-
+            Specifies the Python version to use. The supported versions of Python are:
+                                    * 3.8
+                                    * 3.9
+                                    * 3.10
+                                    * 3.11
+        artifact_repository:
+          type: string
+          description: Name of the artifact repository used to install PyPI packages for this function
+        artifact_repository_packages:
+          type: array
+          items:
+            type: string
+          description: Packages installed from the artifact repository for this function
+      required:
+      - runtime_version
+    ScalaFunction:
+      allOf:
+      - $ref: '#/components/schemas/BaseLanguage'
+      properties:
+        target_path:
+          type: string
+          description: Specifies where Snowflake should write the compiled code for inline function/procedures
+        runtime_version:
+          type: string
+          description: 'Specifies the Scala runtime version to use. The supported versions of Scala are: 2.12'
+      required:
+      - runtime_version
+    JavaScriptFunction:
+      allOf:
+      - $ref: '#/components/schemas/FunctionLanguage'
+    SQLFunction:
+      allOf:
+      - $ref: '#/components/schemas/FunctionLanguage'
+    UserDefinedFunctionArgument:
+      type: object
+      description: An argument of UDF
+      properties:
+        name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: Argument's name
+        datatype:
+          type: string
+          description: Argument's type
+        value:
+          description: Argument's value
+      required:
+      - name
+      - datatype
+      - value
+    UserDefinedFunctionArguments:
+      type: array
+      items:
+        $ref: '#/components/schemas/UserDefinedFunctionArgument'
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message returned by the server
+        code:
+          type: string
+          description: Error code.
+        error_code:
+          type: string
+          description: Error code, same as `code` above. This property has been deprecated and will be removed in a future release, but is temporarily supported for for short-term backward compatibility.
+        request_id:
+          type: string
+          description: Unique request ID.
+      example:
+        message: Compilation error!
+        error_code: '390189'
+        request_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    Identifier:
+      type: string
+      description: A Snowflake object identifier. If the identifier contains spaces or special characters, the entire string must be enclosed in double quotes. Identifiers enclosed in double quotes are also case-sensitive.
+      pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$|^[$][0-9]+$
+      example: TEST_NAME
+    SuccessAcceptedResponse:
+      type: object
+      description: Schema for a request in progress response returned by the server.
+      properties:
+        code:
+          type: string
+          description: Message code returned by the server.
+        message:
+          type: string
+          description: Message returned by the server
+        resultHandler:
+          type: string
+          description: Opaque result ID used for checking for request completion through one or more subsequent completion check operations.
+        job_id:
+          type: string
+          description: ID of the job/query backing the in-progress request. This is the result handler without the trailing result-type indicator appended to it.
+      example:
+        code: '392604'
+        message: Request execution in progress. Use the provided location header or result handler ID to perform query monitoring and management.
+        job_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    SuccessResponse:
+      type: object
+      description: Schema for all the success responses returned by the server.
+      properties:
+        status:
+          type: string
+          description: Message returned by the server.
+      example:
+        status: Request successfully completed
+    TagAssignment:
+      description: Defines an association between a tag and value.
+      allOf:
+      - $ref: '#/components/schemas/TagReference'
+      properties:
+        tag_value:
+          type: string
+          description: The value of the tag.
+        level:
+          type: string
+          readOnly: true
+          description: The object domain on which the tag is set.
+      required:
+      - tag_value
+    TagReference:
+      type: object
+      description: Identifier for a tag, including optional database and schema names.
+      properties:
+        tag_database:
+          description: The database in which the tag is defined.
+          allOf:
+          - $ref: '#/components/schemas/Identifier'
+        tag_schema:
+          description: The schema in which the tag is defined.
+          allOf:
+          - $ref: '#/components/schemas/Identifier'
+        tag_name:
+          description: The name of the tag.
+          allOf:
+          - $ref: '#/components/schemas/Identifier'
+      required:
+      - tag_name
+  securitySchemes:
+    KeyPair:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `KEYPAIR_JWT` if the token is a key-pair authentication JWT.
+    ExternalOAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Configure External Oauth with Snowflake (see <a href=https://docs.snowflake.com/en/user-guide/oauth-ext-overview>External OAuth overview</a>.) Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` and set the Token to the auth token received from the external Auth server.
+    SnowflakeOAuth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: /oauth/authorize
+          scopes: {}
+      description: Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` if the token is snowflakeOAuth
+    ProgrammaticAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `PROGRAMMATIC_ACCESS_TOKEN` if the token is a programmatic access token.
+  headers:
+    Link:
+      description: Links to the page of results (e.g. the first page, the last page, etc.). The header can include multiple 'url' entries with different 'rel' attribute values that specify the page to return ('first', 'next', 'prev', and 'last').
+      schema:
+        type: string
+        example: </api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=0>; rel="first",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=1>; rel="next",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=9>; rel="last"
+    X-Snowflake-Request-ID:
+      description: Unique ID of the API request.
+      schema:
+        type: string
+        format: uuid
+  parameters:
+    copyGrants:
+      name: copyGrants
+      description: Parameter to enable copy grants when creating the object.
+      in: query
+      schema:
+        type: boolean
+        example: false
+        default: false
+    createMode:
+      name: createMode
+      description: |-
+        Parameter allowing support for different modes of resource creation. Possible values include:
+        - `errorIfExists`: Throws an error if you try to create a resource that already exists.
+        - `orReplace`: Automatically replaces the existing resource with the current one.
+        - `ifNotExists`: Creates a new resource when an alter is requested for a non-existent resource.
+      in: query
+      schema:
+        type: string
+        enum:
+        - errorIfExists
+        - orReplace
+        - ifNotExists
+        example: ifNotExists
+        default: errorIfExists
+    database:
+      name: database
+      description: Identifier (i.e. name) for the database to which the resource belongs. You can use the `/api/v2/databases` GET request to get a list of available databases.
+      required: true
+      in: path
+      schema:
+        example: TEST_DB
+        $ref: '#/components/schemas/Identifier'
+    ifExists:
+      name: ifExists
+      description: |-
+        Parameter that specifies how to handle the request for a resource that does not exist:
+        - `true`: The endpoint does not throw an error if the resource does not exist. It returns a 200 success response, but does not take any action on the resource.
+        - `false`: The endpoint throws an error if the resource doesn't exist.
+      in: query
+      schema:
+        type: boolean
+        example: true
+        default: false
+    like:
+      name: like
+      description: Parameter to filter the command output by resource name. Uses case-insensitive pattern matching, with support for SQL wildcard characters.
+      in: query
+      schema:
+        type: string
+        example: test_%
+    name:
+      name: name
+      description: Identifier (i.e. name) for the resource.
+      required: true
+      in: path
+      schema:
+        example: TEST_NAME
+        $ref: '#/components/schemas/Identifier'
+    nameWithArgs:
+      name: nameWithArgs
+      description: Function's name with Args
+      required: true
+      in: path
+      schema:
+        type: string
+        example: foo(a number, b number)
+    schema:
+      name: schema
+      description: Identifier (i.e. name) for the schema to which the resource belongs. You can use the `/api/v2/databases/{database}/schemas` GET request to get a list of available schemas for the specified database.
+      required: true
+      in: path
+      schema:
+        example: TEST_SCHEMA
+        $ref: '#/components/schemas/Identifier'
+    withLineage:
+      name: withLineage
+      description: |-
+        Parameter that specifies whether tag assignments inherited by the object from its ancestors in securable object hierarchy should be returned as well:
+        - `true`: All tags assigned to this object should be returned, inheritance included.
+        - `false`: Only tags explicitly assigned to this object should be returned.
+      in: query
+      schema:
+        type: boolean
+        example: true
+        default: false
+  responses:
+    200SuccessResponse:
+      description: Successful request.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessResponse'
+    202SuccessAcceptedResponse:
+      headers:
+        Location:
+          schema:
+            type: string
+            description: Relative path for checking request status or getting the result, if available.
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      description: Successfully accepted the request, but it is not completed yet.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessAcceptedResponse'
+    400BadRequest:
+      description: Bad Request. The request payload is invalid or malformed. This happens if the application didn't send the correct request payload. The response body may include the error code and message indicating the actual cause. The application must reconstruct the request body for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    401Unauthorized:
+      description: Unauthorized. The request is not authorized. This happens if the attached access token is invalid or missing. The response body may include the error code and message indicating the actual cause, e.g., expired, invalid token. The application must obtain a new access token for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    403Forbidden:
+      description: Forbidden. The request is forbidden. This can also happen if the request is made even if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    404NotFound:
+      description: Not Found. The request endpoint is not valid. This happens if the API endpoint does not exist, or if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    405MethodNotAllowed:
+      description: Method Not Allowed. The request method doesn't match the supported API. This happens, for example, if the application calls the API with GET method but the endpoint accepts only POST.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    408RequestTimeout:
+      description: Request Timeout. This indicates that the request from the client timed out and was not completed by the server.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    409Conflict:
+      description: Conflict. The requested operation could not be performed due to a conflicting state that could not be resolved. This usually happens when a CREATE request was performed when there is a pre-existing resource with the same name, and also without one of the options orReplace/ifNotExists.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    410Gone:
+      description: Gone. This error is primarily intended to assist the task of web maintenance by notifying the recipient that the resource is intentionally unavailable.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    429LimitExceeded:
+      description: Limit Exceeded. The number of requests hit the rate limit. The application must slow down the frequency of hitting the API endpoints.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    500InternalServerError:
+      description: Internal Server Error. The server hit an unrecoverable system error. The response body may include the error code and message for further guidance. The application owner may need to reach out the customer support.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    503ServiceUnavailable:
+      description: Service Unavailable. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    504GatewayTimeout:
+      description: Gateway Timeout. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+security:
+- KeyPair: []
+- ExternalOAuth: []
+- SnowflakeOAuth: []
+- ProgrammaticAccessToken: []

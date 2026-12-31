@@ -1,0 +1,874 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, bundled shared components.
+# Source: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/990e25d97236a11826c9eed40e587c2b859e5680/specifications/cortex-inference.yaml
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/snowflake.com/
+openapi: '3.0.2'
+info:
+  title: Cortex Inference API
+  description: OpenAPI 3.0 specification for the Cortex REST API
+  version: '0.1.0'
+  contact:
+    name: Snowflake, Inc.
+    url: https://snowflake.com
+    email: support@snowflake.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/snowflakedb/snowflake-rest-api-specs/blob/990e25d97236a11826c9eed40e587c2b859e5680/LICENSE
+  x-apisguru-categories:
+  - cloud
+  - analytics
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/cortex-inference.yaml
+    version: '3.0'
+  x-providerName: snowflake.com
+  x-serviceName: cortex-inference
+paths:
+  /api/v2/cortex/models:
+    get:
+      summary: Returns the LLMs available for the current session
+      tags:
+      - cortex-inference
+      description: Returns the LLMs available for the current session
+      operationId: getModels
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetModelsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetModelsResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/cortex/inference:complete:
+    post:
+      summary: Perform LLM text completion inference.
+      tags:
+      - cortex-inference
+      description: Perform LLM text completion inference, similar to snowflake.cortex.Complete.
+      operationId: cortexLLMInferenceComplete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/StreamingCompleteResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+components:
+  schemas:
+    GetModelsRequest:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            type: string
+    GetModelsResponse:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            type: string
+    CompleteRequest:
+      type: object
+      description: LLM text completion request.
+      properties:
+        model:
+          description: The model name. See documentation for possible values.
+          type: string
+        anthropic:
+          type: object
+          description: Anthropic specific configuration.
+          nullable: true
+          properties:
+            thinking:
+              type: object
+              description: Thinking configuration.
+              nullable: true
+              properties:
+                budget_tokens:
+                  type: integer
+                  description: The budget for thinking tokens.
+                  example: 2048
+              required:
+              - budget_tokens
+        openai:
+          type: object
+          description: OpenAI specific configuration.
+          nullable: true
+          properties:
+            reasoning:
+              type: object
+              description: Reasoning configuration.
+              nullable: true
+              properties:
+                effort:
+                  type: string
+                  description: The effort level for reasoning.
+                  enum:
+                  - low
+                  - medium
+                  - high
+        messages:
+          type: array
+          items:
+            type: object
+            properties:
+              role:
+                type: string
+                description: |
+                  Indicates the role of the message, one of 'system', 'user' or 'assistant'.
+
+                  Rules:
+                    - A 'user' message must be the last message in the list.
+                    - If a 'system' message is specified, it must be the first message.
+                    - If a 'assistant' message is specified, it must be immediately before a 'user' message in the list.
+
+                  Multiple 'assistant' and 'user' messages can be specified, but they must alternate in sequence.
+                default: user
+              content:
+                type: string
+                description: The text completion prompt, e.g. 'What is a Large Language Model?'.
+              content_list:
+                type: array
+                description: Contents of text, toolUse, toolResults, or model-specific output
+                items:
+                  discriminator:
+                    propertyName: type
+                    mapping:
+                      text: '#/components/schemas/TextContent'
+                      tool_result: '#/components/schemas/ToolResults'
+                      tool_use: '#/components/schemas/ToolUse'
+                      image: '#/components/schemas/Image'
+                      anthropic: '#/components/schemas/AnthropicOutput'
+                      openai: '#/components/schemas/OpenAIOutput'
+          minItems: 1
+        temperature:
+          description: Temperature controls the amount of randomness used in response generation. A higher temperature corresponds to more randomness.
+          type: number
+          nullable: true
+          minimum: 0.0
+        top_p:
+          description: Threshold probability for nucleus sampling. A higher top-p value increases the diversity of tokens that the model considers, while a lower value results in more predictable output.
+          type: number
+          default: 1.0
+          minimum: 0.0
+          maximum: 1.0
+        max_tokens:
+          description: The maximum number of output tokens to produce. The default value is model-dependent.
+          type: integer
+          default: 4096
+          minimum: 0
+        max_output_tokens:
+          deprecated: true
+          description: Deprecated in favor of "max_tokens", which has identical behavior.
+          type: integer
+          nullable: true
+        response_format:
+          type: object
+          nullable: true
+          description: An object describing response format config for structured-output mode.
+          properties:
+            type:
+              type: string
+              enum:
+              - json
+              description: The response format type (e.g., "json").
+            schema:
+              type: object
+              description: The schema defining the structure of the response. If the `type` is "json", the `schema` field should contain a valid JSON schema.
+        guardrails:
+          $ref: '#/components/schemas/GuardrailsConfig'
+        tools:
+          description: List of tools to be used during tool calling
+          type: array
+          items:
+            $ref: '#/components/schemas/Tool'
+        tool_choice:
+          $ref: '#/components/schemas/ToolChoice'
+        provisioned_throughput_id:
+          type: string
+          description: The provisioned throughput ID to be used with the request.
+          nullable: true
+        sf-ml-xp-inflight-prompt-action:
+          type: string
+          description: Reserved
+        sf-ml-xp-inflight-prompt-client-id:
+          type: string
+          description: Reserved
+        sf-ml-xp-inflight-prompt-public-key:
+          type: string
+          description: Reserved
+        stream:
+          type: boolean
+          default: true
+          nullable: true
+          description: Reserved
+      required:
+      - model
+      - messages
+    GuardrailsConfig:
+      type: object
+      title: GuardrailsConfig
+      description: Guardrails configuration
+      nullable: true
+      properties:
+        enabled:
+          type: boolean
+          description: Controls whether guardrails are enabled
+        response_when_unsafe:
+          type: string
+          description: The response when the guardrails model marks the completion as unsafe
+          example: Response filtered by Cortex Guard
+    Image:
+      type: object
+      description: reserved
+      properties:
+        type:
+          type: string
+          enum:
+          - image
+        details:
+          $ref: '#/components/schemas/ImageDetails'
+        cache_control:
+          $ref: '#/components/schemas/CacheControl'
+    ImageDetails:
+      type: object
+      description: reserved
+      properties:
+        type:
+          type: string
+          description: Whether the image content is base64.
+          enum:
+          - base64
+        content:
+          type: string
+          description: base64 encoded image.
+        content_type:
+          type: string
+          description: Type of image.
+          enum:
+          - image/jpeg
+          - image/jpg
+          - image/png
+          - image/gif
+          - image/webp
+          - image/heic
+          - image/heif
+        detail:
+          type: string
+          description: Level of detail to process the image. Only applicable for OpenAI models
+          enum:
+          - auto
+          - low
+          - high
+    CacheControl:
+      description: reserved
+      type: object
+      nullable: true
+      properties:
+        type:
+          type: string
+          description: |
+            Identifies the type of cache control.
+            “ephemeral” is the only supported cache type currently, which has a 5-minute lifetime.
+          enum:
+          - ephemeral
+    ToolChoice:
+      type: object
+      nullable: true
+      description: |-
+        Configures how tools should be selected and used during the interaction.
+        Controls whether tool use is automatic, required, or specific tools should be used.
+      required:
+      - type
+      properties:
+        type:
+          type: string
+          description: |-
+            Determines how tools are selected:
+            * auto - Automatic tool selection (default)
+            * required - Must use at least one tool
+            * tool - Use specific named tools
+          example: required
+        name:
+          type: array
+          description: List of specific tool names to use when type is 'tool'
+          example:
+          - Analyst1
+          - Search1
+          items:
+            type: string
+    TextContent:
+      type: object
+      description: |-
+        Represents plain text content in a message.
+        Used for simple text exchanges and natural language responses.
+      required:
+      - type
+      - text
+      properties:
+        type:
+          type: string
+          description: Identifies this as text content.
+          enum:
+          - text
+        text:
+          type: string
+          description: The actual text content of the message.
+          example: Based on the analysis, our top three customers by revenue are Acme Corp ($1.2M), TechGiant ($980K), and MegaCorp ($875K).
+        cache_control:
+          $ref: '#/components/schemas/CacheControl'
+    StreamingTextContent:
+      type: object
+      description: |-
+        Represents plain text content in a message.
+        Used for simple text exchanges and natural language responses.
+      properties:
+        type:
+          type: string
+          description: Identifies this as text content.
+          enum:
+          - text
+        content:
+          type: string
+          description: The actual text content of the message.
+          example: Based on the analysis, our top three customers by revenue are Acme Corp ($1.2M), TechGiant ($980K), and MegaCorp ($875K).
+    JSONContent:
+      type: object
+      description: Represents structured JSON data in a message
+      required:
+      - type
+      - json
+      properties:
+        type:
+          type: string
+          description: Identifies this as JSON content
+          enum:
+          - json
+        json:
+          type: object
+          description: Arbitrary JSON data structure
+          example:
+            key: value
+            numbers:
+            - 1
+            - 2
+            - 3
+          additionalProperties: true
+    ToolResults:
+      type: object
+      description: |-
+        Represents the results of a tool execution. Contains both the input parameters
+        and output results from the tool execution.
+      required:
+      - type
+      - tool_results
+      properties:
+        type:
+          type: string
+          description: Identifies this as tool results content
+          enum:
+          - tool_results
+        tool_results:
+          type: object
+          description: Container for tool execution results and metadata
+          required:
+          - tool_use_id
+          - name
+          - content
+          properties:
+            tool_use_id:
+              type: string
+              description: Unique identifier linking this result to its corresponding tool use request
+              example: tool_123456
+            name:
+              type: string
+              description: Name of the tool that was executed. Must match a tool name from the tools array
+              example: Analyst1
+            content:
+              type: array
+              description: Array of content elements produced by the tool execution
+              example:
+              - type: json
+                json:
+                  sql_query: SELECT * FROM sales LIMIT 10
+              - type: text
+                text: Query generated successfully
+              items:
+                discriminator:
+                  propertyName: type
+                  mapping:
+                    json: '#/components/schemas/JSONContent'
+                    text: '#/components/schemas/TextContent'
+            status:
+              type: string
+              description: status indicators for the tool execution
+              example: success
+            result:
+              type: object
+              description: Additional result data in an arbitrary structure
+              example:
+                query_id: abc123
+                row_count: 150
+              additionalProperties: true
+        cache_control:
+          $ref: '#/components/schemas/CacheControl'
+    ToolUse:
+      type: object
+      description: |-
+        Represents a request to use a specific tool. Contains the tool identifier
+        and input parameters for the execution.
+      required:
+      - type
+      - tool_use
+      properties:
+        type:
+          type: string
+          description: Identifies this as a tool use request
+          enum:
+          - tool_use
+        tool_use:
+          type: object
+          description: Container for tool use request details
+          required:
+          - tool_use_id
+          - name
+          - input
+          properties:
+            tool_use_id:
+              type: string
+              description: Unique identifier for this tool use request
+              example: tool_001
+            name:
+              type: string
+              description: Name of the tool to execute. Must match a tool name from the tools array
+              example: Analyst1
+            input:
+              type: object
+              description: Input parameters for the tool execution
+              example:
+                query: What are the top selling products?
+                limit: 5
+              additionalProperties: true
+        cache_control:
+          $ref: '#/components/schemas/CacheControl'
+    StreamingToolUse:
+      type: object
+      description: |-
+        Represents a request to use a specific tool. Contains the tool identifier
+        and input parameters for the execution.
+      properties:
+        tool_use_id:
+          type: string
+          description: Unique identifier for this tool use request
+        name:
+          type: string
+          description: Name of the tool to execute. Must match a tool name from the tools array
+        input:
+          type: string
+    Tool:
+      type: object
+      description: |-
+        Defines a tool that can be used by the agent.
+        Tools provide specific capabilities like data analysis, search, or generic functions.
+      required:
+      - tool_spec
+      properties:
+        tool_spec:
+          type: object
+          description: Specification of the tool's type, configuration, and input requirements
+          required:
+          - type
+          - name
+          properties:
+            type:
+              type: string
+              description: |-
+                The type of tool capability. Can be specialized types like
+                'cortex_analyst_text_to_sql' or 'generic' for general-purpose tools.
+              example: generic
+            name:
+              type: string
+              description: |-
+                Unique identifier for referencing this tool instance.
+                Used to match with configuration in tool_resources.
+              example: get_weather
+            description:
+              type: string
+              description: Description of the tool to be considered for tool use
+            input_schema:
+              type: object
+              description: |-
+                JSON Schema definition of the expected input parameters for this tool.
+                Required for generic tools to specify their input requirements.
+              properties:
+                type:
+                  type: string
+                  description: The type of the input schema object
+                  example: object
+                properties:
+                  type: object
+                  description: Definitions of each input parameter
+                required:
+                  type: array
+                  description: List of required input parameter names
+                  items:
+                    type: string
+              additionalProperties: true
+              example:
+                type: object
+                properties:
+                  location:
+                    type: string
+                    description: The city and state, e.g. San Francisco, CA
+                required:
+                - location
+        cache_control:
+          $ref: '#/components/schemas/CacheControl'
+    OpenAIOutput:
+      type: object
+      description: OpenAI specific output.
+      properties:
+        reasoning:
+          $ref: '#/components/schemas/OpenAIReasoning'
+    OpenAIReasoning:
+      type: object
+      nullable: true
+      description: OpenAI reasoning output.
+      properties:
+        summary:
+          type: string
+          description: Reasoning summary tokens generated during the model response.
+        encrypted_content:
+          type: string
+          description: |-
+            The encrypted_content field is an opaque field and should not be interpreted or parsed.
+            It should only be used for verifying that the reasoning blocks were generated by that specific model.
+      required:
+      - summary
+      - encrypted_content
+    AnthropicOutput:
+      type: object
+      description: Anthropic specific output.
+      properties:
+        thinking:
+          $ref: '#/components/schemas/AnthropicThinking'
+    AnthropicThinking:
+      type: object
+      nullable: true
+      description: Anthropic thinking output.
+      properties:
+        thinking:
+          type: string
+          description: |-
+            Thinking tokens generated during the model response.
+            This field can also be used in the follow-up requests to continue the conversation.
+        signature:
+          type: string
+          description: |-
+            The signature field is an opaque field and should not be interpreted or parsed.
+            It should only be used for verifying that the thinking blocks were generated by that specific model.
+      required:
+      - thinking
+      - signature
+    StreamingOpenAIOutput:
+      type: object
+      description: OpenAI reasoning output.
+      properties:
+        reasoning:
+          $ref: '#/components/schemas/StreamingOpenAIReasoning'
+    StreamingOpenAIReasoning:
+      type: object
+      nullable: true
+      description: OpenAI reasoning output.
+      properties:
+        summary:
+          type: string
+          description: Reasoning summary tokens generated during the model response.
+          nullable: true
+        encrypted_content:
+          type: string
+          description: |-
+            The encrypted_content field is an opaque field and should not be interpreted or parsed.
+            It should only be used for verifying that the reasoning blocks were generated by that specific model.
+          nullable: true
+    StreamingAnthropicOutput:
+      type: object
+      description: Represents the thinking response from model. Contains either the thinking tokens or signature.
+      properties:
+        thinking:
+          $ref: '#/components/schemas/StreamingAnthropicThinking'
+    StreamingAnthropicThinking:
+      type: object
+      nullable: true
+      description: Anthropic thinking output.
+      properties:
+        thinking:
+          type: string
+          description: |-
+            Thinking tokens generated during the model response.
+            This field can also be used in the follow-up requests to continue the conversation.
+          nullable: true
+        signature:
+          type: string
+          description: |-
+            The signature field is an opaque field and should not be interpreted or parsed.
+            It should only be used for verifying that the thinking blocks were generated by that specific model.
+          nullable: true
+    NonStreamingCompleteResponse:
+      type: object
+      description: Text-completion response for non-streaming request.
+      properties:
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              message:
+                type: object
+                properties:
+                  content:
+                    type: string
+                    description: The text completion response.
+                  content_list:
+                    type: array
+                    description: Contents of text and toolUse response.
+                    items:
+                      discriminator:
+                        propertyName: type
+                        mapping:
+                          text: '#/components/schemas/TextContent'
+                          tool_use: '#/components/schemas/ToolUse'
+                          anthropic: '#/components/schemas/AnthropicOutput'
+                          openai: '#/components/schemas/OpenAIOutput'
+        finish_reason:
+          type: string
+          nullable: true
+          description: The reason the request was finished.
+          enum:
+          - stop
+          - content_filter
+          - tool_calls
+          - length
+        usage:
+          type: object
+          title: Usage
+          properties:
+            prompt_tokens:
+              type: integer
+              description: Input token count.
+            completion_tokens:
+              type: integer
+              description: Output token count.
+            guard_tokens:
+              type: integer
+              description: Tokens used by cortex guard.
+            total_tokens:
+              type: integer
+              description: Sum of all tokens.
+            cache_read_input_tokens:
+              type: integer
+              description: reserved
+              nullable: true
+              minimum: 0
+            cache_write_input_tokens:
+              type: integer
+              description: reserved
+              nullable: true
+              minimum: 0
+    StreamingCompleteResponse:
+      type: object
+      description: Server-sent events for streaming text-completion updates.
+      x-events:
+        data:
+          $ref: '#/components/schemas/StreamingCompleteResponseDataEvent'
+    StreamingCompleteResponseDataEvent:
+      type: object
+      description: Streaming text-completion response event.
+      properties:
+        choices:
+          type: array
+          items:
+            type: object
+            properties:
+              delta:
+                $ref: '#/components/schemas/StreamingCompleteResponseDelta'
+    StreamingCompleteResponseDelta:
+      type: object
+      required:
+      - type
+      discriminator:
+        propertyName: type
+        mapping:
+          text: '#/components/schemas/StreamingTextContent'
+          tool_use: '#/components/schemas/StreamingToolUse'
+          anthropic: '#/components/schemas/StreamingAnthropicOutput'
+          openai: '#/components/schemas/StreamingOpenAIOutput'
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message returned by the server
+        code:
+          type: string
+          description: Error code.
+        error_code:
+          type: string
+          description: Error code, same as `code` above. This property has been deprecated and will be removed in a future release, but is temporarily supported for for short-term backward compatibility.
+        request_id:
+          type: string
+          description: Unique request ID.
+      example:
+        message: Compilation error!
+        error_code: '390189'
+        request_id: 01afef9d-0607-0550-0001-dd270c3902d7
+  securitySchemes:
+    KeyPair:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `KEYPAIR_JWT` if the token is a key-pair authentication JWT.
+    ExternalOAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Configure External Oauth with Snowflake (see <a href=https://docs.snowflake.com/en/user-guide/oauth-ext-overview>External OAuth overview</a>.) Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` and set the Token to the auth token received from the external Auth server.
+    SnowflakeOAuth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: /oauth/authorize
+          scopes: {}
+      description: Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` if the token is snowflakeOAuth
+    ProgrammaticAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `PROGRAMMATIC_ACCESS_TOKEN` if the token is a programmatic access token.
+  headers:
+    X-Snowflake-Request-ID:
+      description: Unique ID of the API request.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    400BadRequest:
+      description: Bad Request. The request payload is invalid or malformed. This happens if the application didn't send the correct request payload. The response body may include the error code and message indicating the actual cause. The application must reconstruct the request body for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    401Unauthorized:
+      description: Unauthorized. The request is not authorized. This happens if the attached access token is invalid or missing. The response body may include the error code and message indicating the actual cause, e.g., expired, invalid token. The application must obtain a new access token for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    403Forbidden:
+      description: Forbidden. The request is forbidden. This can also happen if the request is made even if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    404NotFound:
+      description: Not Found. The request endpoint is not valid. This happens if the API endpoint does not exist, or if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    405MethodNotAllowed:
+      description: Method Not Allowed. The request method doesn't match the supported API. This happens, for example, if the application calls the API with GET method but the endpoint accepts only POST.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    500InternalServerError:
+      description: Internal Server Error. The server hit an unrecoverable system error. The response body may include the error code and message for further guidance. The application owner may need to reach out the customer support.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    503ServiceUnavailable:
+      description: Service Unavailable. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    504GatewayTimeout:
+      description: Gateway Timeout. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+security:
+- KeyPair: []
+- ExternalOAuth: []
+- SnowflakeOAuth: []
+- ProgrammaticAccessToken: []

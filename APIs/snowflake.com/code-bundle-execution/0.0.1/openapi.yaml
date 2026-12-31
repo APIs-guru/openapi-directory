@@ -1,0 +1,695 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, bundled shared components.
+# Source: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/990e25d97236a11826c9eed40e587c2b859e5680/specifications/code-bundle-execution.yaml
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/snowflake.com/
+openapi: '3.0.0'
+servers:
+- description: Snowflake REST Server
+  url: https://org-account.snowflakecomputing.com
+info:
+  version: '0.0.1'
+  title: Snowflake Code Bundle Executions API
+  description: The Snowflake Code Bundle Executions API is a REST API that you can use to execute a code bundle directly from a stage location, without first creating a named code bundle, and to monitor or cancel those executions. An execution started this way has no named code bundle backing it and does not live under a specific database or schema, so this resource is exposed at the account level.
+  contact:
+    name: Snowflake, Inc.
+    url: https://snowflake.com
+    email: support@snowflake.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/snowflakedb/snowflake-rest-api-specs/blob/990e25d97236a11826c9eed40e587c2b859e5680/LICENSE
+  x-apisguru-categories:
+  - cloud
+  - analytics
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/code-bundle-execution.yaml
+    version: '3.0'
+  x-providerName: snowflake.com
+  x-serviceName: code-bundle-execution
+paths:
+  /api/v2/code-bundle-executions:
+    get:
+      summary: List code bundle executions
+      tags:
+      - code-bundle-execution
+      description: List code bundle executions in the account, optionally filtered by bundle, entrypoint, time range, type, status, execution name, or query id. All query parameters are optional; with none supplied, recent executions are returned (up to the result limit).
+      operationId: listCodeBundleExecutions
+      parameters:
+      - name: bundleName
+        in: query
+        required: false
+        description: Filter by code bundle name. To match a case-sensitive or special-character identifier, wrap the value in double quotes (for example "0303_replace_test"). Combine with database and schema to scope to a fully qualified bundle.
+        schema:
+          type: string
+          example: '"0303_replace_test"'
+      - name: database
+        in: query
+        required: false
+        description: Filter by the database supplied when the code bundle was created or executed.
+        schema:
+          type: string
+          example: MY_DB
+      - name: schema
+        in: query
+        required: false
+        description: Filter by the schema supplied when the code bundle was created or executed.
+        schema:
+          type: string
+          example: MY_SCHEMA
+      - name: entrypoint
+        in: query
+        required: false
+        description: Exact match on the executed entrypoint file path.
+        schema:
+          type: string
+          example: main.py
+      - name: startTimeRangeStart
+        in: query
+        required: false
+        description: Inclusive lower bound on the execution start time, interpreted as TIMESTAMP_LTZ. Accepts any timestamp literal (for example 2026-07-07 or 2026-07-07T00:00:00).
+        schema:
+          type: string
+          example: '2026-07-07'
+      - name: startTimeRangeEnd
+        in: query
+        required: false
+        description: Inclusive upper bound on the execution start time, interpreted as TIMESTAMP_LTZ.
+        schema:
+          type: string
+          example: '2026-07-08'
+      - name: bundleTypes
+        in: query
+        required: false
+        description: 'Comma-separated, case-insensitive list of bundle types to include. Allowed values: custom, ml, spark.'
+        schema:
+          type: string
+          example: custom, spark
+      - name: computeTypes
+        in: query
+        required: false
+        description: 'Comma-separated, case-insensitive list of compute types to include. Allowed values: warehouse, compute_pool, serverless.'
+        schema:
+          type: string
+          example: warehouse, compute_pool
+      - name: languageTypes
+        in: query
+        required: false
+        description: 'Comma-separated, case-insensitive list of language types to include. Allowed values: python, java, scala.'
+        schema:
+          type: string
+          example: python, scala
+      - name: status
+        in: query
+        required: false
+        description: 'Filter by a single execution status (case-insensitive). Allowed values: pending, running, done (succeeded), failed, cancelled (canceled), deleted.'
+        schema:
+          type: string
+          example: failed
+      - name: executionName
+        in: query
+        required: false
+        description: Exact match on the caller-supplied execution name.
+        schema:
+          type: string
+          example: my-execution
+      - name: queryId
+        in: query
+        required: false
+        description: Query id of the execute-code-bundle statement, to scope history to a single execution.
+        schema:
+          type: string
+          example: 01c55b6d-c819-b0fb-0001-14e60dccc27e
+      - name: resultLimit
+        in: query
+        required: false
+        description: Maximum number of rows to return. Clamped to [1, CODE_BUNDLE_HISTORY_MAX_RESULT_LIMIT] (default 100).
+        schema:
+          type: integer
+          minimum: 1
+          example: 100
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CodeBundleExecution'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+    post:
+      summary: Execute a code bundle
+      tags:
+      - code-bundle-execution
+      description: Execute a code bundle directly from a stage location, without first creating a named code bundle.
+      operationId: executeCodeBundle
+      parameters:
+      - $ref: '#/components/parameters/asyncExec'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecuteCodeBundleRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/code-bundle-executions/{executionId}:
+    get:
+      summary: Get the status of a code bundle execution
+      tags:
+      - code-bundle-execution
+      description: Fetch the execution status and details of a code bundle execution identified by its execution id.
+      operationId: fetchCodeBundleExecutionStatus
+      parameters:
+      - $ref: '#/components/parameters/executionId'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CodeBundleExecution'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/code-bundle-executions/{executionId}:cancel:
+    post:
+      summary: Cancel a code bundle execution
+      tags:
+      - code-bundle-execution
+      description: Cancel a running code bundle execution identified by its execution id.
+      operationId: cancelCodeBundleExecution
+      parameters:
+      - $ref: '#/components/parameters/executionId'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+components:
+  parameters:
+    executionId:
+      name: executionId
+      description: Unique identifier (query id) of the code bundle execution.
+      required: true
+      in: path
+      schema:
+        type: string
+        example: 01c55b6d-c819-b0fb-0001-14e60dccc27e
+    asyncExec:
+      name: asyncExec
+      in: query
+      description: Asynchronous execution enable/disable. Default is disable.
+      schema:
+        type: boolean
+        default: false
+  schemas:
+    CodeBundleExecution:
+      type: object
+      description: A code bundle execution record, sourced from INFORMATION_SCHEMA.CODE_BUNDLE_HISTORY.
+      properties:
+        bundle_name:
+          type: string
+          description: Fully qualified name of the code bundle. May be empty for anonymous (unnamed) executions.
+        database_name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: Database supplied when the code bundle was created or executed.
+        schema_name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: Schema supplied when the code bundle was created or executed.
+        status:
+          type: string
+          description: Execution job status (for example, Queued, In progress, Succeeded, or Failed).
+        bundle_type:
+          type: string
+          description: Type of the code bundle (for example, custompython, mljava, or spark).
+        compute_type:
+          type: string
+          description: Compute on which the execution ran (for example, warehouse, compute_pool, or serverless).
+        language_type:
+          type: string
+          description: Language of the code bundle (for example, python or java).
+        runtime_name:
+          type: string
+          description: Name of the runtime backing the execution (warehouse name or SPCS service name).
+        execution_name:
+          type: string
+          description: Optional caller-supplied name for the execution (used primarily for anonymous executions).
+        start_time:
+          type: string
+          description: Time when the execution started.
+        end_time:
+          type: string
+          description: Time when the execution completed.
+        entrypoint:
+          type: string
+          description: File path entrypoint of the execution.
+        query_id:
+          type: string
+          description: Query id of the statement that executed the code bundle.
+        runtime_version:
+          type: string
+          description: Version of the runtime backing the execution.
+        runtime_status_details:
+          type: string
+          description: Additional detail about the runtime or service status, when available.
+        sql_error_code:
+          type: string
+          description: Snowflake SQL error code associated with a failed execution, if any.
+        error_message:
+          type: string
+          description: Error message associated with a failed execution, if any.
+        task_name:
+          type: string
+          description: Name of the task associated with the execution, when it ran as part of a task.
+    ExecuteCodeBundleRequest:
+      type: object
+      description: Request body for executing a code bundle from a stage location.
+      properties:
+        from_location:
+          type: string
+          description: Stage location (URI) of the code bundle files to execute.
+        entrypoint:
+          type: string
+          description: Name or path of the file (or class) to run as the entry point of the code bundle.
+        arguments:
+          type: array
+          items:
+            type: string
+          description: Command-line arguments passed to the code bundle at execution time.
+        specification:
+          $ref: '#/components/schemas/CodeBundleSpecification'
+        execution_name:
+          type: string
+          description: Optional caller-supplied name recorded in run history for the code bundle execution.
+      required:
+      - from_location
+      - entrypoint
+    BundleSpec:
+      type: object
+      description: The code bundle definition. Well-known fields are documented below. Type-specific and compute-specific extensions belong in the open `properties` and `compute_options` maps.
+      required:
+      - type
+      - compute_type
+      properties:
+        type:
+          type: string
+          description: 'Bundle type: custom | spark | ml.'
+          example: custom
+        compute_type:
+          type: string
+          description: 'Compute environment: warehouse | compute_pool | serverless.'
+          example: warehouse
+        language:
+          type: string
+          description: 'Language: python | java | scala. Required when type is custom.'
+          example: python
+        compute_options:
+          type: object
+          additionalProperties: true
+          description: 'compute_type-specific options. For warehouse: warehouse and runtime_version. For compute_pool: compute_pool, query_warehouse, and runtime_version.'
+          example:
+            warehouse: db.schema.warehouse_name
+            runtime_version: '3.13'
+        properties:
+          type: object
+          additionalProperties: true
+          description: 'type-specific property bag. For example, for python: requirements_file or python_packages.'
+          example:
+            requirements_file: requirements.txt
+        artifact_repositories:
+          type: array
+          description: Fully qualified artifact repositories (database.schema.object_name) to install packages from. Warehouse execution supports at most one entry. Defaults to snowflake.snowpark.pypi_shared_repository when omitted.
+          items:
+            type: string
+          example:
+          - db.my_schema.my_repo
+        stage_mounts:
+          type: object
+          description: Stage mounts keyed by mount name; each value describes a stage path mounted at a container path.
+          additionalProperties:
+            $ref: '#/components/schemas/StageMount'
+          example:
+            my_mount:
+              stage_url: '@stage/dir'
+              mount_path: /tmp/dir1
+        secrets:
+          type: array
+          description: Snowflake secret objects (database.schema.secret_object_name) to attach at runtime.
+          items:
+            type: string
+        external_access_integrations:
+          type: array
+          description: External access integration objects (database.schema.eai_object_name) to attach at execution time.
+          items:
+            type: string
+        env_vars:
+          type: array
+          description: List of single-key maps, each mapping an environment variable name to its value.
+          items:
+            type: object
+            additionalProperties:
+              type: string
+          example:
+          - my_env_var: '101'
+    CodeBundleSpecification:
+      type: object
+      description: Inline code bundle specification. The top-level object has a single `bundle` key describing the bundle to execute.
+      required:
+      - bundle
+      properties:
+        bundle:
+          $ref: '#/components/schemas/BundleSpec'
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message returned by the server
+        code:
+          type: string
+          description: Error code.
+        error_code:
+          type: string
+          description: Error code, same as `code` above. This property has been deprecated and will be removed in a future release, but is temporarily supported for for short-term backward compatibility.
+        request_id:
+          type: string
+          description: Unique request ID.
+      example:
+        message: Compilation error!
+        error_code: '390189'
+        request_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    StageMount:
+      type: object
+      description: 'A single stage mount: a stage path mounted at a container path.'
+      required:
+      - stage_url
+      - mount_path
+      properties:
+        stage_url:
+          type: string
+          description: Stage path to mount (for example, "@stage/dir").
+          example: '@stage/dir'
+        mount_path:
+          type: string
+          description: Container path where the stage is mounted.
+          example: /tmp/dir1
+        cpu_limit:
+          type: string
+          description: CPU limit for the mount (not yet implemented).
+        memory_limit:
+          type: string
+          description: Memory limit for the mount (not yet implemented).
+    SuccessAcceptedResponse:
+      type: object
+      description: Schema for a request in progress response returned by the server.
+      properties:
+        code:
+          type: string
+          description: Message code returned by the server.
+        message:
+          type: string
+          description: Message returned by the server
+        resultHandler:
+          type: string
+          description: Opaque result ID used for checking for request completion through one or more subsequent completion check operations.
+        job_id:
+          type: string
+          description: ID of the job/query backing the in-progress request. This is the result handler without the trailing result-type indicator appended to it.
+      example:
+        code: '392604'
+        message: Request execution in progress. Use the provided location header or result handler ID to perform query monitoring and management.
+        job_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    SuccessResponse:
+      type: object
+      description: Schema for all the success responses returned by the server.
+      properties:
+        status:
+          type: string
+          description: Message returned by the server.
+      example:
+        status: Request successfully completed
+  securitySchemes:
+    KeyPair:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `KEYPAIR_JWT` if the token is a key-pair authentication JWT.
+    ExternalOAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Configure External Oauth with Snowflake (see <a href=https://docs.snowflake.com/en/user-guide/oauth-ext-overview>External OAuth overview</a>.) Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` and set the Token to the auth token received from the external Auth server.
+    SnowflakeOAuth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: /oauth/authorize
+          scopes: {}
+      description: Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` if the token is snowflakeOAuth
+    ProgrammaticAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `PROGRAMMATIC_ACCESS_TOKEN` if the token is a programmatic access token.
+  headers:
+    Link:
+      description: Links to the page of results (e.g. the first page, the last page, etc.). The header can include multiple 'url' entries with different 'rel' attribute values that specify the page to return ('first', 'next', 'prev', and 'last').
+      schema:
+        type: string
+        example: </api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=0>; rel="first",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=1>; rel="next",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=9>; rel="last"
+    X-Snowflake-Request-ID:
+      description: Unique ID of the API request.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    200SuccessResponse:
+      description: Successful request.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessResponse'
+    202SuccessAcceptedResponse:
+      headers:
+        Location:
+          schema:
+            type: string
+            description: Relative path for checking request status or getting the result, if available.
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      description: Successfully accepted the request, but it is not completed yet.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessAcceptedResponse'
+    400BadRequest:
+      description: Bad Request. The request payload is invalid or malformed. This happens if the application didn't send the correct request payload. The response body may include the error code and message indicating the actual cause. The application must reconstruct the request body for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    401Unauthorized:
+      description: Unauthorized. The request is not authorized. This happens if the attached access token is invalid or missing. The response body may include the error code and message indicating the actual cause, e.g., expired, invalid token. The application must obtain a new access token for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    403Forbidden:
+      description: Forbidden. The request is forbidden. This can also happen if the request is made even if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    404NotFound:
+      description: Not Found. The request endpoint is not valid. This happens if the API endpoint does not exist, or if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    405MethodNotAllowed:
+      description: Method Not Allowed. The request method doesn't match the supported API. This happens, for example, if the application calls the API with GET method but the endpoint accepts only POST.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    408RequestTimeout:
+      description: Request Timeout. This indicates that the request from the client timed out and was not completed by the server.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    409Conflict:
+      description: Conflict. The requested operation could not be performed due to a conflicting state that could not be resolved. This usually happens when a CREATE request was performed when there is a pre-existing resource with the same name, and also without one of the options orReplace/ifNotExists.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    410Gone:
+      description: Gone. This error is primarily intended to assist the task of web maintenance by notifying the recipient that the resource is intentionally unavailable.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    429LimitExceeded:
+      description: Limit Exceeded. The number of requests hit the rate limit. The application must slow down the frequency of hitting the API endpoints.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    500InternalServerError:
+      description: Internal Server Error. The server hit an unrecoverable system error. The response body may include the error code and message for further guidance. The application owner may need to reach out the customer support.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    503ServiceUnavailable:
+      description: Service Unavailable. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    504GatewayTimeout:
+      description: Gateway Timeout. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+security:
+- KeyPair: []
+- ExternalOAuth: []
+- SnowflakeOAuth: []
+- ProgrammaticAccessToken: []
