@@ -1,0 +1,1879 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/akamai/akamai-apis/9105c85a088f259eebdfa121fc4c3aaafc69a501/apis/adaptive-acceleration/v1/openapi.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/akamai.com/
+components:
+  parameters:
+    property-id-path:
+      description: The unique identifier Akamai sets for your Ion property.
+      in: path
+      name: propertyId
+      required: true
+      schema:
+        example: 175780
+        type: integer
+      x-akamai:
+        file-path: parameters/property-id-path.yaml
+  responses:
+    '400':
+      content:
+        application/problem+json:
+          example:
+            clientIp: '12.3.45.678'
+            detail: Invalid endpoint
+            instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-accceleration/v1/properties/12345
+            method: GET
+            requestId: 1abcde2
+            requestTime: '2025-04-03T08:02:05Z'
+            serverIp: '12.345.67.89'
+            status: 400
+            title: Bad request
+            type: https://problems.luna.akamaiapis.net/-/pep-authn/request-error
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              clientIp:
+                description: The client IP address.
+                format: ipv4
+                type: string
+              detail:
+                description: Diagnostic instructions to locate and fix the problem.
+                minLength: 1
+                type: string
+              instance:
+                description: A unique value generated with each API call.
+                format: uri
+                type: string
+              method:
+                description: An HTTP method used in a given API call.
+                minLength: 1
+                type: string
+              requestId:
+                description: A unique identifier of each API call.
+                minLength: 1
+                type: string
+              requestTime:
+                description: An ISO 8601 timestamp indicating when each API call was made.
+                format: date-time
+                type: string
+              serverIp:
+                description: The server IP address.
+                format: ipv4
+                type: string
+              status:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - status
+            - instance
+            - method
+            - serverIp
+            - clientIp
+            - requestId
+            - requestTime
+            type: object
+            x-akamai:
+              file-path: schemas/system-problem.yaml
+      description: '[Bad request](https://techdocs.akamai.com/adaptive-acceleration/reference/400).'
+      x-akamai:
+        file-path: errors/400.yaml
+    '401':
+      content:
+        application/problem+json:
+          example:
+            clientIp: '12.3.45.678'
+            detail: Inactive client token
+            instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/12345
+            method: GET
+            requestId: 1abcde2
+            requestTime: '2025-04-03T08:02:05Z'
+            serverIp: '12.345.67.89'
+            status: 401
+            title: Not authorized
+            type: https://problems.luna.akamaiapis.net/-/pep-authn/deny
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              clientIp:
+                description: The client IP address.
+                format: ipv4
+                type: string
+              detail:
+                description: Diagnostic instructions to locate and fix the problem.
+                minLength: 1
+                type: string
+              instance:
+                description: A unique value generated with each API call.
+                format: uri
+                type: string
+              method:
+                description: An HTTP method used in a given API call.
+                minLength: 1
+                type: string
+              requestId:
+                description: A unique identifier of each API call.
+                minLength: 1
+                type: string
+              requestTime:
+                description: An ISO 8601 timestamp indicating when each API call was made.
+                format: date-time
+                type: string
+              serverIp:
+                description: The server IP address.
+                format: ipv4
+                type: string
+              status:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - status
+            - instance
+            - method
+            - serverIp
+            - clientIp
+            - requestId
+            - requestTime
+            type: object
+            x-akamai:
+              file-path: schemas/system-problem.yaml
+      description: '[Unauthorized](https://techdocs.akamai.com/adaptive-acceleration/reference/401).'
+      x-akamai:
+        file-path: errors/401.yaml
+    '403':
+      content:
+        application/problem+json:
+          example:
+            detail: The authorization token you provided does not allow access to this resource.
+            httpStatus: 403
+            instance: 12abc3de-f45g-6h7i-8901-2jk3l4567mno
+            title: Forbidden.
+            type: https://problems.luna.akamaiapis.net/adaptive-acceleration/v1/forbidden
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              detail:
+                description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+                minLength: 1
+                nullable: true
+                type: string
+              httpStatus:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              instance:
+                description: A unique value generated with each API call.
+                minLength: 1
+                type: string
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - httpStatus
+            - detail
+            - instance
+            type: object
+            x-akamai:
+              file-path: schemas/problem.yaml
+      description: '[Forbidden](https://techdocs.akamai.com/adaptive-acceleration/reference/403).'
+      x-akamai:
+        file-path: errors/403.yaml
+    '404':
+      content:
+        application/problem+json:
+          example:
+            detail: null
+            httpStatus: 404
+            instance: 12abc3de-f45g-6h7i-8901-2jk3l4567mno
+            title: The given resource could not be found.
+            type: https://developer.akamai.com/luna/adaptive-acceleration/overview.html#notFound
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              detail:
+                description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+                minLength: 1
+                nullable: true
+                type: string
+              httpStatus:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              instance:
+                description: A unique value generated with each API call.
+                minLength: 1
+                type: string
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - httpStatus
+            - detail
+            - instance
+            type: object
+            x-akamai:
+              file-path: schemas/problem.yaml
+      description: '[Not found](https://techdocs.akamai.com/adaptive-acceleration/reference/404).'
+      x-akamai:
+        file-path: errors/404.yaml
+    '405':
+      content:
+        application/problem+json:
+          example:
+            clientIp: '12.3.45.678'
+            instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/properties/12345
+            method: POST
+            requestId: 1abcde2
+            requestTime: '2025-04-03T08:02:05Z'
+            serverIp: '12.345.67.89'
+            status: 405
+            title: Method Not Allowed
+            type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              clientIp:
+                description: The client IP address.
+                format: ipv4
+                type: string
+              detail:
+                description: Diagnostic instructions to locate and fix the problem.
+                minLength: 1
+                type: string
+              instance:
+                description: A unique value generated with each API call.
+                format: uri
+                type: string
+              method:
+                description: An HTTP method used in a given API call.
+                minLength: 1
+                type: string
+              requestId:
+                description: A unique identifier of each API call.
+                minLength: 1
+                type: string
+              requestTime:
+                description: An ISO 8601 timestamp indicating when each API call was made.
+                format: date-time
+                type: string
+              serverIp:
+                description: The server IP address.
+                format: ipv4
+                type: string
+              status:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - status
+            - instance
+            - method
+            - serverIp
+            - clientIp
+            - requestId
+            - requestTime
+            type: object
+            x-akamai:
+              file-path: schemas/system-problem.yaml
+      description: '[Method not allowed](https://techdocs.akamai.com/adaptive-acceleration/reference/405).'
+      x-akamai:
+        file-path: errors/405.yaml
+    '406':
+      content:
+        application/problem+json:
+          example:
+            clientIp: '12.3.45.678'
+            instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/12345
+            method: GET
+            requestId: 1abcde2
+            requestTime: '2025-04-03T08:02:05Z'
+            serverIp: '12.345.67.89'
+            status: 406
+            title: Not Acceptable
+            type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              clientIp:
+                description: The client IP address.
+                format: ipv4
+                type: string
+              detail:
+                description: Diagnostic instructions to locate and fix the problem.
+                minLength: 1
+                type: string
+              instance:
+                description: A unique value generated with each API call.
+                format: uri
+                type: string
+              method:
+                description: An HTTP method used in a given API call.
+                minLength: 1
+                type: string
+              requestId:
+                description: A unique identifier of each API call.
+                minLength: 1
+                type: string
+              requestTime:
+                description: An ISO 8601 timestamp indicating when each API call was made.
+                format: date-time
+                type: string
+              serverIp:
+                description: The server IP address.
+                format: ipv4
+                type: string
+              status:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - status
+            - instance
+            - method
+            - serverIp
+            - clientIp
+            - requestId
+            - requestTime
+            type: object
+            x-akamai:
+              file-path: schemas/system-problem.yaml
+      description: '[Not acceptable](https://techdocs.akamai.com/adaptive-acceleration/reference/406).'
+      x-akamai:
+        file-path: errors/406.yaml
+    '503':
+      content:
+        application/problem+json:
+          example:
+            clientIp: '12.3.45.678'
+            instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v12/properties/prp_12345/reset
+            method: POST
+            requestId: 1abcde2
+            requestTime: '2025-04-03T08:02:05Z'
+            serverIp: '12.345.67.89'
+            status: 503
+            title: Service Unavailable
+            type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+          schema:
+            additionalProperties: false
+            description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+            properties:
+              clientIp:
+                description: The client IP address.
+                format: ipv4
+                type: string
+              detail:
+                description: Diagnostic instructions to locate and fix the problem.
+                minLength: 1
+                type: string
+              instance:
+                description: A unique value generated with each API call.
+                format: uri
+                type: string
+              method:
+                description: An HTTP method used in a given API call.
+                minLength: 1
+                type: string
+              requestId:
+                description: A unique identifier of each API call.
+                minLength: 1
+                type: string
+              requestTime:
+                description: An ISO 8601 timestamp indicating when each API call was made.
+                format: date-time
+                type: string
+              serverIp:
+                description: The server IP address.
+                format: ipv4
+                type: string
+              status:
+                description: The HTTP status code that categorizes this error case.
+                maximum: 600
+                minimum: 100
+                type: integer
+              title:
+                description: A summary of each error case.
+                minLength: 1
+                type: string
+              type:
+                description: Identifies each error case.
+                format: uri
+                type: string
+            required:
+            - type
+            - title
+            - status
+            - instance
+            - method
+            - serverIp
+            - clientIp
+            - requestId
+            - requestTime
+            type: object
+            x-akamai:
+              file-path: schemas/system-problem.yaml
+      description: '[Service unavailable](https://techdocs.akamai.com/adaptive-acceleration/reference/503).'
+      x-akamai:
+        file-path: errors/503.yaml
+  schemas:
+    font-preloads:
+      description: Your site or app's URLs where Adaptive Acceleration is actively preloading fonts.
+      items:
+        format: uri
+        type: string
+      minItems: 0
+      type: array
+      x-akamai:
+        file-path: schemas/font-preloads.yaml
+    preconnect-header:
+      description: Commonly loaded headers. Adaptive Acceleration identifies them based on gathered real-user monitoring data. These headers are targeted for preconnecting.
+      items:
+        minLength: 1
+        type: string
+      minItems: 0
+      type: array
+      x-akamai:
+        file-path: schemas/preconnect-header.yaml
+    problem:
+      additionalProperties: false
+      description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+      properties:
+        detail:
+          description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+          minLength: 1
+          nullable: true
+          type: string
+        httpStatus:
+          description: The HTTP status code that categorizes this error case.
+          maximum: 600
+          minimum: 100
+          type: integer
+        instance:
+          description: A unique value generated with each API call.
+          minLength: 1
+          type: string
+        title:
+          description: A summary of each error case.
+          minLength: 1
+          type: string
+        type:
+          description: Identifies each error case.
+          format: uri
+          type: string
+      required:
+      - type
+      - title
+      - httpStatus
+      - detail
+      - instance
+      type: object
+      x-akamai:
+        file-path: schemas/problem.yaml
+    property:
+      additionalProperties: false
+      description: Encapsulates Adaptive Acceleration report that targets a specific Ion property.
+      properties:
+        commonPreconnectHeader:
+          description: Commonly loaded headers. Adaptive Acceleration identifies them based on gathered real-user monitoring data. These headers are targeted for preconnecting.
+          items:
+            minLength: 1
+            type: string
+          minItems: 0
+          type: array
+          x-akamai:
+            file-path: schemas/preconnect-header.yaml
+        commonPushedResources:
+          description: URLs for which Adaptive Acceleration currently performs a server push.
+          items:
+            format: uri
+            type: string
+          minItems: 0
+          type: array
+          x-akamai:
+            file-path: schemas/pushed-resources.yaml
+        creationDate:
+          description: An ISO 8601 timestamp indicating when the system created the Adaptive Acceleration report.
+          format: date-time
+          type: string
+        domainSpecificResources:
+          description: Encapsulates Adaptive Acceleration report rules targeted to a specific domain.
+          items:
+            additionalProperties: false
+            properties:
+              domain:
+                description: Indicates the domain name.
+                format: uri
+                type: string
+              domainSpecificCommonPushedResource:
+                description: URLs for which Adaptive Acceleration currently performs a server push.
+                items:
+                  format: uri
+                  type: string
+                minItems: 0
+                type: array
+                x-akamai:
+                  file-path: schemas/pushed-resources.yaml
+              domainSpecificFontPreloads:
+                description: Your site or app's URLs where Adaptive Acceleration is actively preloading fonts.
+                items:
+                  format: uri
+                  type: string
+                minItems: 0
+                type: array
+                x-akamai:
+                  file-path: schemas/font-preloads.yaml
+            type: object
+          minItems: 0
+          type: array
+        isAbTesting:
+          description: Indicates whether you've enabled [A/B testing](https://techdocs.akamai.com/ion/docs/set-up-adaptive-acceleration#5-optionally-enable-ab-testing) in your Ion property. A/B testing compares two versions of a webpage or app against each other to determine which one performs better.
+          type: boolean
+        isActive:
+          description: Indicates whether you've enabled Adaptive Acceleration in your Ion property.
+          type: boolean
+        isHttp3Enabled:
+          description: Indicates whether you've enabled HTTP/3 protocol in your Ion property. The [HTTP/3 behavior](https://techdocs.akamai.com/property-mgr/reference/ga-http3) is automatically included and enabled in the default rule.
+          type: boolean
+        lastModifiedDate:
+          description: An ISO 8601 timestamp indicating when the system last modified the Adaptive Acceleration report.
+          format: date-time
+          type: string
+        lastReset:
+          description: An ISO 8601 timestamp indicating when you [last reset](https://techdocs.akamai.com/adaptive-acceleration/reference/post-property-reset) the Adaptive Acceleration data-gathering report.
+          format: date-time
+          type: string
+        pageSpecificRules:
+          description: Encapsulates Adaptive Acceleration property rules targeted to a specific page.
+          items:
+            additionalProperties: false
+            properties:
+              basePageURL:
+                description: Indicates the base page URL.
+                format: uri
+                type: string
+              experience:
+                description: Data specific to A/B testing results.
+                minLength: 1
+                type: string
+              isMobile:
+                description: Indicates the page view mode. When `true`, the page URL is consumed in the mobile mode. When `false`, it's consumed in the desktop mode.
+                type: boolean
+              pageSpecificFontPreloads:
+                description: Your site or app's URLs where Adaptive Acceleration is actively preloading fonts.
+                items:
+                  format: uri
+                  type: string
+                minItems: 0
+                type: array
+                x-akamai:
+                  file-path: schemas/font-preloads.yaml
+              pageSpecificPreconnectHeader:
+                description: Commonly loaded headers. Adaptive Acceleration identifies them based on gathered real-user monitoring data. These headers are targeted for preconnecting.
+                items:
+                  minLength: 1
+                  type: string
+                minItems: 0
+                type: array
+                x-akamai:
+                  file-path: schemas/preconnect-header.yaml
+              pageSpecificPushedResources:
+                description: URLs for which Adaptive Acceleration currently performs a server push.
+                items:
+                  format: uri
+                  type: string
+                minItems: 0
+                type: array
+                x-akamai:
+                  file-path: schemas/pushed-resources.yaml
+            type: object
+          minItems: 0
+          type: array
+        version:
+          description: The version of the Adaptive Acceleration rules.
+          minimum: 1
+          type: integer
+        zoneDeployDate:
+          description: An ISO 8601 timestamp indicating when the Adaptive Acceleration report was last updated.
+          format: date-time
+          type: string
+      required:
+      - commonPreconnectHeader
+      - commonPushedResources
+      - isActive
+      - pageSpecificRules
+      - version
+      - domainSpecificResources
+      type: object
+      x-akamai:
+        file-path: schemas/property.yaml
+    pushed-resources:
+      description: URLs for which Adaptive Acceleration currently performs a server push.
+      items:
+        format: uri
+        type: string
+      minItems: 0
+      type: array
+      x-akamai:
+        file-path: schemas/pushed-resources.yaml
+    system-problem:
+      additionalProperties: false
+      description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+      properties:
+        clientIp:
+          description: The client IP address.
+          format: ipv4
+          type: string
+        detail:
+          description: Diagnostic instructions to locate and fix the problem.
+          minLength: 1
+          type: string
+        instance:
+          description: A unique value generated with each API call.
+          format: uri
+          type: string
+        method:
+          description: An HTTP method used in a given API call.
+          minLength: 1
+          type: string
+        requestId:
+          description: A unique identifier of each API call.
+          minLength: 1
+          type: string
+        requestTime:
+          description: An ISO 8601 timestamp indicating when each API call was made.
+          format: date-time
+          type: string
+        serverIp:
+          description: The server IP address.
+          format: ipv4
+          type: string
+        status:
+          description: The HTTP status code that categorizes this error case.
+          maximum: 600
+          minimum: 100
+          type: integer
+        title:
+          description: A summary of each error case.
+          minLength: 1
+          type: string
+        type:
+          description: Identifies each error case.
+          format: uri
+          type: string
+      required:
+      - type
+      - title
+      - status
+      - instance
+      - method
+      - serverIp
+      - clientIp
+      - requestId
+      - requestTime
+      type: object
+      x-akamai:
+        file-path: schemas/system-problem.yaml
+externalDocs:
+  description: See documentation for Akamai's Adaptive Acceleration API
+  url: https://techdocs.akamai.com/adaptive-acceleration/reference
+info:
+  description: |
+    View which rules Adaptive Acceleration applies to a property, and
+    generate new rules.
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  title: 'Akamai: Adaptive Acceleration API'
+  version: v1
+  x-apisguru-categories:
+  - cloud
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/akamai/akamai-apis/main/apis/adaptive-acceleration/v1/openapi.json
+    version: '3.0'
+  x-providerName: akamai.com
+  x-serviceName: adaptive-acceleration
+openapi: '3.0.0'
+paths:
+  /properties/{propertyId}:
+    get:
+      description: Gets the current Adaptive Acceleration report for a specific Ion property.
+      externalDocs:
+        description: See documentation for this operation in Akamai's Adaptive Acceleration API
+        url: https://techdocs.akamai.com/adaptive-acceleration/reference/get-property
+      operationId: get-property
+      parameters:
+      - description: For customers who manage more than one account, this [runs the operation from another account](https://techdocs.akamai.com/developer/docs/manage-many-accounts-with-one-api-client). The Identity and Access Management API provides a [list of available account switch keys](https://techdocs.akamai.com/iam-api/reference/get-client-account-switch-keys).
+        in: query
+        name: accountSwitchKey
+        required: false
+        schema:
+          example: 1-5C0YLB:1-8BYUX
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              example:
+                commonPreconnectHeader:
+                - https://www.example0.com
+                commonPushedResources:
+                - https://www.example.com/66dc044c-c886-4eb5-8ff2-d9721ec27fc3.js
+                - https://www.example.com/3e940cc8-8170-4e02-8ba4-5d967a997518.js
+                - https://www.example.com/1f682d27-2afa-4e3a-ac1a-2616629152e7.js
+                - https://www.example.com/12345678-c886-4eb5-8ff2-d9721ec27fc3.js
+                creationDate: '2016-08-25T16:45:02Z'
+                domainSpecificResources:
+                - domain: www.example.com
+                  domainSpecificCommonPushedResource:
+                  - https://www.example.com/66dc044c-c886-4eb5-8ff2-d9721ec27fc3.js
+                  - https://www.example.com/66dc044c-c886-4eb5-8ff2-d9721ec27fc4.js
+                  - https://www.example.com/66dc044c-c886-4eb5-8ff2-d9721ec27fc5.js
+                  domainSpecificFontPreloads:
+                  - https://www.example.com/416/img/fonts/internalappicons.woff
+                  - https://www.example.com/4b6ef820-aec0-4007-aac5-bb059e19e399.ttf
+                isAbTesting: true
+                isActive: true
+                lastModifiedDate: '2016-08-25T16:45:02Z'
+                lastReset: '2016-08-25T16:45:02Z'
+                pageSpecificRules:
+                - basePageURL: https://qa.www.example.com/checkout/receipt.jsp
+                  experience: cookieValue
+                  isMobile: true
+                  pageSpecificFontPreloads:
+                  - https://www.grainger.com/416/img/fonts/internalappicons.woff
+                  - https://www.example2.com/4b6ef820-aec0-4007-aac5-bb059e19e399.ttf
+                  pageSpecificPreconnectHeader:
+                  - https://www.example3.com
+                  pageSpecificPushedResources:
+                  - https://qa.www.example.com/css/13455/all.css
+                  - https://qa.www.example.com/css/13455/checkout/checkout.css
+                  - https://qa.www.example.com/css/13455/checkout/receipt.css
+                  - https://qa.www.example.com/js/13455/checkout/checkout.js
+                  - https://qa.www.example.com/js/13455/be/ee522b75/scripts/lite-578e4f4264746d53-staging.js
+                  - https://qa.www.example.com/js/13455/be/30ea2b75/scripts/lite-554041283961326d-staging.js
+                  - https://qa.www.example.com/js/13455/be/b8eeeab7/scripts/lite-561eaa6565363300-staging.js
+                version: 123
+                zoneDeployDate: '2017-01-26T18:07:01Z'
+              schema:
+                additionalProperties: false
+                description: Encapsulates Adaptive Acceleration report that targets a specific Ion property.
+                properties:
+                  commonPreconnectHeader:
+                    description: Commonly loaded headers. Adaptive Acceleration identifies them based on gathered real-user monitoring data. These headers are targeted for preconnecting.
+                    items:
+                      minLength: 1
+                      type: string
+                    minItems: 0
+                    type: array
+                    x-akamai:
+                      file-path: schemas/preconnect-header.yaml
+                  commonPushedResources:
+                    description: URLs for which Adaptive Acceleration currently performs a server push.
+                    items:
+                      format: uri
+                      type: string
+                    minItems: 0
+                    type: array
+                    x-akamai:
+                      file-path: schemas/pushed-resources.yaml
+                  creationDate:
+                    description: An ISO 8601 timestamp indicating when the system created the Adaptive Acceleration report.
+                    format: date-time
+                    type: string
+                  domainSpecificResources:
+                    description: Encapsulates Adaptive Acceleration report rules targeted to a specific domain.
+                    items:
+                      additionalProperties: false
+                      properties:
+                        domain:
+                          description: Indicates the domain name.
+                          format: uri
+                          type: string
+                        domainSpecificCommonPushedResource:
+                          description: URLs for which Adaptive Acceleration currently performs a server push.
+                          items:
+                            format: uri
+                            type: string
+                          minItems: 0
+                          type: array
+                          x-akamai:
+                            file-path: schemas/pushed-resources.yaml
+                        domainSpecificFontPreloads:
+                          description: Your site or app's URLs where Adaptive Acceleration is actively preloading fonts.
+                          items:
+                            format: uri
+                            type: string
+                          minItems: 0
+                          type: array
+                          x-akamai:
+                            file-path: schemas/font-preloads.yaml
+                      type: object
+                    minItems: 0
+                    type: array
+                  isAbTesting:
+                    description: Indicates whether you've enabled [A/B testing](https://techdocs.akamai.com/ion/docs/set-up-adaptive-acceleration#5-optionally-enable-ab-testing) in your Ion property. A/B testing compares two versions of a webpage or app against each other to determine which one performs better.
+                    type: boolean
+                  isActive:
+                    description: Indicates whether you've enabled Adaptive Acceleration in your Ion property.
+                    type: boolean
+                  isHttp3Enabled:
+                    description: Indicates whether you've enabled HTTP/3 protocol in your Ion property. The [HTTP/3 behavior](https://techdocs.akamai.com/property-mgr/reference/ga-http3) is automatically included and enabled in the default rule.
+                    type: boolean
+                  lastModifiedDate:
+                    description: An ISO 8601 timestamp indicating when the system last modified the Adaptive Acceleration report.
+                    format: date-time
+                    type: string
+                  lastReset:
+                    description: An ISO 8601 timestamp indicating when you [last reset](https://techdocs.akamai.com/adaptive-acceleration/reference/post-property-reset) the Adaptive Acceleration data-gathering report.
+                    format: date-time
+                    type: string
+                  pageSpecificRules:
+                    description: Encapsulates Adaptive Acceleration property rules targeted to a specific page.
+                    items:
+                      additionalProperties: false
+                      properties:
+                        basePageURL:
+                          description: Indicates the base page URL.
+                          format: uri
+                          type: string
+                        experience:
+                          description: Data specific to A/B testing results.
+                          minLength: 1
+                          type: string
+                        isMobile:
+                          description: Indicates the page view mode. When `true`, the page URL is consumed in the mobile mode. When `false`, it's consumed in the desktop mode.
+                          type: boolean
+                        pageSpecificFontPreloads:
+                          description: Your site or app's URLs where Adaptive Acceleration is actively preloading fonts.
+                          items:
+                            format: uri
+                            type: string
+                          minItems: 0
+                          type: array
+                          x-akamai:
+                            file-path: schemas/font-preloads.yaml
+                        pageSpecificPreconnectHeader:
+                          description: Commonly loaded headers. Adaptive Acceleration identifies them based on gathered real-user monitoring data. These headers are targeted for preconnecting.
+                          items:
+                            minLength: 1
+                            type: string
+                          minItems: 0
+                          type: array
+                          x-akamai:
+                            file-path: schemas/preconnect-header.yaml
+                        pageSpecificPushedResources:
+                          description: URLs for which Adaptive Acceleration currently performs a server push.
+                          items:
+                            format: uri
+                            type: string
+                          minItems: 0
+                          type: array
+                          x-akamai:
+                            file-path: schemas/pushed-resources.yaml
+                      type: object
+                    minItems: 0
+                    type: array
+                  version:
+                    description: The version of the Adaptive Acceleration rules.
+                    minimum: 1
+                    type: integer
+                  zoneDeployDate:
+                    description: An ISO 8601 timestamp indicating when the Adaptive Acceleration report was last updated.
+                    format: date-time
+                    type: string
+                required:
+                - commonPreconnectHeader
+                - commonPushedResources
+                - isActive
+                - pageSpecificRules
+                - version
+                - domainSpecificResources
+                type: object
+                x-akamai:
+                  file-path: schemas/property.yaml
+          description: The response returns the report.
+        '400':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                detail: Invalid endpoint
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-accceleration/v1/properties/12345
+                method: GET
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 400
+                title: Bad request
+                type: https://problems.luna.akamaiapis.net/-/pep-authn/request-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Bad request](https://techdocs.akamai.com/adaptive-acceleration/reference/400).'
+          x-akamai:
+            file-path: errors/400.yaml
+        '401':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                detail: Inactive client token
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/12345
+                method: GET
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 401
+                title: Not authorized
+                type: https://problems.luna.akamaiapis.net/-/pep-authn/deny
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Unauthorized](https://techdocs.akamai.com/adaptive-acceleration/reference/401).'
+          x-akamai:
+            file-path: errors/401.yaml
+        '403':
+          content:
+            application/problem+json:
+              example:
+                detail: The authorization token you provided does not allow access to this resource.
+                httpStatus: 403
+                instance: 12abc3de-f45g-6h7i-8901-2jk3l4567mno
+                title: Forbidden.
+                type: https://problems.luna.akamaiapis.net/adaptive-acceleration/v1/forbidden
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+                    minLength: 1
+                    nullable: true
+                    type: string
+                  httpStatus:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  instance:
+                    description: A unique value generated with each API call.
+                    minLength: 1
+                    type: string
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - httpStatus
+                - detail
+                - instance
+                type: object
+                x-akamai:
+                  file-path: schemas/problem.yaml
+          description: '[Forbidden](https://techdocs.akamai.com/adaptive-acceleration/reference/403).'
+          x-akamai:
+            file-path: errors/403.yaml
+        '404':
+          content:
+            application/problem+json:
+              example:
+                detail: null
+                httpStatus: 404
+                instance: 12abc3de-f45g-6h7i-8901-2jk3l4567mno
+                title: The given resource could not be found.
+                type: https://developer.akamai.com/luna/adaptive-acceleration/overview.html#notFound
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+                    minLength: 1
+                    nullable: true
+                    type: string
+                  httpStatus:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  instance:
+                    description: A unique value generated with each API call.
+                    minLength: 1
+                    type: string
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - httpStatus
+                - detail
+                - instance
+                type: object
+                x-akamai:
+                  file-path: schemas/problem.yaml
+          description: '[Not found](https://techdocs.akamai.com/adaptive-acceleration/reference/404).'
+          x-akamai:
+            file-path: errors/404.yaml
+        '405':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/properties/12345
+                method: POST
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 405
+                title: Method Not Allowed
+                type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Method not allowed](https://techdocs.akamai.com/adaptive-acceleration/reference/405).'
+          x-akamai:
+            file-path: errors/405.yaml
+        '406':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/12345
+                method: GET
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 406
+                title: Not Acceptable
+                type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Not acceptable](https://techdocs.akamai.com/adaptive-acceleration/reference/406).'
+          x-akamai:
+            file-path: errors/406.yaml
+        '503':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v12/properties/prp_12345/reset
+                method: POST
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 503
+                title: Service Unavailable
+                type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Service unavailable](https://techdocs.akamai.com/adaptive-acceleration/reference/503).'
+          x-akamai:
+            file-path: errors/503.yaml
+      summary: Get a property report
+      tags:
+      - Property report
+    parameters:
+    - description: The unique identifier Akamai sets for your Ion property.
+      in: path
+      name: propertyId
+      required: true
+      schema:
+        example: 175780
+        type: integer
+      x-akamai:
+        file-path: parameters/property-id-path.yaml
+    x-akamai:
+      file-path: paths/property.yaml
+      path-info: /properties/{propertyId}
+  /properties/{propertyId}/reset:
+    post:
+      description: Resets the report Adaptive Acceleration uses to define a server push and preconnect assets. Adaptive Acceleration reviews current real-user monitoring data to reestablish this report.
+      externalDocs:
+        description: See documentation for this operation in Akamai's Adaptive Acceleration API
+        url: https://techdocs.akamai.com/adaptive-acceleration/reference/post-property-reset
+      operationId: post-property-reset
+      parameters:
+      - description: For customers who manage more than one account, this [runs the operation from another account](https://techdocs.akamai.com/developer/docs/manage-many-accounts-with-one-api-client). The Identity and Access Management API provides a [list of available account switch keys](https://techdocs.akamai.com/iam-api/reference/get-client-account-switch-keys).
+        in: query
+        name: accountSwitchKey
+        required: false
+        schema:
+          example: 1-5C0YLB:1-8BYUX
+          type: string
+      responses:
+        '204':
+          content: {}
+          description: Report successfully reset.
+        '400':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                detail: Invalid endpoint
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-accceleration/v1/properties/12345
+                method: GET
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 400
+                title: Bad request
+                type: https://problems.luna.akamaiapis.net/-/pep-authn/request-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Bad request](https://techdocs.akamai.com/adaptive-acceleration/reference/400).'
+          x-akamai:
+            file-path: errors/400.yaml
+        '401':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                detail: Inactive client token
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/12345
+                method: GET
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 401
+                title: Not authorized
+                type: https://problems.luna.akamaiapis.net/-/pep-authn/deny
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Unauthorized](https://techdocs.akamai.com/adaptive-acceleration/reference/401).'
+          x-akamai:
+            file-path: errors/401.yaml
+        '403':
+          content:
+            application/problem+json:
+              example:
+                detail: The authorization token you provided does not allow access to this resource.
+                httpStatus: 403
+                instance: 12abc3de-f45g-6h7i-8901-2jk3l4567mno
+                title: Forbidden.
+                type: https://problems.luna.akamaiapis.net/adaptive-acceleration/v1/forbidden
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+                    minLength: 1
+                    nullable: true
+                    type: string
+                  httpStatus:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  instance:
+                    description: A unique value generated with each API call.
+                    minLength: 1
+                    type: string
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - httpStatus
+                - detail
+                - instance
+                type: object
+                x-akamai:
+                  file-path: schemas/problem.yaml
+          description: '[Forbidden](https://techdocs.akamai.com/adaptive-acceleration/reference/403).'
+          x-akamai:
+            file-path: errors/403.yaml
+        '404':
+          content:
+            application/problem+json:
+              example:
+                detail: null
+                httpStatus: 404
+                instance: 12abc3de-f45g-6h7i-8901-2jk3l4567mno
+                title: The given resource could not be found.
+                type: https://developer.akamai.com/luna/adaptive-acceleration/overview.html#notFound
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem. Appears as `null` if no further details about the specific nature of the error that occurred are available.
+                    minLength: 1
+                    nullable: true
+                    type: string
+                  httpStatus:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  instance:
+                    description: A unique value generated with each API call.
+                    minLength: 1
+                    type: string
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - httpStatus
+                - detail
+                - instance
+                type: object
+                x-akamai:
+                  file-path: schemas/problem.yaml
+          description: '[Not found](https://techdocs.akamai.com/adaptive-acceleration/reference/404).'
+          x-akamai:
+            file-path: errors/404.yaml
+        '405':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v1/properties/properties/12345
+                method: POST
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 405
+                title: Method Not Allowed
+                type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Method not allowed](https://techdocs.akamai.com/adaptive-acceleration/reference/405).'
+          x-akamai:
+            file-path: errors/405.yaml
+        '503':
+          content:
+            application/problem+json:
+              example:
+                clientIp: '12.3.45.678'
+                instance: https://akab-12abc3def45g6h7i-8901-2jk3l4567mn.luna.akamaiapis.net/adaptive-acceleration/v12/properties/prp_12345/reset
+                method: POST
+                requestId: 1abcde2
+                requestTime: '2025-04-03T08:02:05Z'
+                serverIp: '12.345.67.89'
+                status: 503
+                title: Service Unavailable
+                type: https://problems.luna.akamaiapis.net/-/resource-impl/forward-origin-error
+              schema:
+                additionalProperties: false
+                description: Represents error data in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details format.
+                properties:
+                  clientIp:
+                    description: The client IP address.
+                    format: ipv4
+                    type: string
+                  detail:
+                    description: Diagnostic instructions to locate and fix the problem.
+                    minLength: 1
+                    type: string
+                  instance:
+                    description: A unique value generated with each API call.
+                    format: uri
+                    type: string
+                  method:
+                    description: An HTTP method used in a given API call.
+                    minLength: 1
+                    type: string
+                  requestId:
+                    description: A unique identifier of each API call.
+                    minLength: 1
+                    type: string
+                  requestTime:
+                    description: An ISO 8601 timestamp indicating when each API call was made.
+                    format: date-time
+                    type: string
+                  serverIp:
+                    description: The server IP address.
+                    format: ipv4
+                    type: string
+                  status:
+                    description: The HTTP status code that categorizes this error case.
+                    maximum: 600
+                    minimum: 100
+                    type: integer
+                  title:
+                    description: A summary of each error case.
+                    minLength: 1
+                    type: string
+                  type:
+                    description: Identifies each error case.
+                    format: uri
+                    type: string
+                required:
+                - type
+                - title
+                - status
+                - instance
+                - method
+                - serverIp
+                - clientIp
+                - requestId
+                - requestTime
+                type: object
+                x-akamai:
+                  file-path: schemas/system-problem.yaml
+          description: '[Service unavailable](https://techdocs.akamai.com/adaptive-acceleration/reference/503).'
+          x-akamai:
+            file-path: errors/503.yaml
+      summary: Reset a property report
+      tags:
+      - Property report
+    parameters:
+    - description: The unique identifier Akamai sets for your Ion property.
+      in: path
+      name: propertyId
+      required: true
+      schema:
+        example: 175780
+        type: integer
+      x-akamai:
+        file-path: parameters/property-id-path.yaml
+    x-akamai:
+      file-path: paths/reset.yaml
+      path-info: /properties/{propertyId}/reset
+servers:
+- url: https://{hostname}/adaptive-acceleration/v1
+tags:
+- description: Get information about your Adaptive Acceleration report for an Ion property.
+  name: Property report
+x-readme:
+  samples-languages:
+  - curl
+  - python
+  - node
