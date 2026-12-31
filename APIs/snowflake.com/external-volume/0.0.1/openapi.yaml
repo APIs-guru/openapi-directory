@@ -1,0 +1,651 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, bundled shared components.
+# Source: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/990e25d97236a11826c9eed40e587c2b859e5680/specifications/external-volume.yaml
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/snowflake.com/
+openapi: '3.0.0'
+servers:
+- description: Snowflake REST Server
+  url: https://org-account.snowflakecomputing.com
+info:
+  version: '0.0.1'
+  title: Snowflake External Volume API
+  description: The Snowflake External Volume API is a REST API that you can use to access, update, and perform certain actions on External Volume resource in a Snowflake database.
+  contact:
+    name: Snowflake, Inc.
+    url: https://snowflake.com
+    email: support@snowflake.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/snowflakedb/snowflake-rest-api-specs/blob/990e25d97236a11826c9eed40e587c2b859e5680/LICENSE
+  x-apisguru-categories:
+  - cloud
+  - analytics
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/external-volume.yaml
+    version: '3.0'
+  x-providerName: snowflake.com
+  x-serviceName: external-volume
+paths:
+  /api/v2/external-volumes:
+    get:
+      summary: List external volumes
+      tags:
+      - external-volume
+      description: List external volumes
+      operationId: listExternalVolumes
+      parameters:
+      - $ref: '#/components/parameters/like'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExternalVolume'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+    post:
+      summary: Create an external volume
+      tags:
+      - external-volume
+      description: Create an external volume
+      operationId: createExternalVolume
+      parameters:
+      - $ref: '#/components/parameters/createMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExternalVolume'
+  /api/v2/external-volumes/{name}:
+    get:
+      summary: Fetch an external volume
+      tags:
+      - external-volume
+      description: Fetch an external volume
+      operationId: fetchExternalVolume
+      parameters:
+      - $ref: '#/components/parameters/name'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalVolume'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+    delete:
+      summary: Delete an external volume
+      tags:
+      - external-volume
+      description: Delete an external volume
+      operationId: deleteExternalVolume
+      parameters:
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/ifExists'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/external-volumes/{name}:undrop:
+    post:
+      summary: Undrop an external volume
+      tags:
+      - external-volume
+      description: Undrop an external volume
+      operationId: undropExternalVolume
+      parameters:
+      - $ref: '#/components/parameters/name'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+components:
+  schemas:
+    ExternalVolume:
+      type: object
+      description: A Snowflake external volume
+      properties:
+        name:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          description: String that specifies the identifier (the name) for the external volume; must be unique in your account.
+        storage_locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/StorageLocation'
+          description: Set of named cloud storage locations in different regions and, optionally, cloud platforms.
+        allow_writes:
+          type: boolean
+          description: Specifies whether write operations are allowed for the external volume; must be set to TRUE for Iceberg tables that use Snowflake as the catalog.
+        comment:
+          type: string
+          description: String (literal) that specifies a comment for the external volume.
+        created_on:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Date and time when the external volume was created.
+        owner:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          readOnly: true
+          description: Role that owns the external volume
+        owner_role_type:
+          type: string
+          pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$
+          readOnly: true
+          description: The type of role that owns the external volume
+      required:
+      - name
+      - storage_locations
+    StorageLocation:
+      type: object
+      properties:
+        name:
+          type: string
+          description: ''
+        storage_provider:
+          type: string
+          enum:
+          - S3
+          - S3GOV
+          - GCS
+          - AZURE
+          description: Specifies the cloud storage provider that stores your data files.
+      required:
+      - name
+      - storage_provider
+      discriminator:
+        propertyName: storage_provider
+        mapping:
+          S3: StorageLocationS3
+          S3GOV: StorageLocationS3Gov
+          GCS: StorageLocationGcs
+          AZURE: StorageLocationAzure
+    StorageLocationS3:
+      allOf:
+      - $ref: '#/components/schemas/StorageLocation'
+      properties:
+        storage_aws_role_arn:
+          type: string
+          description: Specifies the case-sensitive Amazon Resource Name (ARN) of the AWS identity and access management (IAM) role that grants privileges on the S3 bucket containing your data files.
+        storage_base_url:
+          type: string
+          description: Specifies the base URL for your cloud storage location.
+        storage_aws_external_id:
+          type: string
+          description: Optionally specifies an external ID that Snowflake uses to establish a trust relationship with AWS.
+        encryption:
+          $ref: '#/components/schemas/Encryption'
+          description: Specifies the properties needed to encrypt data on the external volume.
+      required:
+      - storage_aws_role_arn
+      - storage_base_url
+    Encryption:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - NONE
+          - AWS_SSE_S3
+          - AWS_SSE_KMS
+          - GCS_SSE_KMS
+          description: Specifies the encryption type used.
+        kms_key_id:
+          type: string
+          description: Specifies the ID for the Cloud KMS-managed key used to encrypt files written to the bucket.
+      required:
+      - type
+    StorageLocationS3Gov:
+      allOf:
+      - $ref: '#/components/schemas/StorageLocation'
+      properties:
+        storage_aws_role_arn:
+          type: string
+          description: Specifies the case-sensitive Amazon Resource Name (ARN) of the AWS identity and access management (IAM) role that grants privileges on the S3 bucket containing your data files.
+        storage_base_url:
+          type: string
+          description: Specifies the base URL for your cloud storage location.
+        storage_aws_external_id:
+          type: string
+          description: Optionally specifies an external ID that Snowflake uses to establish a trust relationship with AWS.
+        encryption:
+          $ref: '#/components/schemas/Encryption'
+          description: Specifies the properties needed to encrypt data on the external volume.
+      required:
+      - storage_aws_role_arn
+      - storage_base_url
+    StorageLocationGcs:
+      allOf:
+      - $ref: '#/components/schemas/StorageLocation'
+      properties:
+        storage_base_url:
+          type: string
+          description: Specifies the base URL for your cloud storage location.
+        encryption:
+          $ref: '#/components/schemas/Encryption'
+          description: Specifies the properties needed to encrypt data on the external volume.
+      required:
+      - storage_base_url
+    StorageLocationAzure:
+      allOf:
+      - $ref: '#/components/schemas/StorageLocation'
+      properties:
+        azure_tenant_id:
+          type: string
+          description: Specifies the ID for your Office 365 tenant that the allowed and blocked storage accounts belong to.
+        storage_base_url:
+          type: string
+          description: Specifies the base URL for your cloud storage location.
+      required:
+      - azure_tenant_id
+      - storage_base_url
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message returned by the server
+        code:
+          type: string
+          description: Error code.
+        error_code:
+          type: string
+          description: Error code, same as `code` above. This property has been deprecated and will be removed in a future release, but is temporarily supported for for short-term backward compatibility.
+        request_id:
+          type: string
+          description: Unique request ID.
+      example:
+        message: Compilation error!
+        error_code: '390189'
+        request_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    Identifier:
+      type: string
+      description: A Snowflake object identifier. If the identifier contains spaces or special characters, the entire string must be enclosed in double quotes. Identifiers enclosed in double quotes are also case-sensitive.
+      pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$|^[$][0-9]+$
+      example: TEST_NAME
+    SuccessAcceptedResponse:
+      type: object
+      description: Schema for a request in progress response returned by the server.
+      properties:
+        code:
+          type: string
+          description: Message code returned by the server.
+        message:
+          type: string
+          description: Message returned by the server
+        resultHandler:
+          type: string
+          description: Opaque result ID used for checking for request completion through one or more subsequent completion check operations.
+        job_id:
+          type: string
+          description: ID of the job/query backing the in-progress request. This is the result handler without the trailing result-type indicator appended to it.
+      example:
+        code: '392604'
+        message: Request execution in progress. Use the provided location header or result handler ID to perform query monitoring and management.
+        job_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    SuccessResponse:
+      type: object
+      description: Schema for all the success responses returned by the server.
+      properties:
+        status:
+          type: string
+          description: Message returned by the server.
+      example:
+        status: Request successfully completed
+  securitySchemes:
+    KeyPair:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `KEYPAIR_JWT` if the token is a key-pair authentication JWT.
+    ExternalOAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Configure External Oauth with Snowflake (see <a href=https://docs.snowflake.com/en/user-guide/oauth-ext-overview>External OAuth overview</a>.) Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` and set the Token to the auth token received from the external Auth server.
+    SnowflakeOAuth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: /oauth/authorize
+          scopes: {}
+      description: Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` if the token is snowflakeOAuth
+    ProgrammaticAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `PROGRAMMATIC_ACCESS_TOKEN` if the token is a programmatic access token.
+  headers:
+    Link:
+      description: Links to the page of results (e.g. the first page, the last page, etc.). The header can include multiple 'url' entries with different 'rel' attribute values that specify the page to return ('first', 'next', 'prev', and 'last').
+      schema:
+        type: string
+        example: </api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=0>; rel="first",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=1>; rel="next",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=9>; rel="last"
+    X-Snowflake-Request-ID:
+      description: Unique ID of the API request.
+      schema:
+        type: string
+        format: uuid
+  parameters:
+    createMode:
+      name: createMode
+      description: |-
+        Parameter allowing support for different modes of resource creation. Possible values include:
+        - `errorIfExists`: Throws an error if you try to create a resource that already exists.
+        - `orReplace`: Automatically replaces the existing resource with the current one.
+        - `ifNotExists`: Creates a new resource when an alter is requested for a non-existent resource.
+      in: query
+      schema:
+        type: string
+        enum:
+        - errorIfExists
+        - orReplace
+        - ifNotExists
+        example: ifNotExists
+        default: errorIfExists
+    ifExists:
+      name: ifExists
+      description: |-
+        Parameter that specifies how to handle the request for a resource that does not exist:
+        - `true`: The endpoint does not throw an error if the resource does not exist. It returns a 200 success response, but does not take any action on the resource.
+        - `false`: The endpoint throws an error if the resource doesn't exist.
+      in: query
+      schema:
+        type: boolean
+        example: true
+        default: false
+    like:
+      name: like
+      description: Parameter to filter the command output by resource name. Uses case-insensitive pattern matching, with support for SQL wildcard characters.
+      in: query
+      schema:
+        type: string
+        example: test_%
+    name:
+      name: name
+      description: Identifier (i.e. name) for the resource.
+      required: true
+      in: path
+      schema:
+        example: TEST_NAME
+        $ref: '#/components/schemas/Identifier'
+  responses:
+    200SuccessResponse:
+      description: Successful request.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessResponse'
+    202SuccessAcceptedResponse:
+      headers:
+        Location:
+          schema:
+            type: string
+            description: Relative path for checking request status or getting the result, if available.
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      description: Successfully accepted the request, but it is not completed yet.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessAcceptedResponse'
+    400BadRequest:
+      description: Bad Request. The request payload is invalid or malformed. This happens if the application didn't send the correct request payload. The response body may include the error code and message indicating the actual cause. The application must reconstruct the request body for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    401Unauthorized:
+      description: Unauthorized. The request is not authorized. This happens if the attached access token is invalid or missing. The response body may include the error code and message indicating the actual cause, e.g., expired, invalid token. The application must obtain a new access token for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    403Forbidden:
+      description: Forbidden. The request is forbidden. This can also happen if the request is made even if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    404NotFound:
+      description: Not Found. The request endpoint is not valid. This happens if the API endpoint does not exist, or if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    405MethodNotAllowed:
+      description: Method Not Allowed. The request method doesn't match the supported API. This happens, for example, if the application calls the API with GET method but the endpoint accepts only POST.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    408RequestTimeout:
+      description: Request Timeout. This indicates that the request from the client timed out and was not completed by the server.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    409Conflict:
+      description: Conflict. The requested operation could not be performed due to a conflicting state that could not be resolved. This usually happens when a CREATE request was performed when there is a pre-existing resource with the same name, and also without one of the options orReplace/ifNotExists.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    410Gone:
+      description: Gone. This error is primarily intended to assist the task of web maintenance by notifying the recipient that the resource is intentionally unavailable.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    429LimitExceeded:
+      description: Limit Exceeded. The number of requests hit the rate limit. The application must slow down the frequency of hitting the API endpoints.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    500InternalServerError:
+      description: Internal Server Error. The server hit an unrecoverable system error. The response body may include the error code and message for further guidance. The application owner may need to reach out the customer support.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    503ServiceUnavailable:
+      description: Service Unavailable. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    504GatewayTimeout:
+      description: Gateway Timeout. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+security:
+- KeyPair: []
+- ExternalOAuth: []
+- SnowflakeOAuth: []
+- ProgrammaticAccessToken: []

@@ -1,0 +1,721 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, bundled shared components.
+# Source: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/990e25d97236a11826c9eed40e587c2b859e5680/specifications/grant.yaml
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/snowflake.com/
+openapi: '3.0.0'
+servers:
+- description: Snowflake REST Server
+  url: https://org-account.snowflakecomputing.com
+info:
+  version: '0.0.1'
+  title: Snowflake Grant API
+  description: The Snowflake Grant API is a REST API that you can use to show or manage privileges that have been provided to users and roles in a Snowflake database.
+  contact:
+    name: Snowflake, Inc.
+    url: https://snowflake.com
+    email: support@snowflake.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/snowflakedb/snowflake-rest-api-specs/blob/990e25d97236a11826c9eed40e587c2b859e5680/LICENSE
+  x-apisguru-categories:
+  - cloud
+  - analytics
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/grant.yaml
+    version: '3.0'
+  x-providerName: snowflake.com
+  x-serviceName: grant
+paths:
+  /api/v2/grants/{granteeType}/{granteeName}/{securableType}/{securableName}/privileges:
+    post:
+      summary: Grant the specified privilege(s) on the named securable to the named grantee.
+      description: Endpoint to indicate that the privileges listed in the request body should be granted.
+      operationId: grantPrivilege
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/securableType'
+      - $ref: '#/components/parameters/securableName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grant'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/grants/{granteeType}/{granteeName}/{bulkGrantType}/{securableTypePlural}/{scopeType}/{scopeName}/privileges:
+    post:
+      summary: Grant the specified privilege(s) on all/future (as specified by bulkGrantType) securables of this type in a given scope to the named grantee.
+      description: Endpoint to indicate that the privileges listed in the request body should be granted to all securables of this type in the given scope.
+      operationId: grantGroupPrivilege
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/bulkGrantType'
+      - $ref: '#/components/parameters/securableTypePlural'
+      - $ref: '#/components/parameters/scopeType'
+      - $ref: '#/components/parameters/scopeName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grant'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/grants/{granteeType}/{granteeName}/{securableType}/{securableName}/privileges/{privilege}:
+    delete:
+      summary: Revoke the specified privilege on the named securable from the named grantee.
+      description: Endpoint to indicate that the privilege listed in the path should be revoked.
+      operationId: revokePrivilege
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/securableType'
+      - $ref: '#/components/parameters/securableName'
+      - $ref: '#/components/parameters/privilege'
+      - $ref: '#/components/parameters/deleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/grants/{granteeType}/{granteeName}/{securableType}/{securableName}/privileges/{privilege}/grant-option:
+    delete:
+      summary: Revoke the grant option for the specified privilege on the named securable from the named grantee.
+      description: Endpoint to indicate that the grant option for the privilege listed in the path should be revoked.
+      operationId: revokePrivilegeGrantOption
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/securableType'
+      - $ref: '#/components/parameters/securableName'
+      - $ref: '#/components/parameters/privilege'
+      - $ref: '#/components/parameters/deleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/grants/{granteeType}/{granteeName}/{bulkGrantType}/{securableTypePlural}/{scopeType}/{scopeName}/privileges/{privilege}:
+    delete:
+      summary: Revoke the specified privilege on the specified all/future securable in the given scope from the named grantee.
+      description: Endpoint to indicate that the privilege listed on the group securable in the given scope should be revoked.
+      operationId: revokeGroupPrivilege
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/bulkGrantType'
+      - $ref: '#/components/parameters/securableTypePlural'
+      - $ref: '#/components/parameters/scopeType'
+      - $ref: '#/components/parameters/scopeName'
+      - $ref: '#/components/parameters/privilege'
+      - $ref: '#/components/parameters/deleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  ? /api/v2/grants/{granteeType}/{granteeName}/{bulkGrantType}/{securableTypePlural}/{scopeType}/{scopeName}/privileges/{privilege}/grant-option
+  : delete:
+      summary: Revoke the grant option for the specified privilege on the specified all/future securable in the given scope from the named grantee.
+      description: Endpoint to indicate that the grant option for the privilege listed on the group securable in the given scope should be revoked.
+      operationId: revokeGroupPrivilegeGrantOption
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/bulkGrantType'
+      - $ref: '#/components/parameters/securableTypePlural'
+      - $ref: '#/components/parameters/scopeType'
+      - $ref: '#/components/parameters/scopeName'
+      - $ref: '#/components/parameters/privilege'
+      - $ref: '#/components/parameters/deleteMode'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/grants/{granteeType}/{granteeName}:
+    get:
+      summary: List of privileges associated with this grantee type and name
+      description: List the roles and privileges granted to the specified grantee using the output of SHOW GRANTS TO
+      operationId: listGrantsTo
+      deprecated: true
+      tags:
+      - grant
+      parameters:
+      - $ref: '#/components/parameters/granteeType'
+      - $ref: '#/components/parameters/granteeName'
+      - $ref: '#/components/parameters/showLimit'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Grant'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+components:
+  parameters:
+    granteeType:
+      name: granteeType
+      description: String that specifies the type of resource that is the privilege grantee.
+      required: true
+      in: path
+      schema:
+        example: role
+        type: string
+        enum:
+        - user
+        - role
+        - application-role
+        - database-role
+        - share
+    granteeName:
+      name: granteeName
+      description: String that specifies the name of the privilege grantee.
+      required: true
+      in: path
+      schema:
+        example: SYSADMIN
+        type: string
+    securableType:
+      name: securableType
+      description: String that specifies the type of resource that is being secured by a privilege.
+      required: true
+      in: path
+      schema:
+        example: DATABASE
+        type: string
+    securableName:
+      name: securableName
+      description: String that specifies the name of resource that is being secured by a privilege.
+      required: true
+      in: path
+      schema:
+        example: MY_DB
+        type: string
+    bulkGrantType:
+      name: bulkGrantType
+      description: String that species whether this group privilege should be on ALL or FUTURE resources of the specified plural type
+      required: true
+      in: path
+      schema:
+        example: all
+        type: string
+        enum:
+        - all
+        - future
+    securableTypePlural:
+      name: securableTypePlural
+      description: String that specifies the plural of the type of resource that is being secured by an ALL/FUTURE privilege. Must be either "schemas" or any plural object type that can nest under a schema such as "tables"
+      required: true
+      in: path
+      schema:
+        example: tables
+        type: string
+    scopeType:
+      name: scopeType
+      description: String that specifies the type of resource that is the scope of an ALL/FUTURE privilege. Can only be DATABASE or SCHEMA
+      required: true
+      in: path
+      schema:
+        example: schema
+        type: string
+        enum:
+        - database
+        - schema
+    scopeName:
+      name: scopeName
+      description: String that specifies the name of resource that is the scope of an ALL/FUTURE privilege
+      required: true
+      in: path
+      schema:
+        example: MY_DB.MY_SC
+        type: string
+    privilege:
+      name: privilege
+      description: String that specifies a privilege to be revoked
+      required: true
+      in: path
+      schema:
+        example: SELECT
+        type: string
+    deleteMode:
+      name: deleteMode
+      description: If "cascade", recursively revoke the grant from sub-grantees to which this privilege was re-granted. Acceptable values are "restrict" or "cascade".
+      required: false
+      in: query
+      schema:
+        type: string
+        example: restrict
+    showLimit:
+      name: showLimit
+      description: Parameter to limit the maximum number of rows returned by a command.
+      in: query
+      schema:
+        type: integer
+        example: 10
+        minimum: 1
+        maximum: 10000
+  schemas:
+    Grant:
+      description: Properties of a grant that can be granted to a role or user.
+      type: object
+      properties:
+        privileges:
+          type: array
+          description: Privilege type
+          items:
+            type: string
+          example:
+          - CREATE DATABASE
+          - EXECUTE TASK
+        grant_option:
+          type: boolean
+          description: Can grantee pass this privilege down?
+        created_on:
+          type: string
+          format: date-time
+        grantee_type:
+          type: string
+          description: Entity type being granted to
+          example: ROLE
+        grantee_name:
+          type: string
+          description: Specific name of object being granted to
+          example: ACCOUNTADMIN
+        securable_type:
+          type: string
+          description: Type of object granted on
+          example: ACCOUNT
+        securable_name:
+          type: string
+          description: Name of specific object granted on (not name of privilege!)
+        granted_by_role_type:
+          type: string
+          description: Type of role that granted this privilege to this grantee
+          example: ROLE
+        granted_by_name:
+          type: string
+          description: The role that granted this privilege to this grantee
+          example: SUBADMIN
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message returned by the server
+        code:
+          type: string
+          description: Error code.
+        error_code:
+          type: string
+          description: Error code, same as `code` above. This property has been deprecated and will be removed in a future release, but is temporarily supported for for short-term backward compatibility.
+        request_id:
+          type: string
+          description: Unique request ID.
+      example:
+        message: Compilation error!
+        error_code: '390189'
+        request_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    SuccessAcceptedResponse:
+      type: object
+      description: Schema for a request in progress response returned by the server.
+      properties:
+        code:
+          type: string
+          description: Message code returned by the server.
+        message:
+          type: string
+          description: Message returned by the server
+        resultHandler:
+          type: string
+          description: Opaque result ID used for checking for request completion through one or more subsequent completion check operations.
+        job_id:
+          type: string
+          description: ID of the job/query backing the in-progress request. This is the result handler without the trailing result-type indicator appended to it.
+      example:
+        code: '392604'
+        message: Request execution in progress. Use the provided location header or result handler ID to perform query monitoring and management.
+        job_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    SuccessResponse:
+      type: object
+      description: Schema for all the success responses returned by the server.
+      properties:
+        status:
+          type: string
+          description: Message returned by the server.
+      example:
+        status: Request successfully completed
+  securitySchemes:
+    KeyPair:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `KEYPAIR_JWT` if the token is a key-pair authentication JWT.
+    ExternalOAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Configure External Oauth with Snowflake (see <a href=https://docs.snowflake.com/en/user-guide/oauth-ext-overview>External OAuth overview</a>.) Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` and set the Token to the auth token received from the external Auth server.
+    SnowflakeOAuth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: /oauth/authorize
+          scopes: {}
+      description: Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` if the token is snowflakeOAuth
+    ProgrammaticAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `PROGRAMMATIC_ACCESS_TOKEN` if the token is a programmatic access token.
+  headers:
+    Link:
+      description: Links to the page of results (e.g. the first page, the last page, etc.). The header can include multiple 'url' entries with different 'rel' attribute values that specify the page to return ('first', 'next', 'prev', and 'last').
+      schema:
+        type: string
+        example: </api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=0>; rel="first",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=1>; rel="next",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=9>; rel="last"
+    X-Snowflake-Request-ID:
+      description: Unique ID of the API request.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    200SuccessResponse:
+      description: Successful request.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessResponse'
+    202SuccessAcceptedResponse:
+      headers:
+        Location:
+          schema:
+            type: string
+            description: Relative path for checking request status or getting the result, if available.
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      description: Successfully accepted the request, but it is not completed yet.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessAcceptedResponse'
+    400BadRequest:
+      description: Bad Request. The request payload is invalid or malformed. This happens if the application didn't send the correct request payload. The response body may include the error code and message indicating the actual cause. The application must reconstruct the request body for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    401Unauthorized:
+      description: Unauthorized. The request is not authorized. This happens if the attached access token is invalid or missing. The response body may include the error code and message indicating the actual cause, e.g., expired, invalid token. The application must obtain a new access token for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    403Forbidden:
+      description: Forbidden. The request is forbidden. This can also happen if the request is made even if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    404NotFound:
+      description: Not Found. The request endpoint is not valid. This happens if the API endpoint does not exist, or if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    405MethodNotAllowed:
+      description: Method Not Allowed. The request method doesn't match the supported API. This happens, for example, if the application calls the API with GET method but the endpoint accepts only POST.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    408RequestTimeout:
+      description: Request Timeout. This indicates that the request from the client timed out and was not completed by the server.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    409Conflict:
+      description: Conflict. The requested operation could not be performed due to a conflicting state that could not be resolved. This usually happens when a CREATE request was performed when there is a pre-existing resource with the same name, and also without one of the options orReplace/ifNotExists.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    410Gone:
+      description: Gone. This error is primarily intended to assist the task of web maintenance by notifying the recipient that the resource is intentionally unavailable.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    429LimitExceeded:
+      description: Limit Exceeded. The number of requests hit the rate limit. The application must slow down the frequency of hitting the API endpoints.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    500InternalServerError:
+      description: Internal Server Error. The server hit an unrecoverable system error. The response body may include the error code and message for further guidance. The application owner may need to reach out the customer support.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    503ServiceUnavailable:
+      description: Service Unavailable. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    504GatewayTimeout:
+      description: Gateway Timeout. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+security:
+- KeyPair: []
+- ExternalOAuth: []
+- SnowflakeOAuth: []
+- ProgrammaticAccessToken: []

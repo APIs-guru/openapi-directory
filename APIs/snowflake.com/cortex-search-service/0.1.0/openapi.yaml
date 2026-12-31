@@ -1,0 +1,1159 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, bundled shared components.
+# Source: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/990e25d97236a11826c9eed40e587c2b859e5680/specifications/cortex-search-service.yaml
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/snowflake.com/
+openapi: '3.0.1'
+info:
+  title: Cortex Search REST API
+  description: OpenAPI 3.0 specification for the Cortex Search REST API
+  version: '0.1.0'
+  contact:
+    name: Snowflake, Inc.
+    url: https://snowflake.com
+    email: support@snowflake.com
+  license:
+    name: Apache-2.0
+    url: https://github.com/snowflakedb/snowflake-rest-api-specs/blob/990e25d97236a11826c9eed40e587c2b859e5680/LICENSE
+  x-apisguru-categories:
+  - cloud
+  - analytics
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/cortex-search-service.yaml
+    version: '3.0'
+  x-providerName: snowflake.com
+  x-serviceName: cortex-search-service
+paths:
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services:
+    get:
+      operationId: listCortexSearchServices
+      summary: List cortex search services
+      description: Lists the cortex search services under the database and schema.
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/like'
+      - $ref: '#/components/parameters/fromName'
+      - $ref: '#/components/parameters/showLimit'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CortexSearchService'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+    post:
+      operationId: createCortexSearchService
+      summary: Create a cortex search service
+      description: Create a cortex search service, with standard create modifiers as query parameters. See the Cortex Search Service component definition for what is required to be provided in the request body.
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/createMode'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              allOf:
+              - $ref: '#/components/schemas/CortexSearchService'
+              - type: object
+              - required:
+                - name
+                - search_column
+                - target_lag
+                - warehouse
+                - definition
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services/{name}:
+    get:
+      operationId: fetchCortexSearchService
+      summary: Fetch a cortex search service.
+      description: Fetch a Cortex Search Service.
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/name'
+      responses:
+        '200':
+          description: successful
+          headers:
+            X-Snowflake-Request-ID:
+              $ref: '#/components/headers/X-Snowflake-Request-ID'
+            Link:
+              $ref: '#/components/headers/Link'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CortexSearchService'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+    delete:
+      operationId: deleteCortexSearchService
+      summary: Delete a cortex search service
+      description: Delete a cortex search service with the given name. If ifExists is used, the operation will succeed even if the object does not exist. Otherwise, there will be a failure if the drop is unsuccessful.
+      tags:
+      - cortex search service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/ifExists'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services/{service_name}:query:
+    post:
+      operationId: queryCortexSearchService
+      summary: Query a Cortex Search Service.
+      description: Query a Cortex Search Service to get search results.
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - in: path
+        name: service_name
+        required: true
+        schema:
+          type: string
+        description: The name of the Cortex Search Service.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services/{service_name}:suggest:
+    post:
+      operationId: suggestCortexSearchService
+      summary: Suggest from a Cortex Search Service
+      description: Suggest from a Cortex Search Service to get auto-complete or contextual suggestions
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - in: path
+        name: service_name
+        required: true
+        schema:
+          type: string
+        description: The name of the Cortex Search Service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuggestQueryRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuggestQueryResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services/{name}:suspend:
+    post:
+      operationId: suspendCortexSearchService
+      summary: Suspend a cortex search service.
+      description: Suspends one or both of the indexing or serving targets of a cortex search service.
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/ifExists'
+      - $ref: '#/components/parameters/suspendResumeTarget'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services/{name}:resume:
+    post:
+      operationId: resumeCortexSearchService
+      description: Resume the cortex search service
+      summary: Resume the cortex search service
+      tags:
+      - cortex-search-service
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/name'
+      - $ref: '#/components/parameters/ifExists'
+      - $ref: '#/components/parameters/suspendResumeTarget'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '202':
+          $ref: '#/components/responses/202SuccessAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '408':
+          $ref: '#/components/responses/408RequestTimeout'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '410':
+          $ref: '#/components/responses/410Gone'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+  /api/v2/databases/{database}/schemas/{schema}/cortex-search-services/{name}:feedback:
+    summary: Create a feedback event for a Cortex Search query result.
+    description: Create a feedback event for a Cortex Search result.
+    post:
+      operationId: sendFeedback
+      tags:
+      - cortex-search-service
+      description: Send user feedback for a Cortex Search result
+      parameters:
+      - $ref: '#/components/parameters/database'
+      - $ref: '#/components/parameters/schema'
+      - $ref: '#/components/parameters/name'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendFeedbackRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/200SuccessResponse'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+        '405':
+          $ref: '#/components/responses/405MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/429LimitExceeded'
+        '500':
+          $ref: '#/components/responses/500InternalServerError'
+        '503':
+          $ref: '#/components/responses/503ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/504GatewayTimeout'
+components:
+  parameters:
+    suspendResumeTarget:
+      name: target
+      description: Query parameter that identifies the target to which suspension or resumption of the cortex search service should be applied.
+      in: query
+      schema:
+        type: string
+        enum:
+        - indexing
+        - INDEXING
+        - serving
+        - SERVING
+        example: indexing
+    createMode:
+      name: createMode
+      description: |-
+        Parameter allowing support for different modes of resource creation. Possible values include:
+        - `errorIfExists`: Throws an error if you try to create a resource that already exists.
+        - `orReplace`: Automatically replaces the existing resource with the current one.
+        - `ifNotExists`: Creates a new resource when an alter is requested for a non-existent resource.
+      in: query
+      schema:
+        type: string
+        enum:
+        - errorIfExists
+        - orReplace
+        - ifNotExists
+        example: ifNotExists
+        default: errorIfExists
+    database:
+      name: database
+      description: Identifier (i.e. name) for the database to which the resource belongs. You can use the `/api/v2/databases` GET request to get a list of available databases.
+      required: true
+      in: path
+      schema:
+        example: TEST_DB
+        $ref: '#/components/schemas/Identifier'
+    fromName:
+      name: fromName
+      description: Parameter to enable fetching rows only following the first row whose object name matches the specified string. Case-sensitive and does not have to be the full name.
+      in: query
+      schema:
+        type: string
+        example: from_test
+    ifExists:
+      name: ifExists
+      description: |-
+        Parameter that specifies how to handle the request for a resource that does not exist:
+        - `true`: The endpoint does not throw an error if the resource does not exist. It returns a 200 success response, but does not take any action on the resource.
+        - `false`: The endpoint throws an error if the resource doesn't exist.
+      in: query
+      schema:
+        type: boolean
+        example: true
+        default: false
+    like:
+      name: like
+      description: Parameter to filter the command output by resource name. Uses case-insensitive pattern matching, with support for SQL wildcard characters.
+      in: query
+      schema:
+        type: string
+        example: test_%
+    name:
+      name: name
+      description: Identifier (i.e. name) for the resource.
+      required: true
+      in: path
+      schema:
+        example: TEST_NAME
+        $ref: '#/components/schemas/Identifier'
+    schema:
+      name: schema
+      description: Identifier (i.e. name) for the schema to which the resource belongs. You can use the `/api/v2/databases/{database}/schemas` GET request to get a list of available schemas for the specified database.
+      required: true
+      in: path
+      schema:
+        example: TEST_SCHEMA
+        $ref: '#/components/schemas/Identifier'
+    showLimit:
+      name: showLimit
+      description: Parameter to limit the maximum number of rows returned by a command.
+      in: query
+      schema:
+        type: integer
+        example: 10
+        minimum: 1
+        maximum: 10000
+  schemas:
+    QueryRequest:
+      type: object
+      description: A search query and additional parameters for search.
+      properties:
+        query:
+          description: Unstructured text query.  Exactly one of 'query' or 'multi_index_query' must be specified.
+          type: string
+        multi_index_query:
+          description: A search query expressed as a collection of multiple column-level queries.  Exactly one of 'query' or 'multi_index_query' must be specified. A column/index can be queried with multiple queries.
+          type: object
+          additionalProperties: true
+        columns:
+          description: List of columns to return.
+          type: array
+          items:
+            type: string
+        filter:
+          description: Filter query.
+          type: object
+        limit:
+          description: Max number of results to return.
+          type: integer
+          default: 10
+        scoring_config:
+          $ref: '#/components/schemas/ScoringConfig'
+        scoring_profile:
+          description: Mutually exclusive with scoring_config. Specifies the pre-defined name of a profile on the cortex search service that resolves to scoring_config.
+          type: string
+        experimental:
+          description: reserved
+          type: object
+          additionalProperties: true
+    ScoringConfig:
+      type: object
+      description: reserved
+      properties:
+        functions:
+          $ref: '#/components/schemas/Functions'
+        reranker:
+          $ref: '#/components/schemas/Reranker'
+        weights:
+          $ref: '#/components/schemas/Weights'
+        retrieval_weights:
+          $ref: '#/components/schemas/RetrievalWeights'
+        ranking_weights:
+          $ref: '#/components/schemas/RankingWeights'
+        disable_vector_embedding_query_prefix:
+          type: boolean
+          description: whether to disable query prefix for embedding while searching
+          default: false
+        diversity:
+          $ref: '#/components/schemas/Diversity'
+    Weights:
+      type: object
+      description: Weights to apply to each scoring component.
+      properties:
+        texts:
+          description: Weight to apply to all text-specific columns.
+          type: number
+          example: 0.5
+        vectors:
+          description: Weight to apply to all vector-specific columns.
+          type: number
+          example: 0.5
+        reranker:
+          description: Weight to apply to reranker-specific scoring component.
+          type: number
+          example: 0.5
+    RetrievalWeights:
+      type: object
+      description: Weights to apply to retrieval stage components.
+      properties:
+        texts:
+          description: Multiplier for text-based scoring in retrieval.
+          type: number
+          example: 1.0
+        vectors:
+          description: Multiplier for vector-based scoring in retrieval.
+          type: number
+          example: 1.0
+    RankingWeights:
+      type: object
+      description: Weights to apply to ranking stage components.
+      properties:
+        texts:
+          description: Multiplier for text-based scoring in ranking.
+          type: number
+          example: 1.0
+        vectors:
+          description: Multiplier for vector-based scoring in ranking.
+          type: number
+          example: 1.0
+        reranker:
+          description: Multiplier for reranker score in ranking.
+          type: number
+          example: 1.0
+    Diversity:
+      type: object
+      description: Configuration to control result diversity with respect to one or more metadata columns.
+      properties:
+        group_by:
+          description: Columns to group by.
+          type: array
+          items:
+            type: string
+        max_results:
+          description: Maximum number of results per group to return.
+          type: integer
+    Functions:
+      type: object
+      description: Functions to apply for scoring this request.
+      properties:
+        numeric_boosts:
+          type: array
+          items:
+            $ref: '#/components/schemas/NumericBoost'
+        time_decays:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeDecay'
+        text_boosts:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextBoost'
+        vector_boosts:
+          type: array
+          items:
+            $ref: '#/components/schemas/VectorBoost'
+        query_similarity_boosts:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuerySimilarityBoost'
+    Column:
+      type: string
+      description: Column to apply this function to.
+    NumericBoost:
+      type: object
+      properties:
+        column:
+          $ref: '#/components/schemas/Column'
+        weight:
+          type: number
+          description: Weight to apply for boosting this numerical column. It will be normalized across all scored columns specified in the scoring config so that all weights sum to 1. If a weight is not provided, the weight defaults to 1 pre-normalization.
+          example: 0.5
+      required:
+      - column
+    TimeDecay:
+      type: object
+      properties:
+        column:
+          $ref: '#/components/schemas/Column'
+        weight:
+          type: number
+          description: Weight to apply for decaying this timestamp column. Normalized across all scored columns in the scoring config so that all weights sum to 1. If a weight is not provided, the weight defaults to 1 pre-normalization.
+          example: 0.5
+        limit_hours:
+          type: number
+          description: Optional limit in hours after which the decay does not apply.
+          example: 24
+        now:
+          type: string
+          format: date-time
+          description: Optional reference timestamp to calculate decay from.
+          example: '2022-01-01T00:00:00Z'
+      required:
+      - column
+    TextBoost:
+      type: object
+      properties:
+        column:
+          $ref: '#/components/schemas/Column'
+        weight:
+          description: Weight to apply for boosting this text column.
+          type: number
+          example: 0.5
+    VectorBoost:
+      type: object
+      properties:
+        column:
+          $ref: '#/components/schemas/Column'
+        weight:
+          description: Weight to apply for boosting this vector column.
+          type: number
+          example: 0.5
+        disable_vector_embedding_query_prefix:
+          description: Whether to disable the embedding query prefix
+          type: boolean
+          default: false
+    QuerySimilarityBoost:
+      type: object
+      properties:
+        cortex_search_service:
+          description: Fully-qualified name of a Cortex Search Service through which to find similar previous queries.
+          type: string
+          example: MY_DB.MY_SCHEMA.MY_SEARCH_SERVICE
+        previous_query_column:
+          description: Name of a TEXT column indexed in the specified previous queries search service that contains the previous query strings.
+          type: string
+        documents_column:
+          description: Name of an ARRAY column indexed in the specified previous queries search service that contains a list of documents that matched the corresponding previous query. Each document is represented as an OBJECT mapping all primary key columns to their corresponding values.
+          type: string
+    Reranker:
+      type: string
+      description: Model to use for the reranker, or "none" if the reranker should be turned off. If excluded or null, the default reranker is used.
+      example: none
+    ColumnQuery:
+      description: Query specification of a given column. Exactly one of 'text' or 'vector' must be specified.
+      type: object
+      properties:
+        text:
+          description: Unstructured text query for querying a text index.
+          type: string
+        vector:
+          description: Query embedding vector. Must be computed using the same model as used for embedding the column being queried.
+          type: array
+          items:
+            type: number
+            format: float
+    QueryResponse:
+      type: object
+      description: Search results.
+      properties:
+        results:
+          type: array
+          description: List of result rows.
+          items:
+            type: object
+            additionalProperties: true
+            description: Map of column names to values (as bytes).
+        request_id:
+          type: string
+          description: ID of the request.
+      required:
+      - results
+      - request_id
+    ResultRow:
+      type: object
+      description: Map of column names to values.
+      properties:
+        columns:
+          type: object
+    SuggestQueryRequest:
+      type: object
+      description: A Suggest request.
+      properties:
+        query:
+          description: The text query on which to suggest.
+          type: string
+        columns:
+          description: List of columns to return.
+          type: array
+          items:
+            type: string
+        limit:
+          description: Max number of results to return.
+          type: integer
+          default: 5
+      required:
+      - query
+    SuggestResult:
+      type: object
+      description: Suggest results.
+      properties:
+        rows:
+          type: array
+          description: List of result rows.
+          items:
+            $ref: '#/components/schemas/ResultRow'
+    SuggestQueryResponse:
+      type: object
+      description: Suggest results.
+      properties:
+        results:
+          type: array
+          description: List of result rows.
+          items:
+            $ref: '#/components/schemas/SuggestResult'
+        request_id:
+          type: string
+          description: ID of the request.
+      required:
+      - results
+      - request_id
+    CortexSearchService:
+      type: object
+      description: A Snowflake cortex search service object.
+      properties:
+        name:
+          type: string
+          description: Specifies the name for the cortex search service, must be unique for the schema in which the cortex search service is created
+        search_column:
+          type: string
+          description: Specifies the name of the search column for the cortex search service.
+        columns:
+          type: array
+          items:
+            type: string
+          description: Specifies all columns included in the cortex search service and that can be returned in search queries.
+        attribute_columns:
+          type: array
+          items:
+            type: string
+          description: Specifies the attribute columns, which can be referenced in filters in search queries to the cortex search service.
+        target_lag:
+          $ref: '#/components/schemas/TargetLag'
+          description: Specifies the schedule for periodically refreshing the cortex search service.
+        warehouse:
+          type: string
+          description: Specifies the name of the warehouse that provides the compute resources for refreshing the cortex search service
+          example: test_wh
+        definition:
+          type: string
+          description: Specifies the definition (source query) used to create the cortex search service
+          example: SELECT col1, col2 FROM foo
+        comment:
+          type: string
+          description: Specifies a comment for the cortex search service
+        created_on:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Date and time when the cortex search service was created.
+        database_name:
+          type: string
+          readOnly: true
+          description: Database in which the cortex search service is stored
+        schema_name:
+          type: string
+          readOnly: true
+          description: Schema in which the cortex search service is stored
+        source_data_num_rows:
+          type: integer
+          format: int64
+          readOnly: true
+          description: Number of rows in the materialized source data feeding into the cortex search service.
+        data_timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Date and time as of which data existent in base tables is now serving.
+        indexing_state:
+          $ref: '#/components/schemas/SchedulingState'
+          description: Current state of the indexing pipeline for the cortex search service; one of 'SUSPENDED' or 'ACTIVE'.
+        serving_state:
+          $ref: '#/components/schemas/SchedulingState'
+          description: Whether the cortex search service is currently actively serving; one of 'SUSPENDED' or 'ACTIVE'.
+        indexing_error:
+          type: string
+          readOnly: true
+          description: Error encountered during the latest indexing pipeline of the cortex search service, if any.
+        serving_data_bytes:
+          type: integer
+          format: int64
+          readOnly: true
+          description: Size of the serving index, in bytes.
+    SendFeedbackRequest:
+      type: object
+      description: The request object for sending user feedback on Cortex Search results
+      properties:
+        request_id:
+          type: string
+          description: Request id associated with the feedback
+        positive:
+          type: boolean
+          description: Whether the results were good (true) or bad (false)
+        feedback_message:
+          type: string
+          description: The text for the detailed feedback message
+      required:
+      - request_id
+      - positive
+    SchedulingState:
+      type: string
+      enum:
+      - ACTIVE
+      - SUSPENDED
+      - INITIALIZING
+    DownstreamLag:
+      description: Downstream target lag
+      allOf:
+      - $ref: '#/components/schemas/TargetLag'
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Error message returned by the server
+        code:
+          type: string
+          description: Error code.
+        error_code:
+          type: string
+          description: Error code, same as `code` above. This property has been deprecated and will be removed in a future release, but is temporarily supported for for short-term backward compatibility.
+        request_id:
+          type: string
+          description: Unique request ID.
+      example:
+        message: Compilation error!
+        error_code: '390189'
+        request_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    Identifier:
+      type: string
+      description: A Snowflake object identifier. If the identifier contains spaces or special characters, the entire string must be enclosed in double quotes. Identifiers enclosed in double quotes are also case-sensitive.
+      pattern: ^"([^"]|"")+"|[a-zA-Z_][a-zA-Z0-9_$]*$|^[$][0-9]+$
+      example: TEST_NAME
+    SuccessAcceptedResponse:
+      type: object
+      description: Schema for a request in progress response returned by the server.
+      properties:
+        code:
+          type: string
+          description: Message code returned by the server.
+        message:
+          type: string
+          description: Message returned by the server
+        resultHandler:
+          type: string
+          description: Opaque result ID used for checking for request completion through one or more subsequent completion check operations.
+        job_id:
+          type: string
+          description: ID of the job/query backing the in-progress request. This is the result handler without the trailing result-type indicator appended to it.
+      example:
+        code: '392604'
+        message: Request execution in progress. Use the provided location header or result handler ID to perform query monitoring and management.
+        job_id: 01afef9d-0607-0550-0001-dd270c3902d7
+    SuccessResponse:
+      type: object
+      description: Schema for all the success responses returned by the server.
+      properties:
+        status:
+          type: string
+          description: Message returned by the server.
+      example:
+        status: Request successfully completed
+    TargetLag:
+      type: object
+      description: Specifies the schedule for periodically refreshing the dynamic table.
+      properties:
+        type:
+          description: Type of lag, can be either USER_DEFINED or DOWNSTREAM.
+          type: string
+      discriminator:
+        propertyName: type
+        mapping:
+          USER_DEFINED: UserDefinedLag
+          DOWNSTREAM: DownstreamLag
+    UserDefinedLag:
+      description: User-defined target lag.
+      allOf:
+      - $ref: '#/components/schemas/TargetLag'
+      properties:
+        seconds:
+          type: integer
+          format: int64
+          description: Target lag time in seconds.
+      example:
+        seconds: 3600
+      required:
+      - seconds
+  securitySchemes:
+    KeyPair:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `KEYPAIR_JWT` if the token is a key-pair authentication JWT.
+    ExternalOAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Configure External Oauth with Snowflake (see <a href=https://docs.snowflake.com/en/user-guide/oauth-ext-overview>External OAuth overview</a>.) Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` and set the Token to the auth token received from the external Auth server.
+    SnowflakeOAuth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: /oauth/authorize
+          scopes: {}
+      description: Set `X-Snowflake-Authorization-Token-Type` to `OAUTH` if the token is snowflakeOAuth
+    ProgrammaticAccessToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Set `X-Snowflake-Authorization-Token-Type` to `PROGRAMMATIC_ACCESS_TOKEN` if the token is a programmatic access token.
+  headers:
+    Link:
+      description: Links to the page of results (e.g. the first page, the last page, etc.). The header can include multiple 'url' entries with different 'rel' attribute values that specify the page to return ('first', 'next', 'prev', and 'last').
+      schema:
+        type: string
+        example: </api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=0>; rel="first",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=1>; rel="next",</api/v2/results/01b66701-0000-001c-0000-0030000b91521?page=9>; rel="last"
+    X-Snowflake-Request-ID:
+      description: Unique ID of the API request.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    200SuccessResponse:
+      description: Successful request.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessResponse'
+    202SuccessAcceptedResponse:
+      headers:
+        Location:
+          schema:
+            type: string
+            description: Relative path for checking request status or getting the result, if available.
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      description: Successfully accepted the request, but it is not completed yet.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessAcceptedResponse'
+    400BadRequest:
+      description: Bad Request. The request payload is invalid or malformed. This happens if the application didn't send the correct request payload. The response body may include the error code and message indicating the actual cause. The application must reconstruct the request body for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    401Unauthorized:
+      description: Unauthorized. The request is not authorized. This happens if the attached access token is invalid or missing. The response body may include the error code and message indicating the actual cause, e.g., expired, invalid token. The application must obtain a new access token for retry.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    403Forbidden:
+      description: Forbidden. The request is forbidden. This can also happen if the request is made even if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    404NotFound:
+      description: Not Found. The request endpoint is not valid. This happens if the API endpoint does not exist, or if the API is not enabled.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    405MethodNotAllowed:
+      description: Method Not Allowed. The request method doesn't match the supported API. This happens, for example, if the application calls the API with GET method but the endpoint accepts only POST.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    408RequestTimeout:
+      description: Request Timeout. This indicates that the request from the client timed out and was not completed by the server.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    409Conflict:
+      description: Conflict. The requested operation could not be performed due to a conflicting state that could not be resolved. This usually happens when a CREATE request was performed when there is a pre-existing resource with the same name, and also without one of the options orReplace/ifNotExists.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    410Gone:
+      description: Gone. This error is primarily intended to assist the task of web maintenance by notifying the recipient that the resource is intentionally unavailable.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    429LimitExceeded:
+      description: Limit Exceeded. The number of requests hit the rate limit. The application must slow down the frequency of hitting the API endpoints.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    500InternalServerError:
+      description: Internal Server Error. The server hit an unrecoverable system error. The response body may include the error code and message for further guidance. The application owner may need to reach out the customer support.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    503ServiceUnavailable:
+      description: Service Unavailable. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    504GatewayTimeout:
+      description: Gateway Timeout. The request was not processed due to server side timeouts. The application may retry with backoff. The jittered backoff is recommended.
+      headers:
+        X-Snowflake-Request-ID:
+          $ref: '#/components/headers/X-Snowflake-Request-ID'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+security:
+- KeyPair: []
+- ExternalOAuth: []
+- SnowflakeOAuth: []
+- ProgrammaticAccessToken: []
