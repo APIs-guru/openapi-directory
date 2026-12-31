@@ -1,0 +1,3425 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/shipping_shipment_tracking_v1.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/paypal.com/
+openapi: '3.0.3'
+info:
+  title: Shipment Tracking
+  description: |-
+    Merchants can use the PayPal Add Tracking API to manage tracking information. Merchants can add tracking numbers and associated information to PayPal. There are 2 ways in which tracking details can be shared to PayPal.
+    If you have a legacy integration that doesn't use the Orders v2 API, share tracking details through the <a href="/docs/tracking/tracking-api/">Add Shipping Tracking API</a>. If you are using the Orders v2 API, share tracking details through the <a href="/docs/tracking/orders-api/integrate/">Orders v2 API</a>.After adding these details to PayPal, merchants can:<ul><li>Update tracking details.</li><li>Show tracking details.</li><li>Cancel tracking numbers.</li></ul>For more information, see the <a href="/docs/tracking/tracking-api/">Add Tracking API Overview</a> and <a href="/docs/tracking/tracking-api/integrate/">Add Tracking API Integration Guide</a>.
+  version: '1.9'
+  contact: {}
+  license:
+    name: Apache-2.0
+    url: https://github.com/paypal/paypal-rest-api-specifications/blob/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/LICENSE
+  x-apisguru-categories:
+  - payment
+  x-origin:
+  - format: openapi
+    url: https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/shipping_shipment_tracking_v1.json
+    version: '3.0'
+  x-providerName: paypal.com
+  x-serviceName: shipping-shipment-tracking
+servers:
+- url: https://api-m.sandbox.paypal.com
+  description: PayPal Sandbox Environment
+- url: https://api-m.paypal.com
+  description: PayPal Live Environment
+tags:
+- name: trackers
+  description: Use the `/trackers` resource to create and manage tracking information for PayPal transactions.
+- name: trackers-batch
+  description: Use the `/trackers-batch` resource to add tracking information for multiple PayPal transactions.
+- name: carriers-recommend
+  description: Use the `/carriers-recommendations` to detect the possible carriers corresponding the tracking info from tracking aggregator.
+- name: carriers
+  description: Use the `/carriers` resource to list/detect all the carriers available for tracking in PayPal and its subsidiary.
+- name: shipments
+  description: Use the `/shipments` resource to fetch all the shipments associated with a given Paypal Account Id.
+- name: shipment-tracker
+  description: Use the `/shipment-tracker` resource to track the shipment.
+- name: unsubscribe-shipment-tracking
+  description: Use the `/unsubscribe-shipment-tracking` resource to unsubscribe from multiple shipments.
+- name: shipment-trackings-update
+  description: Use the `/shipment-trackings-update` resource to update shipments with live tracking data.
+- name: tracking-shipments
+  description: Use the `/tracking-shipments` resource to track shipments.
+externalDocs:
+  url: https://developer.paypal.com/docs/api/tracking/v1/
+paths:
+  /v1/shipping/trackers-batch:
+    post:
+      summary: Add tracking information for multiple PayPal transactions
+      description: <blockquote><strong>Deprecation notice:</strong> Adding tracking details for an order through <code>/v1/shipping/trackers-batch</code> is deprecated as its a legacy way of integration. Use the new <a href="/docs/tracking/orders-api/integrate/">Orders v2 API</a> to share tracking details with PayPal.</blockquote>Adds tracking information, with or without tracking numbers, for multiple PayPal transactions. Accepts up to 20 tracking IDs. For more information, see <a href="/docs/tracking/tracking-api/integrate/#link-addtrackinginformationwithtrackingnumbers">Add tracking information with tracking numbers</a> and <a href="/docs/tracking/tracking-api/integrate/#link-addtrackinginformationwithouttrackingnumbers">Add tracking information without tracking numbers</a>.
+      operationId: trackers-batch.post
+      responses:
+        '200':
+          description: A successful request returns the HTTP 200 OK status code and a JSON response body that shows tracking information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/batch_tracker_collection'
+        '400':
+          description: The request is not well-formed, syntactically incorrect, or violates schema.
+        '403':
+          description: The authorization failed due to insufficient permissions.
+        '404':
+          description: The specified resource does not exist.
+        '500':
+          description: An internal server error has occurred.
+        default:
+          description: The error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+      requestBody:
+        $ref: '#/components/requestBodies/tracker_collection'
+      security:
+      - Oauth2:
+        - https://uri.paypal.com/services/shipping/trackers/readwrite
+      tags:
+      - trackers-batch
+  /v1/shipping/trackers:
+    post:
+      summary: Add tracking information for PayPal transaction
+      description: Adds tracking information for a PayPal transaction.
+      operationId: trackers.post
+      responses:
+        '200':
+          description: A successful request returns the HTTP 200 OK status code and a JSON response body that shows tracking information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tracker_identifier_collection'
+        default:
+          description: The error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+      requestBody:
+        $ref: '#/components/requestBodies/tracker_collection'
+      security:
+      - Oauth2:
+        - https://uri.paypal.com/services/shipping/trackers/readwrite
+      tags:
+      - trackers
+    get:
+      summary: List tracking information
+      description: Lists tracking information that meet search criteria. The tracking ID is required but the tracking number is optional.
+      operationId: trackers-batch.get
+      responses:
+        '200':
+          description: A successful request returns the HTTP 200 OK status code and a JSON response body that lists tracking information that meets search criteria.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tracker'
+        default:
+          description: The error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+      parameters:
+      - $ref: '#/components/parameters/transaction_id'
+      - $ref: '#/components/parameters/tracking_number'
+      - $ref: '#/components/parameters/account_id'
+      security:
+      - Oauth2:
+        - https://uri.paypal.com/services/shipping/trackers/read
+        - https://uri.paypal.com/services/shipping/trackers/readwrite
+      tags:
+      - trackers
+  /v1/shipping/trackers/{id}:
+    put:
+      summary: Update or cancel tracking information for PayPal transaction
+      description: Updates or cancels the tracking information for a PayPal transaction, by ID. To cancel tracking information, call this method and set the status to CANCELLED. For more information, see <a href="/docs/tracking/tracking-api/integrate/#link-updateorcanceltrackinginformation">Update or cancel tracking information</a>.
+      operationId: trackers.put
+      responses:
+        '204':
+          description: A successful request returns the HTTP 204 OK status code with no JSON response body.
+        default:
+          description: The error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+      parameters:
+      - $ref: '#/components/parameters/id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/tracker'
+      security:
+      - Oauth2:
+        - https://uri.paypal.com/services/shipping/trackers/readwrite
+      tags:
+      - trackers
+    get:
+      summary: Show tracking information
+      description: Shows tracking information, by tracker ID, for a PayPal transaction.
+      operationId: trackers.get
+      responses:
+        '200':
+          description: A successful request returns the HTTP `200 OK` status code and a JSON response body that shows tracking information.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tracker'
+        default:
+          description: The error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/error'
+      parameters:
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/account_id'
+      security:
+      - Oauth2:
+        - https://uri.paypal.com/services/shipping/trackers/read
+        - https://uri.paypal.com/services/shipping/trackers/readwrite
+      tags:
+      - trackers
+components:
+  requestBodies:
+    tracker_collection:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/tracker_collection'
+  securitySchemes:
+    Oauth2:
+      type: oauth2
+      description: Oauth 2.0 authentication
+      flows:
+        clientCredentials:
+          tokenUrl: /v1/oauth2/token
+          scopes:
+            https://uri.paypal.com/services/shipping/trackers/readwrite: Create or update tracking information
+            https://uri.paypal.com/services/shipping/trackers/read: Retrieve tracking information
+  schemas:
+    batch_tracker_collection:
+      type: object
+      title: Batch Tracker Collection
+      description: The add tracking information for multiple PayPal transactions response details.
+      properties:
+        tracker_identifiers:
+          $ref: '#/components/schemas/tracker_identifier_list'
+        errors:
+          $ref: '#/components/schemas/error_list'
+        links:
+          $ref: '#/components/schemas/batch_tracker_collection_definitions-link_description_list'
+    batch_tracker_collection_definitions-link_description_list:
+      type: array
+      description: An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links).
+      readOnly: true
+      items:
+        $ref: '#/components/schemas/link_description'
+      minItems: 1
+      maxItems: 1
+    carrier:
+      type: string
+      title: Carrier
+      description: The carrier for the shipment. Carrier information is required when tracking_number is provided. Some carriers have a global version as well as local subsidiaries. The subsidiaries are repeated over many countries and might also have an entry in the global list. Choose the carrier for your country. If the carrier is not available for your country, choose the global version of the carrier. If your carrier name is not in the list, set `carrier` to `OTHER` and set carrier name in `carrier_name_other`. For allowed values, see <a href="/docs/tracking/reference/carriers/">Carriers</a>.
+      minLength: 1
+      maxLength: 64
+      pattern: ^.*$
+      x-enumDescriptions:
+      - value: 2EBOX
+        description: <a href="https://2eboxcasilla.com/">2ebox courier</a>.
+      - value: 360LION
+        description: <a href="https://www.360lion.com/">360 Lion Express</a>.
+      - value: 3JMSLOGISTICS
+        description: <a href="https://3jmslogistics.com/">3JMS Logistics</a>.
+      - value: '4_72'
+        description: 4-72 Entregando
+      - value: 6LS
+        description: <a href="http://www.6ls.cc/">6ls.com</a>.
+      - value: A1POST
+        description: <a href="https://a1post.bg/">A1Post</a>.
+      - value: AAA_COOPER
+        description: <a href="https://www.aaacooper.com/">AAA Cooper</a>.
+      - value: ABCUSTOM
+        description: <a href="https://www.abcustom.es/portal/en/home">AB Custom Group</a>.
+      - value: ABXEXPRESS_MY
+        description: <a href="https://www.abxexpress.com.my/">ABX Express</a>.
+      - value: ACOMMMERCE
+        description: <a href="https://www.acommerce.asia/">aCommerce</a>.
+      - value: ACSWORLDWIDE
+        description: <a href="http://www.acsnets.com/">ACS Worldwide Express</a>.
+      - value: ACS_GR
+        description: <a href="https://www.acscourier.net/">ACS Courier</a>.
+      - value: ADERONLINE
+        description: <a href="http://aderonline.com">Ader couriers</a>.
+      - value: ADICIONAL
+        description: <a href="http://www.adicional.pt/">Adicional Logistics</a>.
+      - value: ADSONE
+        description: <a href="https://www.adsone.com.au/">ADSone</a>.
+      - value: ADUIEPYLE
+        description: <a href="https://www.aduiepyle.com/">A Duie Pyle</a>.
+      - value: AERONET
+        description: <a href="https://www.aeronet.com/">Aeronet couriers</a>.
+      - value: AEX
+        description: <a href="https://www.aex.com.py/web/">AEX Group</a>.
+      - value: AFLLOG_FTP
+        description: <a href="https://www.afllog.com/">AFL LOGISTICS</a>.
+      - value: AGILITY
+        description: <a href="https://www.agility.com/en/homepage/">Agility</a>.
+      - value: AIRMEE_WEBHOOK
+        description: <a href="https://www.airmee.com/">Airmee couriers</a>.
+      - value: AIR_CANADA_GLOBAL
+        description: <a href="https://www.rivolution.com/">Rivo (Air canada)</a>.
+      - value: ALFATREX
+        description: <a href="www.alfatrex.id">AlfaTrex</a>.
+      - value: ALLIEDEXPRESS
+        description: <a href="https://www.alliedexpress.com.au/">Allied Express</a>.
+      - value: ALLJOY
+        description: <a href="http://www.alljoylogistics.com/">ALLJOY SUPPLY CHAIN</a>.
+      - value: ALPHAFAST
+        description: <a href="http://www.alphafast.com/">Alphafast (www.alphafast.com)</a>.
+      - value: ALWAYS_EXPRESS
+        description: <a href="https://www.always-express.com">Always Express</a>.
+      - value: AMAZON
+        description: <a href="https://ship.amazon.co.uk/requestinfo">Amazon Shipping</a>.
+      - value: AMAZON_FBA_SWISHIP
+        description: <a href="https://swiship.co.uk/">Swiship UK</a>.
+      - value: AMAZON_SHIP_MCF
+        description: <a href="https://www.amazon.com/">Amazon Shipping + Amazon MCF</a>.
+      - value: AMSTAN
+        description: <a href="https://amstan.com/">Amstan Logistics</a>.
+      - value: AMS_GRP
+        description: <a href="https://www.amsegroup.com.au/">AMS Group</a>.
+      - value: ANDREANI
+        description: <a href="https://www.andreani.com/">Grupo logistico Andreani</a>.
+      - value: ANICAM_BOX
+        description: <a href="https://www.anicamboxexpress.com/">ANICAM BOX EXPRESS</a>.
+      - value: ANJUN
+        description: <a href="http://www.szanjun.com/">Anjun couriers</a>.
+      - value: ANSERX
+        description: <a href="http://www.anserx.com/">ANSERX courier</a>.
+      - value: AN_POST
+        description: <a href="https://www.anpost.ie/AnPost/">An Post</a>.
+      - value: AO_COURIER
+        description: <a href="https://ao.com/">AO Logistics</a>.
+      - value: AO_DEUTSCHLAND
+        description: <a href="https://www.ao.de/">AO Deutschland</a>.
+      - value: APC_OVERNIGHT
+        description: <a href="https://www.apc-overnight.com/">APC overnight (apc-overnight.com)</a>.
+      - value: APC_OVERNIGHT_CONNUM
+        description: <a href="https://apc-overnight.com/">APC Overnight Consignment</a>.
+      - value: APG
+        description: <a href="https://apgecommerce.com/">APG eCommerce Solutions</a>.
+      - value: APRISAEXPRESS
+        description: <a href="http://www.aprisaexpress.com">Aprisa Express</a>.
+      - value: AQUILINE
+        description: <a href="https://aquiline-tracking.com/">Aquiline</a>.
+      - value: ARAMEX
+        description: <a href="https://www.aramex.com/">Aramex</a>.
+      - value: ARAMEX_AU
+        description: <a href="https://www.aramex.com.au/">Aramex Australia (formerly Fastway AU)</a>.
+      - value: ARCO_SPEDIZIONI
+        description: <a href="https://www.arcospedizioni.it/">Arco Spedizioni SP</a>.
+      - value: ARE_EMIRATES_POST
+        description: <a href="https://www.epg.gov.ae/">Emirates Post</a>.
+      - value: ARG_OCA
+        description: <a href="https://www.oca.com.ar/">OCA Argentina</a>.
+      - value: ARK_LOGISTICS
+        description: <a href="https://arklogistics.co.uk">ARK Logistics</a>.
+      - value: ASE
+        description: <a href="https://www.ase.com.tr/">ASE KARGO</a>.
+      - value: ASENDIA_HK
+        description: <a href="https://www.asendia.hk">Asendia HonKong</a>.
+      - value: ASENDIA_UK
+        description: <a href="https://www.asendia.co.uk/">Asendia UK</a>.
+      - value: ASENDIA_USA
+        description: <a href="http://www.brokersworldwide.com/">Asendia USA</a>.
+      - value: ASIGNA
+        description: <a href="http://www.logisticacanaria.es/">ASIGNA courier</a>.
+      - value: AUPOST_CN
+        description: <a href="https://www.aupost.org/">AuPost China</a>.
+      - value: AUSTRIAN_POST_EXPRESS
+        description: <a href="http://www.post.at">austrian post</a>.
+      - value: AUS_STARTRACK
+        description: <a href="https://startrack.com.au/">StarTrack (startrack.com.au)</a>.
+      - value: AUS_TOLL
+        description: <a href="https://www.tollpriority.com.au/portal/page/portal/TOLL_PRIORITY/Home">TOLL Australia</a>.
+      - value: AU_AUSTRIAN_POST
+        description: <a href="http://www.post.at">Austrian Post (Registered)</a>.
+      - value: AU_AU_POST
+        description: <a href="https://auspost.com.au/">Australia Post</a>.
+      - value: AU_TNT
+        description: <a href="https://www.tntexpress.com.au/">TNT Australia</a>.
+      - value: AVERITT
+        description: <a href="https://www.averittexpress.com/">Averitt Express</a>.
+      - value: BEL_DHL
+        description: <a href="http://www.dhl.nl/">DHL Benelux</a>.
+      - value: BEL_RS
+        description: <a href="https://www.8256ru.com">BEL North Russia</a>.
+      - value: BESTWAYPARCEL
+        description: <a href="http://bestwayparcel.com/">Best Way Parcel</a>.
+      - value: BE_BPOST
+        description: <a href="https://www.bpost.be/">Bpost (www.bpost.be)</a>.
+      - value: BE_KIALA
+        description: <a href="https://www.kiala.nl/">Kiala</a>.
+      - value: BG_BULGARIAN_POST
+        description: <a href="https://www.bgpost.bg/">Bulgarian Posts</a>.
+      - value: BH_POSTA
+        description: <a href="https://www.posta.ba/">BH Posta (www.posta.ba)</a>.
+      - value: BH_WORLDWIDE
+        description: <a href="https://www.bhworldwide.com">B&H Worldwide</a>.
+      - value: BIRDSYSTEM
+        description: <a href="https://www.birdsystem.co.uk/">BirdSystem</a>.
+      - value: BJSHOMEDELIVERY
+        description: <a href="https://www.bjshomedelivery.com/">BJS Distribution courier</a>.
+      - value: BLINKLASTMILE
+        description: <a href="https://blinklastmile.com/">Blink</a>.
+      - value: BLR_BELPOST
+        description: <a href="https://www.belpost.by">Belpost</a>.
+      - value: BLUECARE
+        description: <a href="https://www.bluecare.express/">Bluecare Express Ltd</a>.
+      - value: BLUESTAR
+        description: <a href="http://www.bluestarlogistics.com.au/">Blue Star</a>.
+      - value: BLUEX
+        description: <a href="https://www.bluex.cl/PortalPublico/index.xhtml">Blue Express</a>.
+      - value: BNEED
+        description: <a href="http://www.bneed.pt/">Bneed courier</a>.
+      - value: BOMBINOEXP
+        description: <a href="https://www.bombinoexp.com/">Bombino Express Pvt</a>.
+      - value: BOND
+        description: <a href="https://www.withbond.com/">Bond courier</a>.
+      - value: BONDSCOURIERS
+        description: <a href="https://www.bondscouriers.com.au">Bonds Courier Service (bondscouriers.com.au)</a>.
+      - value: BORDEREXPRESS
+        description: <a href="https://www.borderexpress.com.au/">Border Express</a>.
+      - value: BOX_BERRY
+        description: <a href="https://boxberry.ru">Boxberry courier</a>.
+      - value: BPOST_INT
+        description: <a href="http://www.bpostinternational.com/">Bpost international</a>.
+      - value: BRA_CORREIOS
+        description: <a href="https://correios.com.br/">Correios Brazil</a>.
+      - value: BRING
+        description: <a href="https://www.bring.com/">Bring</a>.
+      - value: BROUWER_TRANSPORT
+        description: <a href="https://brtl.nl/nl">Brouwer Transport en Logistiek</a>.
+      - value: BRT_IT
+        description: <a href="https://www.brt.it/">BRT couriers Italy (www.brt.it)</a>.
+      - value: BRT_IT_PARCELID
+        description: <a href="https://www.brt.it/">BRT Bartolini(Parcel ID)</a>.
+      - value: BRT_IT_SENDER_REF
+        description: <a href="https://www.brt.it">BRT Bartolini(Sender Reference)</a>.
+      - value: BUDBEE_WEBHOOK
+        description: <a href="https://budbee.com/en/">Budbee courier</a>.
+      - value: BUYLOGIC
+        description: <a href="http://www.buylogic.cc/">buylogic</a>.
+      - value: B_TWO_C_EUROPE
+        description: <a href="https://b2ceurope.eu/">B2C courier Europe</a>.
+      - value: CAE_DELIVERS
+        description: <a href="https://caedelivers.com">CAE Delivers</a>.
+      - value: CAINIAO
+        description: <a href="https://global.cainiao.com/">AliExpress Standard Shipping</a>.
+      - value: CARIBOU
+        description: <a href="https://wearecaribou.com/">Caribou</a>.
+      - value: CARRIERS
+        description: <a href="https://www.carriers.com.br/site/">Carriers courier</a>.
+      - value: CARRY_FLAP
+        description: <a href="https://carry-flap.com/">Carry-Flap Co.</a>.
+      - value: CA_CANADA_POST
+        description: <a href="https://www.canadapost.ca/">Canada Post</a>.
+      - value: CA_CANPAR
+        description: <a href="https://www.canpar.ca/en/home.jsp">Canpar Courier</a>.
+      - value: CA_GREYHOUND
+        description: <a href="https://www.shipgreyhound.com/">Greyhound</a>.
+      - value: CA_PUROLATOR
+        description: <a href="https://www.purolator.com/">Purolator</a>.
+      - value: CBL_LOGISTICA
+        description: <a href="https://www.cbl-logistica.com">CBL Logistica</a>.
+      - value: CDEK
+        description: <a href="https://cdek.ru/">CDEK courier</a>.
+      - value: CDEK_TR
+        description: <a href="www.cdek.com.tr">CDEK TR</a>.
+      - value: CELERITAS
+        description: <a href="https://celeritastransporte.com/">Celeritas Transporte</a>.
+      - value: CELLO_SQUARE
+        description: <a href="https://www.cellologistics.com/cellosq/web/pc/html/eng/square/overview.html?param=0___btn_goto_main">Cello Square</a>.
+      - value: CESKA_CZ
+        description: <a href="http://www.ceskaposta.cz/">Czech Post</a>.
+      - value: CEVA
+        description: <a href="https://www.cevalogistics.com/">CEVA LOGISTICS</a>.
+      - value: CFL_LOGISTICS
+        description: <a href="http://www.cflhk.com/en/">CFL Logistics</a>.
+      - value: CGS_EXPRESS
+        description: <a href="http://cgs-express.com/">CGS Express</a>.
+      - value: CHAMPION_LOGISTICS
+        description: <a href="https://www.champlog.com/">Champion Logistics</a>.
+      - value: CHITCHATS
+        description: <a href="https://chitchats.com">Chit Chats</a>.
+      - value: CHOIR_EXP
+        description: <a href="https://choirexpress.co.id/id">Choir Express Indonesia</a>.
+      - value: CHROBINSON
+        description: <a href="https://www.chrobinson.com/">C.H. Robinson Worldwide</a>.
+      - value: CHRONOPOST_FR
+        description: <a href="https://www.chronopost.fr/">Chronopost france (www.chronopost.fr)</a>.
+      - value: CHUKOU1
+        description: <a href="https://www.chukou1.com/">Chukou1</a>.
+      - value: CH_SWISS_POST_PRIORITY
+        description: <a href="https://www.post.ch/">Swiss Post</a>.
+      - value: CITYLINK_MY
+        description: <a href="https://www.citylinkexpress.com/">City-Link Express</a>.
+      - value: CJPACKET
+        description: <a href="https://cjpacket.com/">CJ Packet</a>.
+      - value: CJ_CENTURY
+        description: <a href="https://www.cjlogistics.com/en/network/en-my">CJ Century</a>.
+      - value: CJ_GLS
+        description: <a href="http://www.cjgls.com/eng/">CJ GLS</a>.
+      - value: CJ_HK_INTERNATIONAL
+        description: <a href="https://www.cjlogistics.com/en/main">CJ Logistics International(Hong Kong)</a>.
+      - value: CJ_INT_MY
+        description: <a href="https://www.cjlogistics.com/en/network/en-my">CJ International malaysia</a>.
+      - value: CJ_KR
+        description: <a href="https://www.cjlogistics.com/en/network/th-th">CJ Korea Express</a>.
+      - value: CJ_LOGISTICS
+        description: <a href="https://www.cjlogistics.com/en/network/en-sg">CJ Logistics International</a>.
+      - value: CJ_TH
+        description: <a href="https://www.cjlogistics.com/en/network/en-ph">CJ Transnational Philippines</a>.
+      - value: CLEVY_LINKS
+        description: <a href="https://clevylinks.com/">Clevy Links</a>.
+      - value: CLE_LOGISTICS
+        description: <a href="http://www.clels.com">CL E-Logistics Solutions Limited</a>.
+      - value: CLOUDWISH_ASIA
+        description: <a href="https://www.cloudwish.asia/">Cloudwish Asia</a>.
+      - value: CNDEXPRESS
+        description: <a href="http://www.cndexpress.com/">CND Express</a>.
+      - value: CNEXPS
+        description: <a href="http://www.cne.com/">CNE Express</a>.
+      - value: CNWANGTONG
+        description: <a href="https://cnwangtong.com/">cnwangtong</a>.
+      - value: CN_17POST
+        description: <a href="http://17postservice.com/">17 Post Service</a>.
+      - value: CN_BESTEXPRESS
+        description: <a href="https://www.800bestex.com/">Best Express</a>.
+      - value: CN_BOXC
+        description: <a href="https://boxc.com/">BoxC courier</a>.
+      - value: CN_CHINA_POST_EMS
+        description: <a href="http://yjcx.chinapost.com.cn/">China Post</a>.
+      - value: CN_DPEX
+        description: <a href="https://www.dpex.com">DPEX</a>.
+      - value: CN_EMS
+        description: <a href="http://yjcx.chinapost.com.cn/qps/yjcx">EMS China (www.ems.post)</a>.
+      - value: CN_EQUICK
+        description: <a href="https://www.equick.cn">Equick China</a>.
+      - value: CN_JCEX
+        description: <a href="https://www.jcex.com">JCEX courier</a>.
+      - value: CN_PAYPAL_PACKAGE
+        description: <a href="http://www.ppbyb.com/">PayPal Package</a>.
+      - value: CN_POST56
+        description: <a href="http://www.post56.cn/">Post56</a>.
+      - value: CN_SF_EXPRESS
+        description: <a href="https://www.sf-express.com/">SF Express (www.sf-express.com)</a>.
+      - value: CN_STO
+        description: <a href="https://www.sto.cn/">STO Express</a>.
+      - value: CN_WEDO
+        description: <a href="http://www.wedoexpress.com/">WeDo Logistics</a>.
+      - value: CN_WISHPOST
+        description: <a href="https://www.wishpost.cn/">WishPost</a>.
+      - value: CN_YUNDA
+        description: <a href="http://www.yundaex.com/">Yunda Express</a>.
+      - value: COLIS_PRIVE
+        description: <a href="https://www.colisprive.com/moncolis/">Colis Privé</a>.
+      - value: COLLECTCO
+        description: <a href="https://collectco.my">CollectCo</a>.
+      - value: COLLIVERY
+        description: <a href="https://www.collivery.net">MDS Collivery Pty (Ltd)</a>.
+      - value: COMET_TECH
+        description: <a href="https://comet-tech.com.cn/">CometTech</a>.
+      - value: CONTINENTAL
+        description: <a href="https://www.contin-global.com/">Continental</a>.
+      - value: CON_WAY
+        description: <a href="https://www.con-way.com">Con-way Freight</a>.
+      - value: COORDINADORA
+        description: <a href="https://www.coordinadora.com/">Coordinadora</a>.
+      - value: COPA_COURIER
+        description: <a href="https://www.copacourier.com">Copa Airlines Courier</a>.
+      - value: COPE
+        description: <a href="https://www.cope.com.au/">Cope Sensitive Freight</a>.
+      - value: CORPORATECOURIERS_WEBHOOK
+        description: <a href="https://www.corporatecouriers.net/">Corporate Couriers</a>.
+      - value: CORREOS_DE_MEXICO
+        description: <a href="http://www.correosdemexico.com.mx/Paginas/Inicio.aspx">correos mexico</a>.
+      - value: CORREOS_ES
+        description: <a href="https://www.correos.es">correos Express (www.correos.es)</a>.
+      - value: CORREOS_EXPRESS
+        description: <a href="https://www.correosexpress.com">Correos Express</a>.
+      - value: CORREO_UY
+        description: <a href="https://www.correo.com.uy/home">Correo Uruguayo</a>.
+      - value: COSTMETICSNOW
+        description: <a href="https://www.cosmeticsnow.com/">Cosmetics Now</a>.
+      - value: COURANT_PLUS
+        description: <a href="https://courant.plus/">Courant Plus</a>.
+      - value: COUREX
+        description: <a href="https://www.urbanfox.asia/">Urbanfox</a>.
+      - value: COURIERS_PLEASE
+        description: <a href="https://www.couriersplease.com.au">CouriersPlease (couriersplease.com.au)</a>.
+      - value: CPACKET
+        description: <a href="http://www.canadaposteway.cn">Cpacket couriers</a>.
+      - value: CPEX
+        description: <a href="http://www.cpex.ltd">Captain Express International</a>.
+      - value: CROSHOT
+        description: <a href="https://www.croshot.com/">Croshot</a>.
+      - value: CSE
+        description: <a href="https://www.cse.ru/">CSE courier</a>.
+      - value: CTC_EXPRESS
+        description: <a href="www.ctc-express.com.tw">CTC Express</a>.
+      - value: CUBYN
+        description: <a href="https://www.cubyn.com/">Cubyn</a>.
+      - value: CUCKOOEXPRESS
+        description: <a href="http://www.cuckooexpress.com/">Cuckoo Express</a>.
+      - value: CYPRUS_POST_CYP
+        description: <a href="https://www.cypruspost.post/">cyprus post</a>.
+      - value: DAIGLOBALTRACK
+        description: <a href="https://www.daipost.com/">DAI Post</a>.
+      - value: DAJIN
+        description: <a href="http://www.aqrum.com/">Shanghai Aqrum Chemical Logistics Co.Ltd</a>.
+      - value: DANSKE_FRAGT
+        description: <a href="https://www.fragt.dk/">Danske Fragtaend</a>.
+      - value: DAWN_WING
+        description: <a href="http://www.dawnwing.co.za/">Dawn Wing</a>.
+      - value: DAYTON_FREIGHT
+        description: <a href="https://www.daytonfreight.com/">Dayton Freight</a>.
+      - value: DBSCHENKER_B2B
+        description: <a href="https://www.schenker.nu/online_network/prod/WebCos_001/TrackingB2B_C1">DB Schenker B2B</a>.
+      - value: DBSCHENKER_SE
+        description: <a href="https://www.dbschenker.com/">DB Schenker (www.dbschenker.com)</a>.
+      - value: DBSCHENKER_SV
+        description: <a href="https://www.dbschenker.com/se-sv">DB Schenker Sweden</a>.
+      - value: DDEXPRESS
+        description: <a href="https://dd.express/">DD Express Courier</a>.
+      - value: DEALERSEND
+        description: <a href="https://www.dealer-send.com/en">DealerSend</a>.
+      - value: DELIVERYONTIME
+        description: <a href="http://www.bizlog.in">DELIVERYONTIME LOGISTICS PVT LTD</a>.
+      - value: DELNEXT
+        description: <a href="https://www.delnext.com/EN/">Delnext</a>.
+      - value: DELTEC_UK
+        description: <a href="https://www.deltec-courier.com/">Deltec Courier</a>.
+      - value: DEMANDSHIP
+        description: <a href="http://www.demandship.com/">DemandShip</a>.
+      - value: DESCARTES
+        description: <a href="https://www.innovelsolutions.com">Innovel courier</a>.
+      - value: DESIGNERTRANSPORT_WEBHOOK
+        description: <a href="https://designertransport.com.au/">Designer Transport</a>.
+      - value: DESTINY
+        description: <a href="https://www.destinyltl.com/">Destiny Transportation</a>.
+      - value: DEX_I
+        description: <a href="http://www.dex-i.com/">DEX-I courier</a>.
+      - value: DE_ASENDIA
+        description: <a href="https://www.asendia.de/">Asendia Germany</a>.
+      - value: DE_DEUTSCHE
+        description: <a href="https://www.deutschepost.de/sendung/simpleQuery.html">Deutsche post</a>.
+      - value: DE_DEUTSCHE_POST_DHL_WITHIN_EUROPE_TRACKNET
+        description: <a href="https://www.dhl.de/">Deutsche Post DHL</a>.
+      - value: DE_DHL_EXPRESS
+        description: <a href="http://www.dhl.com/">DHL Express</a>.
+      - value: DE_DPD_DELISTRACK
+        description: <a href="https://www.dpd.com/de_privatkunden/">DPD Germany</a>.
+      - value: DE_GLS
+        description: <a href="https://gls-group.eu/EU/en/home">GLS parcel services (www.gls-group.eu)</a>.
+      - value: DHL
+        description: <a href="https://mydhl.express.dhl">dhl Global</a>.
+      - value: DHL_ACTIVE_TRACING
+        description: <a href="https://activetracing.dhl.com/DatPublic/datSelection.do">DHL Active Tracing</a>.
+      - value: DHL_AU
+        description: <a href="https://www.logistics.dhl/us-en/home/our-divisions/supply-chain.html">DHL Supply Chain Australia</a>.
+      - value: DHL_BENELUX
+        description: <a href="http://www.dhl.nl/">dhl benelux</a>.
+      - value: DHL_ECOMERCE_ASA
+        description: <a href="https://www.logistics.dhl/global-en/home/our-divisions/ecommerce.html">DHL eCommerce Asia (API)</a>.
+      - value: DHL_ES
+        description: <a href="http://www.dhl.es/">DHL Spain(www.dhl.com)</a>.
+      - value: DHL_FR
+        description: <a href="https://webtrack.dhlglobalmail.com/">DHL France (www.dhl.com)</a>.
+      - value: DHL_FREIGHT
+        description: <a href="https://www.dhl.com/global-en/home/our-divisions/freight.html">DHL Freight</a>.
+      - value: DHL_GLOBAL_MAIL_ASIA
+        description: <a href="https://ecommerceportal.dhl.com/track/">DHL Global Mail Asia (www.dhl.com)</a>.
+      - value: DHL_HK
+        description: <a href="http://www.dhl.com.hk/">DHL HonKong</a>.
+      - value: DHL_JP
+        description: <a href="https://mydhl.express.dhl">DHL Japan</a>.
+      - value: DHL_PARCEL_ES
+        description: <a href="https://www.dhlparcel.es/en/private-customers.html">DHL parcel Spain(www.dhl.com)</a>.
+      - value: DHL_PARCEL_NL
+        description: <a href="https://www.dhlparcel.nl/">DHL Parcel NL</a>.
+      - value: DHL_PARCEL_RU
+        description: <a href="https://parcel4u-gm.xlogics.eu/XTrace/default.aspx">DHL Parcel Russia</a>.
+      - value: DHL_PL
+        description: <a href="http://www.dhl.com.pl/">DHL Poland</a>.
+      - value: DHL_REFR
+        description: <a href="https://www.dhl.com/">DHl (Reference number)</a>.
+      - value: DHL_SG
+        description: <a href="https://mydhl.express.dhl">dhl Singapore</a>.
+      - value: DHL_SUPPLY_CHAIN
+        description: <a href="https://mysctrackandtrace.dhl.com/">DHL Supply Chain APAC</a>.
+      - value: DHL_UK
+        description: <a href="https://www.dhlparcel.co.uk/en/business-users.html">dhl UK</a>.
+      - value: DIAMOND_EUROGISTICS
+        description: <a href="https://www.diamondeurogistics.co.uk/">Diamond Eurogistics Limited</a>.
+      - value: DICOM
+        description: <a href="http://www.dicom.com/">GLS Logistic Systems Canada Ltd./Dicom</a>.
+      - value: DIDADI
+        description: <a href="https://mydidadi.com/">DIDADI Logistics tech</a>.
+      - value: DIMERCO
+        description: <a href="http://www.dimerco.com/">Dimerco Express Group</a>.
+      - value: DIRECTCOURIERS
+        description: <a href="https://www.directcouriers.com.au/">Direct Couriers</a>.
+      - value: DIRECTLOG
+        description: <a href="http://www.directlog.com.br/">Directlog (www.directlog.com.br)</a>.
+      - value: DIRECTPARCELS
+        description: <a href="https://directparcels.co.uk/">Direct Parcels</a>.
+      - value: DMM_NETWORK
+        description: <a href="http://www.dmmnetwork.it/">DMM Network</a>.
+      - value: DMS_MATRIX
+        description: <a href="https://dmsmatrix.net/trackings/get_info">DMSMatrix</a>.
+      - value: DOBROPOST
+        description: <a href="https://dobropost.com/">DobroPost</a>.
+      - value: DOORA
+        description: <a href="https://www.doora.co.kr">Doora Logistics</a>.
+      - value: DOORDASH_WEBHOOK
+        description: <a href="https://www.doordash.com/">DoorDash</a>.
+      - value: DPD
+        description: <a href="https://www.dpd.com/">DPD</a>.
+      - value: DPD_DELISTRACK
+        description: <a href="https://www.dpd.com/">DPD delistrack</a>.
+      - value: DPD_FR
+        description: <a href="https://www.dpd.fr/">DPD France</a>.
+      - value: DPD_HGRY
+        description: <a href="https://www.dpd.com/hu/hu/">DPD Hungary</a>.
+      - value: DPD_HK
+        description: <a href="http://dpdgroup.cn">DPD HongKong</a>.
+      - value: DPD_IR
+        description: <a href="https://www.dpd.ie/">DPD Ireland</a>.
+      - value: DPD_LOCAL
+        description: <a href="https://www.dpdlocal.co.uk/">DPD Local</a>.
+      - value: DPD_LOCAL_REF
+        description: <a href="https://www.interlinkexpress.com/">DPD Local reference</a>.
+      - value: DPD_POLAND
+        description: <a href="https://www.dpd.com.pl/">DPD Poland</a>.
+      - value: DPD_RO
+        description: <a href="https://www.dpd.com/ro_en">DPD Romania</a>.
+      - value: DPD_RU
+        description: <a href="https://www.dpd.ru/">DPD Russia</a>.
+      - value: DPEX
+        description: <a href="http://www.szdpex.com.cn">DPEX (www.dpex.com)</a>.
+      - value: DPE_EXPRESS
+        description: <a href="http://www.dpe.net.cn">DPE Express</a>.
+      - value: DPE_SOUTH_AFRC
+        description: <a href="http://www.dpe.co.za/">DPE South Africa</a>.
+      - value: DSV
+        description: <a href="http://www.dsv.com/">DSV courier</a>.
+      - value: DTDC_AU
+        description: <a href="https://www.dtdcaustralia.com.au/">DTDC Australia</a>.
+      - value: DTDC_EXPRESS
+        description: <a href="https://www.dtdc.com">DTDC express</a>.
+      - value: DTDC_IN
+        description: <a href="https://dtdc.in/">DTDC India</a>.
+      - value: DTD_EXPR
+        description: <a href="http://dtddirect.com/">DTD Express</a>.
+      - value: DX_SFTP
+        description: <a href="https://www.thedx.co.uk">DX (SFTP)</a>.
+      - value: DYLT
+        description: <a href="http://www.dylt.com/">Daylight Transport</a>.
+      - value: DYNALOGIC
+        description: <a href="https://www.dynalogic.nl/">Dynamic Logistics</a>.
+      - value: EASY_MAIL
+        description: <a href="https://easy-mail.gr/">Easy Mail</a>.
+      - value: ECEXPRESS
+        description: <a href="http://en.ecexpress.com.cn/">ECexpress</a>.
+      - value: ECHO
+        description: <a href="https://echo.com/">Echo courier</a>.
+      - value: ECMS
+        description: <a href="https://www.ecmsglobal.com">ECMS International Logistics Co.</a>.
+      - value: ECOSCOOTING
+        description: <a href="https://www.ecoscooting.com/">ECOSCOOTING</a>.
+      - value: EFEX
+        description: <a href="http://efex.jp/">eFEx (E-Commerce Fulfillment & Express)</a>.
+      - value: EFS
+        description: <a href="http://efs.asia/script/users/main.php">EFS (E-commerce Fulfillment Service)</a>.
+      - value: EKART
+        description: <a href="https://www.ekartlogistics.com/">Ekart logistics (ekartlogistics.com)</a>.
+      - value: ELIAN_POST
+        description: <a href="http://www.elianpost.com/index.html">Yilian (Elian) Supply Chain</a>.
+      - value: EMPS_CN
+        description: <a href="http://www.empsexpress.com/">EMPS Express</a>.
+      - value: ENDEAVOUR_DELIVERY
+        description: <a href="https://endeavourdelivery.com.au/">Endeavour Delivery</a>.
+      - value: ENVIALIA_REFERENCE
+        description: <a href="https://www.envialia.com/envialia-en/">Envialia Reference</a>.
+      - value: EPARCEL_KR
+        description: <a href="https://eparcel.kr/">eParcel Korea</a>.
+      - value: EPST_GLBL
+        description: ePost Global
+      - value: EP_BOX
+        description: <a href="http://www.ep-box.com">EP-Box courier</a>.
+      - value: ESHIPPING
+        description: <a href="https://www.eshippinggateway.com/uexpress/index.html">Eshipping</a>.
+      - value: ESP_ASM
+        description: <a href="https://www.gls-spain.es/en/">ASM(GLS Spain)</a>.
+      - value: ESP_ENVIALIA
+        description: <a href="https://www.envialia.com/">Envialia</a>.
+      - value: ESP_MRW
+        description: <a href="https://www.mrw.es/">MRW spain</a>.
+      - value: ESP_NACEX
+        description: <a href="https://www.nacex.es/irHome.do">NACEX Spain</a>.
+      - value: ESP_PACKLINK
+        description: <a href="https://www.packlink.es/">Packlink</a>.
+      - value: ESP_REDUR
+        description: <a href="https://www.redur.es/">Redur Spain</a>.
+      - value: ETOMARS
+        description: <a href="https://www.etomars.com">Etomars</a>.
+      - value: ETOTAL
+        description: <a href="http://www.e-total.com/">eTotal Solution Limited</a>.
+      - value: ETS_EXPRESS
+        description: <a href="http://www.ets-express.com/">RETS express</a>.
+      - value: EU_FLEET_SOLUTIONS
+        description: <a href="http://www.eufleetsolutions.co.uk/">EU Fleet Solutions</a>.
+      - value: EU_IMX
+        description: <a href="http://www.imxmail.com/">IMX Mail</a>.
+      - value: EXPRESSSALE
+        description: <a href="https://www.expressale.eu/">Expresssale</a>.
+      - value: FARGOOD
+        description: <a href="http://www.fargoodexpress.com/">FarGood</a>.
+      - value: FAR_INTERNATIONAL
+        description: <a href="http://www.far-group.com/index.aspx">FAR international</a>.
+      - value: FASTRACK
+        description: <a href="https://fasttrack.com.ar/">Fasttrack</a>.
+      - value: FASTRK_SERV
+        description: <a href="http://www.fastrak.co.th/">Fastrak Services</a>.
+      - value: FASTWAY_IR
+        description: <a href="http://www.fastway.ie/">Fastway Ireland</a>.
+      - value: FASTWAY_NZ
+        description: <a href="https://www.fastway.co.nz/">Fastway New Zealand</a>.
+      - value: FDSEXPRESS
+        description: <a href="https://www.fdsexpress.com/">FDSEXPRESS</a>.
+      - value: FEDEX
+        description: <a href="https://www.fedex.com/">Fedex</a>.
+      - value: FEDEX_CROSSBORDER
+        description: <a href="https://crossborder.fedex.com/us/">FedEx Cross Border</a>.
+      - value: FEDEX_FR
+        description: <a href="https://www.fedex.com/us/freight/">FedEx® Freight</a>.
+      - value: FEDEX_INTL_MLSERV
+        description: <a href="http://mailviewrecipient.fedex.com/recip_package_summary.aspx">FedEx International MailService</a>.
+      - value: FEDEX_POLAND
+        description: <a href="https://www.fedex.com/pl/">FedEx® Poland Domestic</a>.
+      - value: FEDEX_UK
+        description: <a href="https://www.fedex.com/ukservices">FedEx® UK</a>.
+      - value: FETCHR_WEBHOOK
+        description: <a href="https://fetchr.us/">Mena 360 (Fetchr)</a>.
+      - value: FIEGE
+        description: <a href="https://www.fiege.com/">Fiege Logistics</a>.
+      - value: FIEGE_NL
+        description: <a href="https://websped-netherlands.fiege.com/">Fiege Netherlands</a>.
+      - value: FIRSTMILE
+        description: <a href="firstmile.com">FirstMile</a>.
+      - value: FLASHEXPRESS
+        description: <a href="https://www.flashexpress.co.th/">Flash Express</a>.
+      - value: FMX
+        description: <a href="http://www.freightmark.com.my/fmx/">FMX</a>.
+      - value: FONSEN
+        description: <a href="https://portal.fonsenlogistics.com/">Fonsen Logistics</a>.
+      - value: FORRUN
+        description: <a href="https://forrun.co/">forrun Pvt Ltd (Arpatech Venture)</a>.
+      - value: FREIGHTQUOTE
+        description: <a href="https://www.freightquote.com/">Freightquote by C.H. Robinson</a>.
+      - value: FRETERAPIDO
+        description: <a href="https://freterapido.com">Frete Rapido</a>.
+      - value: FR_BERT
+        description: <a href="https://bert.fr/">Bert Transport</a>.
+      - value: FR_COLIS
+        description: <a href="https://www.colissimo.fr">Colissimo</a>.
+      - value: FR_EXAPAQ
+        description: <a href="https://www.dpd.fr/">DPD France (formerly exapaq)</a>.
+      - value: FR_GEODIS
+        description: <a href="https://www.geodis.com/">GEODIS - Distribution & Express</a>.
+      - value: FR_GLS
+        description: <a href="https://gls-group.eu/EU/en/home">GLS france</a>.
+      - value: FULFILLA
+        description: <a href="https://fulfilla.net/">Fulfilla</a>.
+      - value: FULFILLME
+        description: <a href="https://fulfillmen.com/">Fulfillme</a>.
+      - value: FURDECO
+        description: <a href="https://furdeco.co.uk/">Furdeco</a>.
+      - value: GAC
+        description: <a href="https://www.gac.com/">GAC</a>.
+      - value: GANGBAO
+        description: <a href="http://gangbao.impotax.cn">GANGBAO Supplychain</a>.
+      - value: GBA
+        description: <a href="https://www.gbaservices.com/">GBA Services Ltd</a>.
+      - value: GBS_BROKER
+        description: <a href="https://gbs-broker.ru/">GBS-Broker</a>.
+      - value: GB_APC
+        description: <a href="https://www.apc-pli.com/">APC postal logistics germany</a>.
+      - value: GB_ARROW
+        description: <a href="https://www.arrowxl.co.uk/">Arrow XL</a>.
+      - value: GB_NORSK
+        description: <a href="http://www.norsk-global.com/">Norsk Global</a>.
+      - value: GB_PANTHER
+        description: <a href="http://www.pantherpremium.com/Tracking.aspx">Panther</a>.
+      - value: GB_TUFFNELLS
+        description: <a href="http://www.tuffnells.co.uk/home">Tuffnells Parcels Express</a>.
+      - value: GEIS
+        description: <a href="https://www.geis-group.cz/en">Geis CZ</a>.
+      - value: GEL_EXPRESS
+        description: <a href="https://www.gel-express.de/">Gel Express Logistik</a>.
+      - value: GEMWORLDWIDE
+        description: <a href="https://www.gemworldwide.com/">GEM Worldwide</a>.
+      - value: GENERAL_OVERNIGHT
+        description: <a href="https://www.general-overnight.com/">Go!Express and logistics</a>.
+      - value: GENIKI_GR
+        description: <a href="https://www.taxydromiki.gr/">Geniki Taxydromiki</a>.
+      - value: GEODIS_ESPACE
+        description: <a href="https://www.geodis.com/">Geodis E-space</a>.
+      - value: GESWL
+        description: <a href="https://www.geswl.com/home/en/index.asp">GESWL Express</a>.
+      - value: GIAO_HANG
+        description: <a href="http://giaohangnhanh.vn/">Giao hàng nhanh</a>.
+      - value: GIO_EXPRESS
+        description: <a href="https://www.gioexonline.com/clientportal">Gio Express</a>.
+      - value: GLOBALTRANZ
+        description: <a href="www.globaltranz.com">GlobalTranz</a>.
+      - value: GLOBAL_ABF
+        description: <a href="https://www.abfs.com/">ABF Freight</a>.
+      - value: GLOBAL_ESTES
+        description: <a href="https://www.estes-express.com">Estes Express Lines</a>.
+      - value: GLOBAL_EXPRESS
+        description: <a href="https://www.global-business.com.tw/">Tai Wan Global Business</a>.
+      - value: GLOBAL_IPARCEL
+        description: <a href="https://www.i-parcel.com/">i-parcel</a>.
+      - value: GLOBAL_TNT
+        description: <a href="http://www.tnt.com/">TNT global</a>.
+      - value: GLOBAVEND
+        description: <a href="https://www.globavend.com/">Globavend</a>.
+      - value: GLS_CROTIA
+        description: <a href="https://gls-group.eu/HR/hr/">GLS Croatia</a>.
+      - value: GLS_CZ
+        description: <a href="https://gls-group.eu/CZ/en/home">GLS Czech Republic</a>.
+      - value: GLS_IT
+        description: <a href="https://gls-group.com/IT/it/home">GLS Italy</a>.
+      - value: GLS_ITALY
+        description: <a href="http://www.gls-italy.com/index_noreg.asp">GLS Italy</a>.
+      - value: GLS_SLOV
+        description: <a href="https://gls-group.eu/SK/en/the-company">GLS General Logistics Systems Slovakia s.r.o.</a>.
+      - value: GLS_SLOVEN
+        description: <a href="https://gls-group.eu/SI/en/home">GLS Slovenia</a>.
+      - value: GOGLOBALPOST
+        description: <a href="https://www.goglobalpost.com/">Global Post</a>.
+      - value: GOJEK
+        description: <a href="https://www.gojek.com/gosend/">Gojek</a>.
+      - value: GRAB_WEBHOOK
+        description: <a href="https://www.grab.com/sg/">Grab courier</a>.
+      - value: GRUPO
+        description: <a href="http://www.grupoampm.com/">Grupo ampm</a>.
+      - value: GR_ELTA
+        description: <a href="https://www.elta.gr">ELTA Hellenic Post</a>.
+      - value: GSI_EXPRESS
+        description: <a href="https://gsiexpress.com">GSI EXPRESS</a>.
+      - value: GSO
+        description: <a href="https://www.gso.com/">GSO(GLS-USA)</a>.
+      - value: HAPPY2POINT
+        description: Happy 2ThePoint
+      - value: HCT_LOGISTICS
+        description: <a href="https://www.hct.com.tw/">HCT LOGISTICS CO.LTD.</a>.
+      - value: HDB
+        description: <a href="https://www.haidaibao.com">Haidaibao</a>.
+      - value: HDB_BOX
+        description: <a href="www.haidaibao.com">Haidaibao (BOX)</a>.
+      - value: HELLMANN
+        description: <a href="https://www.hellmann.net/">Hellmann Worldwide Logistics</a>.
+      - value: HELTHJEM
+        description: <a href="https://helthjem.no">Helthjem</a>.
+      - value: HEPPNER
+        description: <a href="https://www.heppner.de/">Heppner Internationale Spedition GmbH & Co.</a>.
+      - value: HEPPNER_FR
+        description: <a href="https://www.heppner.fr/">Heppner France</a>.
+      - value: HERMES
+        description: <a href="https://www.hermesworld.com/en/">HermesWorld UK</a>.
+      - value: HERMES_2MANN_HANDLING
+        description: <a href="https://www.hermesworld.com/de/unsere-dienstleistungen/distribution/2-mann-handling/2-mann-handling/">Hermes Einrichtungs Service GmbH & Co. KG</a>.
+      - value: HERMES_DE
+        description: <a href="https://www.myhermes.de/wps/portal/paket/Home/privatkunden/home">Hermes Germany</a>.
+      - value: HH_EXP
+        description: <a href="https://www.hh-exp.com/">Hua Han Logistics</a>.
+      - value: HIPSHIPPER
+        description: <a href="https://www.hipshipper.com/">Hipshipper</a>.
+      - value: HKD
+        description: <a href="http://www.hkdexpress.net/">Qingdao HKD International Logistics</a>.
+      - value: HK_FLYT_EXPRESS
+        description: <a href="http://www.flytexpress.com/">FLYT express</a>.
+      - value: HK_FOUR_PX_EXPRESS
+        description: <a href="https://www.4px.com">4PX (fourPX)</a>.
+      - value: HK_POST
+        description: <a href="https://www.hongkongpost.hk/en/home/index.html">Hongkong Post (www.hongkongpost.hk)</a>.
+      - value: HK_TGX
+        description: <a href="https://hk.kerryexpress.com/home">Kerry Express Hong Kong</a>.
+      - value: HOLISOL
+        description: <a href="https://holisollogistics.com/">Holisol</a>.
+      - value: HOME_DELIVERY_SOLUTIONS
+        description: <a href="https://www.homedeliverysolutions.co.uk/">Home Delivery Solutions Ltd</a>.
+      - value: HOUNDEXPRESS
+        description: <a href="http://www.hound-express.com/index.html">Hound Express</a>.
+      - value: HRPARCEL
+        description: <a href="https://www.hrparcel.com/">HR Parcel</a>.
+      - value: HRV_HRVATSKA
+        description: <a href="https://www.posta.hr/">Hrvatska posta</a>.
+      - value: HUAHAN_EXPRESS
+        description: <a href="http://www.hhjy56.cn/">HUAHANG EXPRESS</a>.
+      - value: HUNTER_EXPRESS
+        description: <a href="http://www.hunterexpress.com.au/home">Hunter Express</a>.
+      - value: HUODULL
+        description: <a href="http://www.huodull.com/index.html">Huodull</a>.
+      - value: HX_EXPRESS
+        description: <a href="http://www.hx-ep.com/">HX Express</a>.
+      - value: IBEONE
+        description: <a href="https://ibeone.com/">Beone Logistics</a>.
+      - value: ICUMULUS
+        description: <a href="https://www.icumulus.com/">iCumulus</a>.
+      - value: IDEXPRESS
+        description: <a href="http://www.idexpress.com.cn/">IDEX courier</a>.
+      - value: IDN_JNE
+        description: <a href="https://www.jne.co.id/">JNE Express (Jalur Nugraha Ekakurir)</a>.
+      - value: IDN_LION_PARCEL
+        description: <a href="http://www.lionexpress.co.id/">Lion Parcel</a>.
+      - value: IDN_PANDU
+        description: <a href="https://pandulogistics.com/">pandu Logistics (pandulogistics.com)</a>.
+      - value: IML
+        description: <a href="https://iml.ru/">IML courier</a>.
+      - value: INDOPAKET
+        description: <a href="https://www.indopaket.co.id/">INDOPAKET</a>.
+      - value: IND_BLUEDART
+        description: <a href="https://www.bluedart.com/">Bluedart</a>.
+      - value: IND_DELHIVERY
+        description: <a href="https://www.delhivery.com/">Delhivery India</a>.
+      - value: IND_DELIVREE
+        description: <a href="https://delivere.com.au/">deliverE</a>.
+      - value: IND_DOTZOT
+        description: <a href="http://dotzot.in/">Dotzot</a>.
+      - value: IND_ECOM
+        description: <a href="https://www.ecomexpress.in/">Ecom Express</a>.
+      - value: IND_FIRSTFLIGHT
+        description: <a href="https://www.firstflight.net/">First Flight Couriers</a>.
+      - value: IND_GATI
+        description: <a href="https://www.gatikwe.com/">Gati-KWE</a>.
+      - value: IND_GOJAVAS
+        description: <a href="http://gojavas.com/">GoJavas</a>.
+      - value: IND_PROFESSIONAL_COURIERS
+        description: <a href="https://tpcglobe.com/">Professional Couriers</a>.
+      - value: IND_SAFEEXPRESS
+        description: <a href="http://www.safexpress.com/">Safexpress</a>.
+      - value: IND_XPRESSBEES
+        description: <a href="https://www.xpressbees.com/">Xpressbees (www.xpressbees.com)</a>.
+      - value: INPOST_PACZKOMATY
+        description: <a href="https://paczkomaty.pl">InPost Paczkomaty</a>.
+      - value: INTEGRA2_FTP
+        description: <a href="https://www.integra2.es/en/home.html">Integra2</a>.
+      - value: INTELIPOST
+        description: <a href="www.intelipost.com.br">Intelipost (TMS for LATAM)</a>.
+      - value: INTEL_VALLEY
+        description: <a href="http://www.qhzhigu.com/cn/index.html">Intel-Valley Supply chain (ShenZhen) Co. Ltd</a>.
+      - value: INTERPARCEL_AU
+        description: <a href="https://au.interparcel.com/">Interparcel Australia</a>.
+      - value: INTERPARCEL_NZ
+        description: <a href="https://nz.interparcel.com">Interparcel New Zealand</a>.
+      - value: INTERPARCEL_UK
+        description: <a href="https://uk.interparcel.com">Interparcel UK</a>.
+      - value: INTEXPRESS
+        description: <a href="https://www.internetexpress.co.za">Internet Express</a>.
+      - value: ISRAEL_POST
+        description: <a href="https://www.israelpost.co.il">Israel Post</a>.
+      - value: ISR_POST_DOMESTIC
+        description: <a href="https://www.israelpost.co.il/">Israel Post Domestic</a>.
+      - value: IT_DHL_ECOMMERCE
+        description: <a href="https://mydhl.express.dhl">DHL International</a>.
+      - value: IT_FERCAM
+        description: <a href="https://www.fercam.com">FERCAM Logistics & Transport</a>.
+      - value: IT_NEXIVE
+        description: <a href="https://www.nexive.it/">Nexive (TNT Post Italy)</a>.
+      - value: IT_POSTE_ITALIA
+        description: <a href="https://www.poste.it/">Poste italiane (www.poste.it)</a>.
+      - value: IT_TNT
+        description: <a href="https://www.tnt.it/">TNT Italy</a>.
+      - value: IVOY_WEBHOOK
+        description: <a href="https://ivoy.mx/">Ivoy courier</a>.
+      - value: I_DIKA
+        description: <a href="http://www.i-dika.com/">i-dika</a>.
+      - value: JANCO
+        description: <a href="http://www.jancoecommerce.com">Janco Ecommerce</a>.
+      - value: JANIO
+        description: <a href="https://www.janio.asia/">Janio Asia</a>.
+      - value: JERSEY_POST
+        description: <a href="https://www.jerseypost.com/">Jersey Post</a>.
+      - value: JET_SHIP
+        description: <a href="http://jet-ship.com/">Jet-Ship Worldwide</a>.
+      - value: JINDOUYUN
+        description: <a href="http://www.szjdy.ltd/">jindouyun courier</a>.
+      - value: JINSUNG
+        description: <a href="http://jinsung-trading.com">JINSUNG TRADING</a>.
+      - value: JOCOM
+        description: <a href="https://www.jocom.my/">Jocom</a>.
+      - value: JOOM_LOGIS
+        description: <a href="https://logistics.joom.com/en">Joom Logistics</a>.
+      - value: JOYING_BOX
+        description: <a href="https://www.joyingbox.com/index.html">Joying Box</a>.
+      - value: JPN_JAPAN_POST
+        description: <a href="https://www.post.japanpost.jp/top.html">Japan Post</a>.
+      - value: JPN_SAGAWA
+        description: <a href="https://www.sagawa-exp.co.jp/">Sagawa Express Japan</a>.
+      - value: JP_KURO_NEKO_YAMATO_UNYUU
+        description: <a href="https://www.kuronekoyamato.co.jp/en/">Yamato transport (www.kuronekoyamato.co.jp)</a>.
+      - value: JS_EXPRESS
+        description: <a href="http://www.js-exp.com/">JS EXPRESS</a>.
+      - value: JTEXPRESS
+        description: <a href="https://jtexpress.my/">J&T EXPRESS MALAYSIA</a>.
+      - value: JTEXPRESS_VN
+        description: <a href="https://jtexpress.vn/">J&T Express Vietnam</a>.
+      - value: JX
+        description: <a href="www.j-express.id">JX courier</a>.
+      - value: J_NET
+        description: <a href="https://www.j-net.cn/cms">J-Net</a>.
+      - value: K1_EXPRESS
+        description: <a href="http://www.kuajingyihao.com/">K1 Express</a>.
+      - value: KANGAROO_MY
+        description: <a href="http://www.kangaroo.com.my/">Kangaroo Worldwide Express</a>.
+      - value: KEC
+        description: <a href="https://kerry-ecommerce.com/">KEC courier</a>.
+      - value: KERRYTJ
+        description: <a href="https://www.kerrytj.com/en/">Kerry TJ Logistics</a>.
+      - value: KERRYTTC_VN
+        description: <a href="https://www.kerryexpress.com.vn/">Kerry Express (Vietnam) Co Ltd</a>.
+      - value: KERRY_ECOMMERCE
+        description: <a href="https://kerry-ecommerce.com/">Kerry eCommerce</a>.
+      - value: KGMHUB
+        description: <a href="https://www.kgmhub.com/">KGM Hub</a>.
+      - value: KHM_CAMBODIA_POST
+        description: <a href="http://www.ems.com.kh/">Cambodia Post</a>.
+      - value: KOR_ECARGO
+        description: <a href="http://ecargo.asia/">Ecargo</a>.
+      - value: KPOST
+        description: <a href="https://www.koreapost.go.kr">Korea Post</a>.
+      - value: KR_KOREA_POST
+        description: <a href="https://www.koreapost.go.kr">Koreapost (www.koreapost.go.kr)</a>.
+      - value: KUEHNE
+        description: <a href="https://www.kn-portal.com/">Kuehne + Nagel</a>.
+      - value: KURASI
+        description: <a href="https://www.kurasi.co.id/">KURASI</a>.
+      - value: KWE_GLOBAL
+        description: <a href="https://www.kwe.com">KWE Global</a>.
+      - value: KWT
+        description: <a href="http://www.kwt56.com/">Shenzhen Jinghuada Logistics Co.</a>.
+      - value: KYUNGDONG_PARCEL
+        description: <a href="https://kdexp.com/main.kd">Kyungdong Parcel</a>.
+      - value: KY_EXPRESS
+        description: <a href="https://www.ky-express.com/">Kua Yue Express</a>.
+      - value: LALAMOVE
+        description: <a href="https://lalamove.com">Lalamove</a>.
+      - value: LANDMARK_GLOBAL
+        description: <a href="http://landmarkglobal.com/">Landmark Global</a>.
+      - value: LANDMARK_GLOBAL_REFERENCE
+        description: <a href="https://landmarkglobal.com">Landmark Global Reference</a>.
+      - value: LATVIJAS_PASTS
+        description: <a href="https://www.pasts.lv/">Latvijas Pasts</a>.
+      - value: LA_POSTE_SUIVI
+        description: <a href="http://www.csuivi.courrier.laposte.fr">La Poste</a>.
+      - value: LBCEXPRESS_FTP
+        description: <a href="https://www.lbcexpress.com/">LBC EXPRESS INC.</a>.
+      - value: LEADER
+        description: <a href="http://www.leader609.com/">leader</a>.
+      - value: LEGION_EXPRESS
+        description: <a href="https://legionexp.com/">Legion Express</a>.
+      - value: LEXSHIP
+        description: <a href="https://www.lexship.com/">LexShip</a>.
+      - value: LHT_EXPRESS
+        description: <a href="http://www.lht-express.com/">LHT Express</a>.
+      - value: LICCARDI_EXPRESS
+        description: <a href="https://www.liccarditrasporti.com/">LICCARDI EXPRESS COURIER</a>.
+      - value: LIEFERY
+        description: <a href="https://www.liefery.com">liefery</a>.
+      - value: LINE
+        description: <a href="https://www.lineclearexpress.com">Line Clear Express & Logistics Sdn Bhd</a>.
+      - value: LINKBRIDGE
+        description: <a href="http://www.link-bridge.com.cn">Link Bridge(BeiJing)international logistics co.</a>.
+      - value: LOCUS_WEBHOOK
+        description: <a href="https://www.locus.sh/">Locus courier</a>.
+      - value: LOGISTERS
+        description: <a href="http://www.logisters.com/">Logisters</a>.
+      - value: LOGISTICSWORLDWIDE_HK
+        description: <a href="https://www.lwe.com.hk/">Logistic Worldwide Express (LWE Honkong)</a>.
+      - value: LOGISTIKA
+        description: <a href="https://logistika.com.my/">Logistika</a>.
+      - value: LOGISTYX_TRANSGROUP
+        description: <a href="www.transgroup.com">Transgroup courier</a>.
+      - value: LONESTAR
+        description: <a href="https://www.lso.com/">Lone Star Overnight</a>.
+      - value: LOOMIS_EXPRESS
+        description: <a href="https://www.loomisexpress.com/loomship/en/Home/Home">Loomis Express</a>.
+      - value: LOTTE
+        description: <a href="https://www.lotteglogis.com/">Lotte Global Logistics</a>.
+      - value: LTIANEXP
+        description: <a href="http://www.ltianexp.com/home">LTIAN EXP</a>.
+      - value: LTL
+        description: <a href="https://ltl.kr">LTL COURIER</a>.
+      - value: LTU_LIETUVOS
+        description: <a href="https://www.post.lt/">Lietuvos pastas</a>.
+      - value: MAGYAR_HU
+        description: <a href="https://www.posta.hu">Magyar Post</a>.
+      - value: MAILAMERICAS
+        description: <a href="https://mailamericas.com/">MailAmericas</a>.
+      - value: MAILPLUS_JPN
+        description: <a href="https://www.nittsu.com/epelicangen2/track/Track.aspx">MailPlus (Japan)</a>.
+      - value: MAIL_PLUS
+        description: <a href="https://www.nittsu.com/epelicangen2/track/Track.aspx">MailPlus</a>.
+      - value: MAINFREIGHT
+        description: <a href="https://www.mainfreight.com">Mainfreight</a>.
+      - value: MAINWAY
+        description: <a href="https://www.mainwaylogistics.com/">Mainway</a>.
+      - value: MATDESPATCH
+        description: <a href="https://www.matdespatch.com/">Matdespatch</a>.
+      - value: MATKAHUOLTO
+        description: <a href="https://www.matkahuolto.fi/">Matkahuolto</a>.
+      - value: MBW
+        description: <a href="www.mbwcourier.ca">MBW Courier Inc.</a>.
+      - value: MEX_AEROFLASH
+        description: <a href="https://www.aeroflash.com.mx/">Aeroflash Mexico</a>.
+      - value: MEX_ESTAFETA
+        description: <a href="https://www.estafeta.com/default.aspx">Estafeta (www.estafeta.com)</a>.
+      - value: MEX_REDPACK
+        description: <a href="https://www.redpack.com.mx/">Redpack</a>.
+      - value: MEX_SENDA
+        description: <a href="http://www.sendaexpress.com.mx/">mexico senda express</a>.
+      - value: MGLOBAL
+        description: <a href="http://www.mglobalgroup.co.id/">PT MGLOBAL LOGISTICS INDONESIA</a>.
+      - value: MIKROPAKKET
+        description: <a href="https://www.mikropakket.nl/">Mikropakket</a>.
+      - value: MIKROPAKKET_BE
+        description: <a href="https://www.mikropakket.be/">Mikropakket Belgium</a>.
+      - value: MILKMAN
+        description: <a href="https://milkman.it/#/en/home">Milkman courier</a>.
+      - value: MORE_LINK
+        description: <a href="https://client.morelink56.com/">Morelink</a>.
+      - value: MORNING_EXPRESS
+        description: <a href="https://www.mechk.com/">Morning Express</a>.
+      - value: MRW_FTP
+        description: <a href="https://www.mrw.es/">MRW courier</a>.
+      - value: MXE
+        description: <a href="http://www.mxe56.com">MXE Express</a>.
+      - value: MX_CARGO
+        description: <a href="http://www.mx-56.com/en/">M&X cargo</a>.
+      - value: MYHERMES
+        description: <a href="https://www.myhermes.co.uk/">MyHermes UK</a>.
+      - value: MYS_AIRPAK
+        description: <a href="http://www.airpak-express.com">Airpak Express</a>.
+      - value: MYS_EMS
+        description: <a href="http://www.poslaju.com.my/">Malaysia Post EMS / Pos Laju</a>.
+      - value: MYS_GDEX
+        description: <a href="http://www.gdexpress.com">GDEX courier</a>.
+      - value: MYS_MYPOST_ONLINE
+        description: <a href="http://qsm.mypostonline.com.cn/index.php">Mypostonline</a>.
+      - value: MYS_MYS_POST
+        description: <a href="https://www.pos.com.my">Malaysia Post</a>.
+      - value: MYS_SKYNET
+        description: <a href="https://www.skynet.com.my/">Skynet Malaysia</a>.
+      - value: M_XPRESS
+        description: <a href="https://www.mxpress2u.com">M Xpress Sdn Bhd</a>.
+      - value: NACEX
+        description: <a href="http://nacex.es/">NACEX</a>.
+      - value: NACEX_ES
+        description: <a href="http://nacex.es/">NACEX Spain</a>.
+      - value: NANJINGWOYUAN
+        description: <a href="http://www.nanjingwoyuan.com/">Nanjing Woyuan</a>.
+      - value: NATIONAL_SAMEDAY
+        description: <a href="www.nationalsameday.com">National Sameday</a>.
+      - value: NATIONEX
+        description: <a href="https://www.nationex.com/">Nationex courier</a>.
+      - value: NATIONWIDE_MY
+        description: <a href="https://www.nationwide2u.com">Nationwide Express Courier Services Bhd (www.nationwide.com.my)</a>.
+      - value: NEWAY
+        description: <a href="https://www.newaytransport.com/">Neway Transport</a>.
+      - value: NEWEGGEXPRESS
+        description: <a href="https://www.neweggexpress.com/">Newegg Express</a>.
+      - value: NEWGISTICS
+        description: <a href="https://www.newgistics.com/">Newgistics</a>.
+      - value: NEWZEALAND_COURIERS
+        description: <a href="https://www.nzcouriers.co.nz/">NEW ZEALAND COURIERS</a>.
+      - value: NG_COURIERPLUS
+        description: <a href="http://www.courierplus-ng.com/">Courier Plus</a>.
+      - value: NHANS_SOLUTIONS
+        description: <a href="http://nhans-solutions.com/">Nhans Solutions</a>.
+      - value: NIM_EXPRESS
+        description: <a href="https://www.nimexpress.com">Nim Express</a>.
+      - value: NINJAVAN_MY
+        description: <a href="http://ninjavan.my">ninja van (www.ninjavan.co)</a>.
+      - value: NINJAVAN_SG
+        description: <a href="http://ninjavan.sg/">Ninja van Singapore</a>.
+      - value: NINJAVAN_THAI
+        description: <a href="https://www.ninjavan.co/th-th">Ninja van Thai</a>.
+      - value: NINJAVAN_WB
+        description: <a href="https://www.ninjavan.co/en-sg">Ninjavan Webhook</a>.
+      - value: NIPOST_NG
+        description: <a href="http://www.emsng.com/">NIpost (www.nipost.gov.ng)</a>.
+      - value: NLD_DHL
+        description: <a href="http://www.dhl.nl/">DHL Netherland</a>.
+      - value: NLD_GLS
+        description: <a href="https://www.gls-netherlands.com/">GLS Netherland</a>.
+      - value: NLD_POSTNL
+        description: <a href="https://www.postnl.nl/klantenservice">PostNL International</a>.
+      - value: NLD_TRANSMISSION
+        description: <a href="https://www.trans-mission.nl/">TransMission</a>.
+      - value: NOVA_POSHTA
+        description: <a href="https://novaposhta.ua/">Nova Poshta (novaposhta.ua)</a>.
+      - value: NOVA_POSHTA_INT
+        description: <a href="https://novaposhta.ua/">Nova Poshta (International)</a>.
+      - value: NOX_NACHTEXPRESS
+        description: <a href="https://www.nox-nachtexpress.de/">Innight Express Germany GmbH (nox NachtExpress)</a>.
+      - value: NOX_NIGHT_TIME_EXPRESS
+        description: <a href="https://www.nox-nighttimeexpress.com">NOX NightTimeExpress</a>.
+      - value: NTLOGISTICS_VN
+        description: <a href="https://www.ntlogistics.vn/">Nhat Tin Logistics</a>.
+      - value: NZ_COURIER_POST
+        description: <a href="https://www.courierpost.co.nz/">CourierPost Newsland</a>.
+      - value: NZ_NZ_POST
+        description: <a href="https://www.nzpost.co.nz/">New Zealand Post</a>.
+      - value: OCS
+        description: <a href="http://ocs-india.in/eng/">OCS ANA Group</a>.
+      - value: OCS_WORLDWIDE
+        description: <a href="https://www.ocsworldwide.co.uk">OCS WORLDWIDE</a>.
+      - value: OKAYPARCEL
+        description: <a href="http://www.okayparcel.com/">OkayParcel</a>.
+      - value: OMNIPARCEL
+        description: <a href="http://track.omniparcel.com/">Omni Parcel</a>.
+      - value: OMNIVA
+        description: <a href="https://www.omniva.ee/eng">Omniva</a>.
+      - value: ONECLICK
+        description: <a href="http://www.1click2deliver.com/">One click delivery services</a>.
+      - value: ONEWORLDEXPRESS
+        description: <a href="https://www.oneworldexpress.com">One World Express</a>.
+      - value: ORANGE_DS
+        description: <a href="https://orangedsinc.com/">OrangeDS (Orange Distribution Solutions Inc)</a>.
+      - value: OSM_WORLDWIDE
+        description: <a href="https://www.osmworldwide.com/">OSM Worldwide</a>.
+      - value: OVERSE_EXP
+        description: <a href="https://overseas.hr/">Overseas Express</a>.
+      - value: P2P_TRC
+        description: <a href="https://www.trackmytrakpak.com/">P2P TrakPak</a>.
+      - value: PAACK_WEBHOOK
+        description: <a href="https://paack.co/">Paack courier</a>.
+      - value: PADTF
+        description: <a href="https://www.padtf.com/">padtf.com</a>.
+      - value: PAGO
+        description: <a href="http://www.szpago.com/">Pago Logistics</a>.
+      - value: PALEXPRESS
+        description: <a href="https://www.pacificair.hk/">PAL Express Limited</a>.
+      - value: PALLETWAYS
+        description: <a href="https://www.palletways.com/">Palletways</a>.
+      - value: PALLET_NETWORK
+        description: <a href="https://www.thepalletnetworkltd.co.uk/">The Pallet Network</a>.
+      - value: PANTHER_REFERENCE
+        description: <a href="http://www.pantherpremium.com/">Panther Reference</a>.
+      - value: PAN_ASIA
+        description: <a href="http://www.panasiachina.com">Pan-Asia International</a>.
+      - value: PAPERFLY
+        description: <a href="https://paperfly.com.bd/">Paperfly Private Limited</a>.
+      - value: PAPER_EXPRESS
+        description: <a href="https://www.paper-express.nl/">Paper Express</a>.
+      - value: PAQUETEXPRESS
+        description: <a href="https://www.paquetexpress.com.mx/">Paquetexpress</a>.
+      - value: PARCEL2GO
+        description: <a href="https://www.parcel2go.com">Parcel2Go</a>.
+      - value: PARCELINKLOGISTICS
+        description: <a href="https://www.parcelinklogistics.co.uk/">Parcelink Logistics</a>.
+      - value: PARCELLED_IN
+        description: <a href="http://parcelled.in/">Parcelled.in</a>.
+      - value: PARCELONE
+        description: <a href="https://parcel.one/">PARCEL ONE</a>.
+      - value: PARCELPAL_WEBHOOK
+        description: <a href="https://www.parcelpal.com/">ParcelPal</a>.
+      - value: PARCELPOINT
+        description: <a href="https://parcelpoint.com.au">Parcelpoint</a>.
+      - value: PARCELPOST_SG
+        description: <a href="https://www.parcelpost.com.sg/">Parcel Post Singapore</a>.
+      - value: PARCEL_2_POST
+        description: <a href="http://parceltopost.com/">Parcel To Post</a>.
+      - value: PARKNPARCEL
+        description: <a href="https://delivery.parknparcel.com/">Park N Parcel</a>.
+      - value: PCFCORP
+        description: <a href="https://pcfcorp.com/">PCF Final Mile</a>.
+      - value: PFCEXPRESS
+        description: <a href="http://www.pfcexpress.com/">PFC Express</a>.
+      - value: PFLOGISTICS
+        description: <a href="http://www.pflogistics.com.au/">PFL</a>.
+      - value: PHL_AIR21
+        description: <a href="https://www.air21.com.ph">AIR21 courier</a>.
+      - value: PHL_AIRSPEED
+        description: <a href="http://www.airspeed.com.ph/aic/">Airspeed International</a>.
+      - value: PHL_JAMEXPRESS
+        description: <a href="http://www.myjamexpress.com/">Jam Express Philippines</a>.
+      - value: PICKRR
+        description: <a href="https://www.pickrr.com/">Pickrr</a>.
+      - value: PICKUP
+        description: <a href="https://www.hkpickup.com">Pickupp</a>.
+      - value: PICKUPP_MYS
+        description: <a href="https://my.pickupp.io/">PICK UPP</a>.
+      - value: PICKUPP_SGP
+        description: <a href="https://sg.pickupp.io/">PICK UPP (Singapore)</a>.
+      - value: PILOT_FREIGHT
+        description: <a href="http://www.pilotdelivers.com/">Pilot Freight Services</a>.
+      - value: PIL_LOGISTICS
+        description: <a href="https://www.pillogistics.com/">PIL Logistics (China) Co.</a>.
+      - value: PITNEY_BOWES
+        description: <a href="https://www.pitneybowes.com">Pitney Bowes</a>.
+      - value: PITTOHIO
+        description: <a href="https://works.pittohio.com/myPittOhio/">PITT OHIO</a>.
+      - value: PIXSELL
+        description: <a href="pixsell.com.ph">PIXSELL LOGISTICS</a>.
+      - value: PLANZER
+        description: <a href="https://www.planzer.ch/en">Planzer Group</a>.
+      - value: PLUS_LOG_UK
+        description: <a href="https://plusuklogistics.co.uk/">Plus UK Logistics</a>.
+      - value: PL_POCZTA_POLSKA
+        description: <a href="https://www.poczta-polska.pl/">Poczta Polska (www.poczta-polska.pl)</a>.
+      - value: POL_SIODEMKA
+        description: <a href="http://www.siodemka.com/">Siodemka</a>.
+      - value: PONY_EXPRESS
+        description: <a href="https://www.ponyexpress.ru/en/support/online-services/track/">Pony express</a>.
+      - value: POSTA_PLUS
+        description: <a href="https://www.postaplus.com">Posta Plus</a>.
+      - value: POSTA_RO
+        description: <a href="https://www.posta-romana.ro/">Post Roman (www.posta-romana.ro)</a>.
+      - value: POSTA_UKR
+        description: <a href="http://www.ukrposhta.com/">UkrPoshta</a>.
+      - value: POSTEN_NORGE
+        description: <a href="https://www.posten.no/en/">Posten Norge (www.posten.no)</a>.
+      - value: POSTI
+        description: <a href="https://www.posti.fi/">Posti courier</a>.
+      - value: POSTNL_INTL_3S
+        description: <a href="http://www.postnl.nl/voorthuis/">PostNL International 3S</a>.
+      - value: POSTNL_INT_3_S
+        description: <a href="http://www.postnl.nl/voorthuis/">PostNL International</a>.
+      - value: POSTNORD_LOGISTICS
+        description: <a href="http://www.postnordlogistics.com/">PostNord Logistics</a>.
+      - value: POSTNORD_LOGISTICS_DK
+        description: <a href="http://www.pakkeboksen.dk/index.html">ostnord denmark</a>.
+      - value: POSTUR_IS
+        description: <a href="https://www.postur.is/">Iceland Post</a>.
+      - value: POST_SERBIA
+        description: <a href="https://www.posta.rs/">Posta Serbia</a>.
+      - value: POST_SLOVENIA
+        description: <a href="https://www.posta.si/zasebno">Post of Slovenia</a>.
+      - value: PRESIDENT_TRANS
+        description: <a href="https://www.t-cat.com.tw">PRESIDENT TRANSNET CORP</a>.
+      - value: PRESSIODE
+        description: <a href="https://pressiode.de/sendungsverfolgung">Pressio</a>.
+      - value: PRIMAMULTICIPTA
+        description: <a href="https://primamulticipta.co.id/">PT Prima Multi Cipta</a>.
+      - value: PROMEDDELIVERY
+        description: <a href="http://www.promeddelivery.com/">ProMed Delivery</a>.
+      - value: PRT_CHRONOPOST
+        description: <a href="https://dpd.pt/">Chronopost Portugal</a>.
+      - value: PRT_CTT
+        description: <a href="https://www.ctt.pt/">CTT Portugal</a>.
+      - value: PRT_INT_SEUR
+        description: <a href="https://www.seur.com/">SEUR International</a>.
+      - value: PRT_SEUR
+        description: <a href="https://www.seur.com/">SEUR portugal</a>.
+      - value: PTS
+        description: <a href="https://pts.net/">PTS courier</a>.
+      - value: PTT_POST
+        description: <a href="https://www.ptt.gov.tr/">PTT Post</a>.
+      - value: QUANTIUM
+        description: <a href="http://quantiumsolutions.com/hk-tc/">Quantium</a>.
+      - value: QWINTRY
+        description: <a href="https://logistics.qwintry.com/">Qwintry Logistics</a>.
+      - value: RABEN_GROUP
+        description: <a href="https://www.raben-group.com/">Raben Group</a>.
+      - value: RAF_PH
+        description: <a href="https://www.raf.ph/">RAF Philippines</a>.
+      - value: RAIDEREX
+        description: <a href="http://raiderex.com/">RaidereX</a>.
+      - value: RAM
+        description: <a href="https://www.ram.co.za/">RAM courier</a>.
+      - value: RCL
+        description: <a href="https://www.rcl.co.id">Red Carpet Logistics</a>.
+      - value: RINCOS
+        description: <a href="http://www.rincos.co.kr/">Rincos</a>.
+      - value: RL_US
+        description: <a href="https://www.rlcarriers.com/">RL Carriers</a>.
+      - value: ROADBULL
+        description: <a href="https://www.roadbull.com">Red Carpet Logistics</a>.
+      - value: ROADRUNNER_FREIGHT
+        description: <a href="https://freight.rrts.com/Pages/Home.aspx">Roadbull Logistics</a>.
+      - value: ROCKET_PARCEL
+        description: <a href="http://www.rocketparcel.com/">Rocket Parcel International</a>.
+      - value: ROUTIFIC_WEBHOOK
+        description: <a href="https://routific.com/">Routific</a>.
+      - value: ROYAL_MAIL
+        description: <a href="https://royalshipments.com">RoyalShipments</a>.
+      - value: RPD2MAN
+        description: <a href="http://rpd2man.com/">RPD2man Deliveries</a>.
+      - value: RPX
+        description: <a href="https://www.rpxonline.com/">RPX Online</a>.
+      - value: RPXLOGISTICS
+        description: <a href="https://www.rpxlogistics.ca/">RPX Logistics</a>.
+      - value: RPX_ID
+        description: <a href="http://www.rpxholding.com/">RPX Indonesia</a>.
+      - value: RUSSIAN_POST
+        description: <a href="https://www.pochta.ru/">Russian post</a>.
+      - value: RUSTON
+        description: <a href="http://www.ruston.cc">Ruston</a>.
+      - value: RZYEXPRESS
+        description: <a href="https://rzyexpress.com.sg/">RZY Express</a>.
+      - value: SAIA_FREIGHT
+        description: <a href="https://www.saia.com">Saia LTL Freight</a>.
+      - value: SAILPOST
+        description: <a href="https://www.sailpost.it/?q=tracker">SAILPOST</a>.
+      - value: SAP_EXPRESS
+        description: <a href="www.sap-express.id">SAP EXPRESS</a>.
+      - value: SAU_SAUDI_POST
+        description: <a href="https://www.sp.com.sa/">Saudi Post</a>.
+      - value: SCUDEX_EXPRESS
+        description: <a href="https://www.scudexexpress.com/">Scudex Express</a>.
+      - value: SDA_IT
+        description: <a href="https://www.sda.it/">SDA Italy</a>.
+      - value: SDH_SCM
+        description: lightning monkey
+      - value: SEFL
+        description: <a href="https://sefl.com/seflWebsite/index.jsp">Southeastern Freight Lines</a>.
+      - value: SEINO
+        description: <a href="https://www.seino.co.jp/">Seino</a>.
+      - value: SEKOLOGISTICS
+        description: <a href="https://www.sekologistics.com/">SEKO Logistics</a>.
+      - value: SEKO_SFTP
+        description: <a href="https://www.sekologistics.com">SEKO Worldwide</a>.
+      - value: SENDING
+        description: <a href="www.sending.es">Sending Transporte Urgente y Comunicacion</a>.
+      - value: SENDIT
+        description: <a href="https://www.sendit.asia/">Sendit</a>.
+      - value: SENDLE
+        description: <a href="https://try.sendle.com/en-us/partners/aftership">Sendle</a>.
+      - value: SEUR_ES
+        description: <a href="https://www.seur.com/">Seur Spain</a>.
+      - value: SEUR_SP_API
+        description: <a href="https://www.seur.com/en/">Spanish Seur API</a>.
+      - value: SFB2C
+        description: <a href="https://www.sf-international.com/">SF International</a>.
+      - value: SFCSERVICE
+        description: <a href="https://www.sfcservice.com/">SFC Service</a>.
+      - value: SFC_LOGISTICS
+        description: <a href="https://www.sfcservice.com/">SFC</a>.
+      - value: SFPLUS_WEBHOOK
+        description: <a href="https://www.zeek.one">Zeek courier</a>.
+      - value: SF_EX
+        description: <a href="https://www.sf-express.com">SF Express</a>.
+      - value: SG_DETRACK
+        description: <a href="http://www.detrack.com/">Detrack</a>.
+      - value: SG_QXPRESS
+        description: <a href="https://www.qxpress.asia/">Qxpress</a>.
+      - value: SG_SG_POST
+        description: <a href="http://www.singpost.com">Singapore Post</a>.
+      - value: SG_SPEEDPOST
+        description: <a href="https://www.speedpost.com.sg/">Singapore Speedpost</a>.
+      - value: SG_TAQBIN
+        description: <a href="https://www.yamatosingapore.com/">Taqbin Singapore</a>.
+      - value: SHENZHEN
+        description: <a href="http://www.ydex.cn/">shenzhen 1st International Logistics(Group)Co</a>.
+      - value: SHIPENTEGRA
+        description: <a href="https://www.shipentegra.com/">ShipEntegra</a>.
+      - value: SHIPPIT
+        description: <a href="https://www.shippit.com/">Shippit</a>.
+      - value: SHIPTER
+        description: <a href="https://www.shipter.kr/">SHIPTER</a>.
+      - value: SHIPTOR
+        description: <a href="https://shiptor.com/">Shiptor</a>.
+      - value: SHIP_GATE
+        description: <a href="https://www.shipgate.io/">ShipGate</a>.
+      - value: SHIP_IT_ASIA
+        description: <a href="https://viewider.com/labs/shipment/track">Ship It Asia</a>.
+      - value: SHOPFANS
+        description: <a href="https://shopfans.ru/">ShopfansRU LLC</a>.
+      - value: SHREENANDANCOURIER
+        description: <a href="http://shreenandancourier.com/">SHREE NANDAN COURIER</a>.
+      - value: SHREETIRUPATI
+        description: <a href="http://www.shreetirupaticourier.net/">SHREE TIRUPATI COURIER SERVICES PVT. LTD.</a>.
+      - value: SHREE_ANJANI_COURIER
+        description: <a href="https://www.shreeanjanicourier.com/">Shree Anjani Courier</a>.
+      - value: SHREE_MARUTI
+        description: <a href="www.shreemaruticourier.com">Shree Maruti Courier Services Pvt Ltd</a>.
+      - value: SIMPLYPOST
+        description: <a href="https://www.jtexpress.sg/">J&T Express Singapore</a>.
+      - value: SINOTRANS
+        description: <a href="http://www.sinotrans.com/">Sinotrans</a>.
+      - value: SIN_GLBL
+        description: <a href="https://singlobal-express.com/">Sin Global Express</a>.
+      - value: SKYBOX
+        description: <a href="https://www.attskybox.com/">SKYBOX</a>.
+      - value: SKYNET_UAE
+        description: <a href="https://www.skynetworldwide.net/">SKYNET UAE</a>.
+      - value: SKYNET_UK
+        description: <a href="https://www.skynetworldwide.com">Skynet UK</a>.
+      - value: SKYNET_WORLDWIDE
+        description: <a href="http://www.skynetwwe.com/">SkyNet Worldwide Express</a>.
+      - value: SKYNET_ZA
+        description: <a href="www.skynet.co.za">Skynet World Wide Express South Africa</a>.
+      - value: SKY_POSTAL
+        description: <a href="https://www.skypostal.com/">SkyPostal</a>.
+      - value: SK_POSTA
+        description: <a href="https://www.posta.sk/en">Slovenska pošta</a>.
+      - value: SMG_EXPRESS
+        description: <a href="https://smg.direct">SMG Direct</a>.
+      - value: SMOOTH
+        description: <a href="https://www.smoothparcel.com">Smooth Couriers</a>.
+      - value: SMSA_EXPRESS
+        description: <a href="https://www.smsaexpress.com/">SMSA Express</a>.
+      - value: SONICTL
+        description: <a href="http://www.sonictl.com/">Sonic Transportation & Logistics</a>.
+      - value: SOUTH_AFRICAN_POST_OFFICE
+        description: <a href="https://www.postoffice.co.za/">South African Post Office</a>.
+      - value: SPEEDCOURIERS_GR
+        description: <a href="https://speedcouriers.gr/">Speed Couriers</a>.
+      - value: SPEEDEE
+        description: <a href="http://speedeedelivery.com/">Spee-Dee Delivery</a>.
+      - value: SPEEDEXCOURIER
+        description: <a href="https://www.speedex.gr/">SPEEDEX couriers</a>.
+      - value: SPOTON
+        description: <a href="https://www.spoton.co.in/">SPOTON Logistics Pvt Ltd</a>.
+      - value: SPRING_GDS
+        description: <a href="https://www.spring-gds.com/">Spring GDS</a>.
+      - value: SRE_KOREA
+        description: <a href="http://www.srekorea.co.kr/">SRE Korea (www.srekorea.co.kr)</a>.
+      - value: STALLIONEXPRESS
+        description: <a href="https://stallionexpress.ca/">Stallion Express</a>.
+      - value: STARKEN
+        description: <a href="https://www.starken.cl/">STARKEN couriers</a>.
+      - value: STAR_TRACK_EXPRESS
+        description: <a href="http://www.star-track.com.au/">Star Track Express</a>.
+      - value: STAR_TRACK_NEXT_FLIGHT
+        description: <a href="https://www.startrackcourier.com.au">Star Track Next Flight</a>.
+      - value: STEPFORWARDFS
+        description: <a href="https://stepforwardfs.com/">STEP FORWARD FREIGHT SERVICE CO LTD</a>.
+      - value: STONE3PL
+        description: <a href="https://www.stone3pl.com/">STONE3PL</a>.
+      - value: STRECK_TRANSPORT
+        description: <a href="https://www.streck-transport.com/en/home-en">Streck Transport</a>.
+      - value: SUTTON
+        description: <a href="http://www.suttontrans.com/index.cfm">Sutton Transport</a>.
+      - value: SWE_POSTNORD
+        description: <a href="https://www.postnord.se/">Postnord sweden</a>.
+      - value: SWISHIP_DE
+        description: <a href="https://www.swiship.de/">Swiship DE</a>.
+      - value: SWISS_POST_FTP
+        description: <a href="https://www.post.ch/de/">Swiss Post FTP</a>.
+      - value: SYPOST
+        description: <a href="https://sypost.com/">Sunyou Post</a>.
+      - value: SZENDEX
+        description: <a href="https://www.szendex.com">SZENDEX</a>.
+      - value: TAQBIN_HK
+        description: <a href="https://hk.ta-q-bin.com/">TAQBIN Hong Kong</a>.
+      - value: TAQBIN_MY
+        description: <a href="http://my.ta-q-bin.com/">TAQBIN Malaysia</a>.
+      - value: TARRIVE
+        description: <a href="http://www.tarrive.com/">TONDA GLOBAL</a>.
+      - value: TAZMANIAN_FREIGHT
+        description: <a href="https://www.tazmanian.com/Default.aspx">Tazmanian Freight Systems</a>.
+      - value: TCK_EXPRESS
+        description: <a href="https://www.tckexpress.com/">TCK Express</a>.
+      - value: TCS
+        description: <a href="https://www.tcsexpress.com/">TCS courier</a>.
+      - value: TFM
+        description: <a href="https://tfmxpress.com.au/">TFM Xpress</a>.
+      - value: TFORCE_FINALMILE
+        description: <a href="https://www.tforcelogistics.com/">TForce Final Mile</a>.
+      - value: THABIT_LOGISTICS
+        description: <a href="https://thabit-logistics.com/">Thabit Logistics</a>.
+      - value: THA_DYNAMIC_LOGISTICS
+        description: <a href="http://www.dynamic-logistics.com/">Dynamic Logistics</a>.
+      - value: THA_KERRY
+        description: <a href="https://www.kerrylogistics.com/">Kerry Express Thailand</a>.
+      - value: THA_THAILAND_POST
+        description: <a href="https://www.thailandpost.co.th/index.php?page=index">Thailand Post (www.thailandpost.co.th)</a>.
+      - value: THECOURIERGUY
+        description: <a href="https://www.thecourierguy.co.za/">The Courier Guy</a>.
+      - value: THEDELIVERYGROUP
+        description: <a href="https://www.thedeliverygroup.co.uk/">TDG – The Delivery Group</a>.
+      - value: THENILE_WEBHOOK
+        description: <a href="http://www.sorthub.com/">SortHub courier</a>.
+      - value: TIGFREIGHT
+        description: <a href="https://www.tigfreight.com/">TIG Freight</a>.
+      - value: TIKI_ID
+        description: <a href="https://tiki.id/">Tiki shipment</a>.
+      - value: TIPSA
+        description: <a href="https://www.tip-sa.com/">TIPSA courier</a>.
+      - value: TNT
+        description: <a href="http://www.tnt.com/">TNT Express</a>.
+      - value: TNT_CLICK_IT
+        description: <a href="https://www.tnt-click.it/">TNT-Click Italy</a>.
+      - value: TNT_FR
+        description: <a href="https://www.tnt.fr/">TNT France</a>.
+      - value: TNT_NL
+        description: <a href="http://www.tnt.com/">THT Netherland</a>.
+      - value: TNT_REFR
+        description: <a href="https://www.tnt.com/webtracker/tracker.do?navigation=1">TNT Reference</a>.
+      - value: TNT_UK
+        description: <a href="https://www.tnt.com/">TNT UK Limited (www.tnt.com)</a>.
+      - value: TNT_UK_REFR
+        description: <a href="https://www.tnt.com/webtracker/uktracking.do">TNT UK Reference</a>.
+      - value: TOLL
+        description: <a href="https://www.tollgroup.com/tollipec">Toll IPEC</a>.
+      - value: TOLL_NZ
+        description: <a href="https://www.tollgroup.com/">Toll New Zealand</a>.
+      - value: TOLOS
+        description: <a href="http://www.tolos.asia/">Tolos courier</a>.
+      - value: TOPHATTEREXPRESS
+        description: <a href="https://www.tophatterexpress.com/">Tophatter Express</a>.
+      - value: TOPYOU
+        description: <a href="https://szty56.com/">TopYou</a>.
+      - value: TOTAL_EXPRESS
+        description: <a href="https://www.totalexpress.com.br/">Total Express</a>.
+      - value: TOURLINE
+        description: <a href="https://www.tourlineexpress.com">tourline</a>.
+      - value: TRACKON
+        description: <a href="http://trackoncourier.com/">Trackon Couriers Pvt. Ltd</a>.
+      - value: TRANS_KARGO
+        description: <a href="https://www.tkicargo.com/">Trans Kargo Internasional</a>.
+      - value: TRUMPCARD
+        description: <a href="https://www.trumpcardinc.com/">TRUMPCARD LLC</a>.
+      - value: TRUNKRS_WEBHOOK
+        description: <a href="https://www.trunkrs.nl/">Trunkrs courier</a>.
+      - value: TUFFNELLS_REFERENCE
+        description: <a href="https://www.tuffnells.co.uk/">Tuffnells Parcels Express- Reference</a>.
+      - value: TWO_GO
+        description: <a href="https://supplychain.2go.com.ph/">2GO Courier</a>.
+      - value: TW_TAIWAN_POST
+        description: <a href="http://www.post.gov.tw/">Taiwan Post</a>.
+      - value: UBI_LOGISTICS
+        description: <a href="http://www.ubismartparcel.com/en">UBI Smart Parcel</a>.
+      - value: UC_EXPRE
+        description: <a href="https://www.uce.cn/">ucexpress</a>.
+      - value: UDS
+        description: <a href="https://www.uniteddeliveryservice.com/">United Delivery Service</a>.
+      - value: UK_COLLECTPLUS
+        description: <a href="https://www.collectplus.co.uk/">Collect plus</a>.
+      - value: UK_DPD
+        description: <a href="https://www.dpd.co.uk/">DPD UK</a>.
+      - value: UK_NIGHTLINE
+        description: <a href="http://www.nightline.ie">Nightline(www.nightline.ie)</a>.
+      - value: UK_PARCELFORCE
+        description: <a href="http://www.parcelforce.com">Parcel Force</a>.
+      - value: UK_UK_MAIL
+        description: <a href="https://www.ukmail.com">UK mail (ukmail.com)</a>.
+      - value: UK_XDP
+        description: <a href="https://www.xdp.co.uk/">XDP Express</a>.
+      - value: UK_YODEL
+        description: <a href="https://www.yodel.co.uk/">Yodel (www.yodel.co.uk)</a>.
+      - value: UPS
+        description: <a href="https://www.ups.com">United Parcel Service</a>.
+      - value: UPS_FREIGHT
+        description: <a href="https://ltl.upsfreight.com/">UPS Freight</a>.
+      - value: UPS_MAIL_INNOVATIONS
+        description: <a href="https://www.upsmailinnovations.com/">UPS Mail Innovations</a>.
+      - value: UPS_REFERENCE
+        description: <a href="https://www.ups.com">UPS Reference</a>.
+      - value: USF_REDDAWAY
+        description: <a href="https://www.reddawayregional.com/index.shtml">USF Reddaway</a>.
+      - value: USHIP
+        description: <a href="https://www.uship.com/">uShip courier</a>.
+      - value: USPS
+        description: <a href="https://www.usps.com">United States Postal Service</a>.
+      - value: US_GLOBEGISTICS
+        description: <a href="http://www.globegisticsinc.com/">Globegistics US</a>.
+      - value: US_LASERSHIP
+        description: <a href="https://www.lasership.com/">LaserShip</a>.
+      - value: US_OLD_DOMINION
+        description: <a href="https://www.odfl.com/">Old Dominion Freight Line</a>.
+      - value: US_ONTRAC
+        description: <a href="https://www.ontrac.com">OnTrac Logistics</a>.
+      - value: US_YRC
+        description: <a href="https://www.yrc.com/">YRC courier</a>.
+      - value: VAMOX
+        description: <a href="https://tracking.vamox.io/">VAMOX</a>.
+      - value: VENIPAK
+        description: <a href="https://venipak.lt/">Venipak</a>.
+      - value: VIAEUROPE
+        description: <a href="https://www.viaeurope.com/">ViaEurope</a>.
+      - value: VIA_EXPRESS
+        description: <a href="https://www.viaxpress.es">Viaxpress</a>.
+      - value: VIRTRANSPORT
+        description: <a href="https://www.vir.fr/">VIR Transport</a>.
+      - value: VIWO
+        description: <a href="http://tracking.viwoex.com/">VIWO IoT</a>.
+      - value: VNM_VIETNAM_POST
+        description: <a href="http://www.vnpost.vn/">Vietnam Post</a>.
+      - value: VNM_VIETTELPOST
+        description: <a href="http://www.viettelpost.com.vn/">ViettelPost</a>.
+      - value: WAHANA_ID
+        description: <a href="https://www.wahana.com/">Wahana express (www.wahana.com)</a>.
+      - value: WANBEXPRESS
+        description: <a href="http://www.wanbexpress.com/">WanbExpress</a>.
+      - value: WEASHIP
+        description: <a href="http://www.weaship.com.cn/en/">Weaship</a>.
+      - value: WEPOST
+        description: <a href="https://www.wepost.com.my/">WePost Sdn Bhd</a>.
+      - value: WESTBANK_COURIER
+        description: <a href="https://westbankcourier.com/">West Bank Courier</a>.
+      - value: WESTGATE_GL
+        description: <a href="https://shipwestgate.com/">Westgate Global</a>.
+      - value: WHISTL
+        description: <a href="https://www.whistl.co.uk/">Whistl</a>.
+      - value: WINIT
+        description: <a href="https://www.winit.com.cn/">WinIt</a>.
+      - value: WISELOADS
+        description: <a href="http://www.wiseloads.com/home.php">Wiseloads</a>.
+      - value: WISE_EXPRESS
+        description: <a href="https://www.shwise.cn">Wise Express</a>.
+      - value: WIZMO
+        description: <a href="https://shipwizmo.com/">Wizmo</a>.
+      - value: WMG
+        description: <a href="http://www.wmgdelivery.com/">WMG Delivery</a>.
+      - value: WNDIRECT
+        description: <a href="https://wndirect.com/">wnDirect</a>.
+      - value: WYNGS
+        description: <a href="http://www.wyngs-my.com/">Wyngs</a>.
+      - value: XDE_WEBHOOK
+        description: <a href="https://www.xde.com.ph">Ximex Delivery Express</a>.
+      - value: XDP_UK_REFERENCE
+        description: <a href="http://www.xdp.co.uk/express/">XDP Express Reference</a>.
+      - value: XL_EXPRESS
+        description: <a href="https://www.xlexpress.com.au/">XL Express</a>.
+      - value: XPERT_DELIVERY
+        description: <a href="https://www.xpertdelivery.co.uk/">Xpert Delivery</a>.
+      - value: XPOST
+        description: <a href="https://xpost.ph/">Xpost.ph</a>.
+      - value: XPO_LOGISTICS
+        description: <a href="https://ltl-solutions.xpo.com/">XPO logistics</a>.
+      - value: XPRESSEN_DK
+        description: <a href="http://www.xpressen.dk/">Xpressen courier</a>.
+      - value: XQ_EXPRESS
+        description: <a href="http://www.xqkjwl.com/">XQ Express</a>.
+      - value: YAKIT
+        description: <a href="https://www.yakit.com/">Yakit courier</a>.
+      - value: YANWEN
+        description: <a href="https://www.yw56.com.cn/">Yanwen Logistics</a>.
+      - value: YDH_EXPRESS
+        description: <a href="https://www.ydhex.com/">YDH express</a>.
+      - value: YINGNUO_LOGISTICS
+        description: <a href="http://szyn.kingtrans.cn/PostInterfaceService?method=searchTrack">yingnuo logistics</a>.
+      - value: YODEL_DIR
+        description: <a href="https://www.yodeldirect.co.uk/">Yodel Direct</a>.
+      - value: YODEL_INTNL
+        description: <a href="https://www.yodel.co.uk/">Yodel International</a>.
+      - value: YTO
+        description: <a href="https://www.yto.net.cn/">YTO Express</a>.
+      - value: YUNEXPRESS
+        description: <a href="https://www.yunexpress.com/">YunExpress</a>.
+      - value: YURTICI_KARGO
+        description: <a href="https://www.yurticikargo.com/">Yurtici Kargo</a>.
+      - value: YUSEN
+        description: <a href="https://www.yusen-logistics.com/en/">Yusen Logistics</a>.
+      - value: ZAJIL_EXPRESS
+        description: <a href="https://zajil-express.com/about.html">Zajil Express Company</a>.
+      - value: ZA_COURIERIT
+        description: <a href="https://www.courierit.co.za/">Courier IT</a>.
+      - value: ZA_FASTWAY
+        description: <a href="https://www.fastway.co.za/contact-us/fastway-depot/">fastway New Zealand</a>.
+      - value: ZA_SPECIALISED_FREIGHT
+        description: <a href="https://www.specialisedfreight.co.za/">Specialised Freight</a>.
+      - value: ZEEK_2_DOOR
+        description: <a href="https://www.zeek.one/hk/en/zeek2door">Zeek2Door</a>.
+      - value: ZELERIS
+        description: <a href="https://www.zeleris.com/">Zeleris</a>.
+      - value: ZEPTO_EXPRESS
+        description: <a href="https://www.zeptoexpress.com">ZeptoExpress</a>.
+      - value: ZES_EXPRESS
+        description: <a href="http://www.zes-express.com/">Eshun international Logistic</a>.
+      - value: ZIINGFINALMILE
+        description: <a href="https://www.ziingfinalmile.ca/">Ziing Final Mile Inc</a>.
+      - value: ZINC
+        description: <a href="https://zinc.io">Zinc courier</a>.
+      - value: ZJS_EXPRESS
+        description: <a href="http://www.zjs.com.cn/">ZJS International</a>.
+      - value: ZTO_EXPRESS
+        description: <a href="https://www.zto.com/">ZTO Express</a>.
+      - value: ZYLLEM
+        description: <a href="https://www.zyllem.com/">Zyllem</a>.
+      enum:
+      - 2EBOX
+      - 360LION
+      - 3JMSLOGISTICS
+      - '4_72'
+      - 6LS
+      - A1POST
+      - AAA_COOPER
+      - ABCUSTOM
+      - ABXEXPRESS_MY
+      - ACOMMMERCE
+      - ACSWORLDWIDE
+      - ACS_GR
+      - ADERONLINE
+      - ADICIONAL
+      - ADSONE
+      - ADUIEPYLE
+      - AERONET
+      - AEX
+      - AFLLOG_FTP
+      - AGILITY
+      - AIRMEE_WEBHOOK
+      - AIR_CANADA_GLOBAL
+      - ALFATREX
+      - ALLIEDEXPRESS
+      - ALLJOY
+      - ALPHAFAST
+      - ALWAYS_EXPRESS
+      - AMAZON
+      - AMAZON_FBA_SWISHIP
+      - AMAZON_SHIP_MCF
+      - AMSTAN
+      - AMS_GRP
+      - ANDREANI
+      - ANICAM_BOX
+      - ANJUN
+      - ANSERX
+      - AN_POST
+      - AO_COURIER
+      - AO_DEUTSCHLAND
+      - APC_OVERNIGHT
+      - APC_OVERNIGHT_CONNUM
+      - APG
+      - APRISAEXPRESS
+      - AQUILINE
+      - ARAMEX
+      - ARAMEX_AU
+      - ARCO_SPEDIZIONI
+      - ARE_EMIRATES_POST
+      - ARG_OCA
+      - ARK_LOGISTICS
+      - ASE
+      - ASENDIA_HK
+      - ASENDIA_UK
+      - ASENDIA_USA
+      - ASIGNA
+      - AUPOST_CN
+      - AUSTRIAN_POST_EXPRESS
+      - AUS_STARTRACK
+      - AUS_TOLL
+      - AU_AUSTRIAN_POST
+      - AU_AU_POST
+      - AU_TNT
+      - AVERITT
+      - BEL_DHL
+      - BEL_RS
+      - BESTWAYPARCEL
+      - BE_BPOST
+      - BE_KIALA
+      - BG_BULGARIAN_POST
+      - BH_POSTA
+      - BH_WORLDWIDE
+      - BIRDSYSTEM
+      - BJSHOMEDELIVERY
+      - BLINKLASTMILE
+      - BLR_BELPOST
+      - BLUECARE
+      - BLUESTAR
+      - BLUEX
+      - BNEED
+      - BOMBINOEXP
+      - BOND
+      - BONDSCOURIERS
+      - BORDEREXPRESS
+      - BOX_BERRY
+      - BPOST_INT
+      - BRA_CORREIOS
+      - BRING
+      - BROUWER_TRANSPORT
+      - BRT_IT
+      - BRT_IT_PARCELID
+      - BRT_IT_SENDER_REF
+      - BUDBEE_WEBHOOK
+      - BUYLOGIC
+      - B_TWO_C_EUROPE
+      - CAE_DELIVERS
+      - CAINIAO
+      - CARIBOU
+      - CARRIERS
+      - CARRY_FLAP
+      - CA_CANADA_POST
+      - CA_CANPAR
+      - CA_GREYHOUND
+      - CA_PUROLATOR
+      - CBL_LOGISTICA
+      - CDEK
+      - CDEK_TR
+      - CELERITAS
+      - CELLO_SQUARE
+      - CESKA_CZ
+      - CEVA
+      - CFL_LOGISTICS
+      - CGS_EXPRESS
+      - CHAMPION_LOGISTICS
+      - CHITCHATS
+      - CHOIR_EXP
+      - CHROBINSON
+      - CHRONOPOST_FR
+      - CHUKOU1
+      - CH_SWISS_POST_PRIORITY
+      - CITYLINK_MY
+      - CJPACKET
+      - CJ_CENTURY
+      - CJ_GLS
+      - CJ_HK_INTERNATIONAL
+      - CJ_INT_MY
+      - CJ_KR
+      - CJ_LOGISTICS
+      - CJ_TH
+      - CLEVY_LINKS
+      - CLE_LOGISTICS
+      - CLOUDWISH_ASIA
+      - CNDEXPRESS
+      - CNEXPS
+      - CNWANGTONG
+      - CN_17POST
+      - CN_BESTEXPRESS
+      - CN_BOXC
+      - CN_CHINA_POST_EMS
+      - CN_DPEX
+      - CN_EMS
+      - CN_EQUICK
+      - CN_JCEX
+      - CN_PAYPAL_PACKAGE
+      - CN_POST56
+      - CN_SF_EXPRESS
+      - CN_STO
+      - CN_WEDO
+      - CN_WISHPOST
+      - CN_YUNDA
+      - COLIS_PRIVE
+      - COLLECTCO
+      - COLLIVERY
+      - COMET_TECH
+      - CONTINENTAL
+      - CON_WAY
+      - COORDINADORA
+      - COPA_COURIER
+      - COPE
+      - CORPORATECOURIERS_WEBHOOK
+      - CORREOS_DE_MEXICO
+      - CORREOS_ES
+      - CORREOS_EXPRESS
+      - CORREO_UY
+      - COSTMETICSNOW
+      - COURANT_PLUS
+      - COUREX
+      - COURIERS_PLEASE
+      - CPACKET
+      - CPEX
+      - CROSHOT
+      - CSE
+      - CTC_EXPRESS
+      - CUBYN
+      - CUCKOOEXPRESS
+      - CYPRUS_POST_CYP
+      - DAIGLOBALTRACK
+      - DAJIN
+      - DANSKE_FRAGT
+      - DAWN_WING
+      - DAYTON_FREIGHT
+      - DBSCHENKER_B2B
+      - DBSCHENKER_SE
+      - DBSCHENKER_SV
+      - DDEXPRESS
+      - DEALERSEND
+      - DELIVERYONTIME
+      - DELNEXT
+      - DELTEC_UK
+      - DEMANDSHIP
+      - DESCARTES
+      - DESIGNERTRANSPORT_WEBHOOK
+      - DESTINY
+      - DEX_I
+      - DE_ASENDIA
+      - DE_DEUTSCHE
+      - DE_DEUTSCHE_POST_DHL_WITHIN_EUROPE_TRACKNET
+      - DE_DHL_EXPRESS
+      - DE_DPD_DELISTRACK
+      - DE_GLS
+      - DHL
+      - DHL_ACTIVE_TRACING
+      - DHL_AU
+      - DHL_BENELUX
+      - DHL_ECOMERCE_ASA
+      - DHL_ES
+      - DHL_FR
+      - DHL_FREIGHT
+      - DHL_GLOBAL_MAIL_ASIA
+      - DHL_HK
+      - DHL_JP
+      - DHL_PARCEL_ES
+      - DHL_PARCEL_NL
+      - DHL_PARCEL_RU
+      - DHL_PL
+      - DHL_REFR
+      - DHL_SG
+      - DHL_SUPPLY_CHAIN
+      - DHL_UK
+      - DIAMOND_EUROGISTICS
+      - DICOM
+      - DIDADI
+      - DIMERCO
+      - DIRECTCOURIERS
+      - DIRECTLOG
+      - DIRECTPARCELS
+      - DMM_NETWORK
+      - DMS_MATRIX
+      - DOBROPOST
+      - DOORA
+      - DOORDASH_WEBHOOK
+      - DPD
+      - DPD_DELISTRACK
+      - DPD_FR
+      - DPD_HGRY
+      - DPD_HK
+      - DPD_IR
+      - DPD_LOCAL
+      - DPD_LOCAL_REF
+      - DPD_POLAND
+      - DPD_RO
+      - DPD_RU
+      - DPEX
+      - DPE_EXPRESS
+      - DPE_SOUTH_AFRC
+      - DSV
+      - DTDC_AU
+      - DTDC_EXPRESS
+      - DTDC_IN
+      - DTD_EXPR
+      - DX_SFTP
+      - DYLT
+      - DYNALOGIC
+      - EASY_MAIL
+      - ECEXPRESS
+      - ECHO
+      - ECMS
+      - ECOSCOOTING
+      - EFEX
+      - EFS
+      - EKART
+      - ELIAN_POST
+      - EMPS_CN
+      - ENDEAVOUR_DELIVERY
+      - ENVIALIA_REFERENCE
+      - EPARCEL_KR
+      - EPST_GLBL
+      - EP_BOX
+      - ESHIPPING
+      - ESP_ASM
+      - ESP_ENVIALIA
+      - ESP_MRW
+      - ESP_NACEX
+      - ESP_PACKLINK
+      - ESP_REDUR
+      - ETOMARS
+      - ETOTAL
+      - ETS_EXPRESS
+      - EU_FLEET_SOLUTIONS
+      - EU_IMX
+      - EXPRESSSALE
+      - FARGOOD
+      - FAR_INTERNATIONAL
+      - FASTRACK
+      - FASTRK_SERV
+      - FASTWAY_IR
+      - FASTWAY_NZ
+      - FDSEXPRESS
+      - FEDEX
+      - FEDEX_CROSSBORDER
+      - FEDEX_FR
+      - FEDEX_INTL_MLSERV
+      - FEDEX_POLAND
+      - FEDEX_UK
+      - FETCHR_WEBHOOK
+      - FIEGE
+      - FIEGE_NL
+      - FIRSTMILE
+      - FLASHEXPRESS
+      - FMX
+      - FONSEN
+      - FORRUN
+      - FREIGHTQUOTE
+      - FRETERAPIDO
+      - FR_BERT
+      - FR_COLIS
+      - FR_EXAPAQ
+      - FR_GEODIS
+      - FR_GLS
+      - FULFILLA
+      - FULFILLME
+      - FURDECO
+      - GAC
+      - GANGBAO
+      - GBA
+      - GBS_BROKER
+      - GB_APC
+      - GB_ARROW
+      - GB_NORSK
+      - GB_PANTHER
+      - GB_TUFFNELLS
+      - GEIS
+      - GEL_EXPRESS
+      - GEMWORLDWIDE
+      - GENERAL_OVERNIGHT
+      - GENIKI_GR
+      - GEODIS_ESPACE
+      - GESWL
+      - GIAO_HANG
+      - GIO_EXPRESS
+      - GLOBALTRANZ
+      - GLOBAL_ABF
+      - GLOBAL_ESTES
+      - GLOBAL_EXPRESS
+      - GLOBAL_IPARCEL
+      - GLOBAL_TNT
+      - GLOBAVEND
+      - GLS_CROTIA
+      - GLS_CZ
+      - GLS_IT
+      - GLS_ITALY
+      - GLS_SLOV
+      - GLS_SLOVEN
+      - GOGLOBALPOST
+      - GOJEK
+      - GRAB_WEBHOOK
+      - GRUPO
+      - GR_ELTA
+      - GSI_EXPRESS
+      - GSO
+      - HAPPY2POINT
+      - HCT_LOGISTICS
+      - HDB
+      - HDB_BOX
+      - HELLMANN
+      - HELTHJEM
+      - HEPPNER
+      - HEPPNER_FR
+      - HERMES
+      - HERMES_2MANN_HANDLING
+      - HERMES_DE
+      - HH_EXP
+      - HIPSHIPPER
+      - HKD
+      - HK_FLYT_EXPRESS
+      - HK_FOUR_PX_EXPRESS
+      - HK_POST
+      - HK_TGX
+      - HOLISOL
+      - HOME_DELIVERY_SOLUTIONS
+      - HOUNDEXPRESS
+      - HRPARCEL
+      - HRV_HRVATSKA
+      - HUAHAN_EXPRESS
+      - HUNTER_EXPRESS
+      - HUODULL
+      - HX_EXPRESS
+      - IBEONE
+      - ICUMULUS
+      - IDEXPRESS
+      - IDN_JNE
+      - IDN_LION_PARCEL
+      - IDN_PANDU
+      - IML
+      - INDOPAKET
+      - IND_BLUEDART
+      - IND_DELHIVERY
+      - IND_DELIVREE
+      - IND_DOTZOT
+      - IND_ECOM
+      - IND_FIRSTFLIGHT
+      - IND_GATI
+      - IND_GOJAVAS
+      - IND_PROFESSIONAL_COURIERS
+      - IND_SAFEEXPRESS
+      - IND_XPRESSBEES
+      - INPOST_PACZKOMATY
+      - INTEGRA2_FTP
+      - INTELIPOST
+      - INTEL_VALLEY
+      - INTERPARCEL_AU
+      - INTERPARCEL_NZ
+      - INTERPARCEL_UK
+      - INTEXPRESS
+      - ISRAEL_POST
+      - ISR_POST_DOMESTIC
+      - IT_DHL_ECOMMERCE
+      - IT_FERCAM
+      - IT_NEXIVE
+      - IT_POSTE_ITALIA
+      - IT_TNT
+      - IVOY_WEBHOOK
+      - I_DIKA
+      - JANCO
+      - JANIO
+      - JERSEY_POST
+      - JET_SHIP
+      - JINDOUYUN
+      - JINSUNG
+      - JOCOM
+      - JOOM_LOGIS
+      - JOYING_BOX
+      - JPN_JAPAN_POST
+      - JPN_SAGAWA
+      - JP_KURO_NEKO_YAMATO_UNYUU
+      - JS_EXPRESS
+      - JTEXPRESS
+      - JTEXPRESS_VN
+      - JX
+      - J_NET
+      - K1_EXPRESS
+      - KANGAROO_MY
+      - KEC
+      - KERRYTJ
+      - KERRYTTC_VN
+      - KERRY_ECOMMERCE
+      - KGMHUB
+      - KHM_CAMBODIA_POST
+      - KOR_ECARGO
+      - KPOST
+      - KR_KOREA_POST
+      - KUEHNE
+      - KURASI
+      - KWE_GLOBAL
+      - KWT
+      - KYUNGDONG_PARCEL
+      - KY_EXPRESS
+      - LALAMOVE
+      - LANDMARK_GLOBAL
+      - LANDMARK_GLOBAL_REFERENCE
+      - LATVIJAS_PASTS
+      - LA_POSTE_SUIVI
+      - LBCEXPRESS_FTP
+      - LEADER
+      - LEGION_EXPRESS
+      - LEXSHIP
+      - LHT_EXPRESS
+      - LICCARDI_EXPRESS
+      - LIEFERY
+      - LINE
+      - LINKBRIDGE
+      - LOCUS_WEBHOOK
+      - LOGISTERS
+      - LOGISTICSWORLDWIDE_HK
+      - LOGISTIKA
+      - LOGISTYX_TRANSGROUP
+      - LONESTAR
+      - LOOMIS_EXPRESS
+      - LOTTE
+      - LTIANEXP
+      - LTL
+      - LTU_LIETUVOS
+      - MAGYAR_HU
+      - MAILAMERICAS
+      - MAILPLUS_JPN
+      - MAIL_PLUS
+      - MAINFREIGHT
+      - MAINWAY
+      - MATDESPATCH
+      - MATKAHUOLTO
+      - MBW
+      - MEX_AEROFLASH
+      - MEX_ESTAFETA
+      - MEX_REDPACK
+      - MEX_SENDA
+      - MGLOBAL
+      - MIKROPAKKET
+      - MIKROPAKKET_BE
+      - MILKMAN
+      - MORE_LINK
+      - MORNING_EXPRESS
+      - MRW_FTP
+      - MXE
+      - MX_CARGO
+      - MYHERMES
+      - MYS_AIRPAK
+      - MYS_EMS
+      - MYS_GDEX
+      - MYS_MYPOST_ONLINE
+      - MYS_MYS_POST
+      - MYS_SKYNET
+      - M_XPRESS
+      - NACEX
+      - NACEX_ES
+      - NANJINGWOYUAN
+      - NATIONAL_SAMEDAY
+      - NATIONEX
+      - NATIONWIDE_MY
+      - NEWAY
+      - NEWEGGEXPRESS
+      - NEWGISTICS
+      - NEWZEALAND_COURIERS
+      - NG_COURIERPLUS
+      - NHANS_SOLUTIONS
+      - NIM_EXPRESS
+      - NINJAVAN_MY
+      - NINJAVAN_SG
+      - NINJAVAN_THAI
+      - NINJAVAN_WB
+      - NIPOST_NG
+      - NLD_DHL
+      - NLD_GLS
+      - NLD_POSTNL
+      - NLD_TRANSMISSION
+      - NOVA_POSHTA
+      - NOVA_POSHTA_INT
+      - NOX_NACHTEXPRESS
+      - NOX_NIGHT_TIME_EXPRESS
+      - NTLOGISTICS_VN
+      - NZ_COURIER_POST
+      - NZ_NZ_POST
+      - OCS
+      - OCS_WORLDWIDE
+      - OKAYPARCEL
+      - OMNIPARCEL
+      - OMNIVA
+      - ONECLICK
+      - ONEWORLDEXPRESS
+      - ORANGE_DS
+      - OSM_WORLDWIDE
+      - OVERSE_EXP
+      - P2P_TRC
+      - PAACK_WEBHOOK
+      - PADTF
+      - PAGO
+      - PALEXPRESS
+      - PALLETWAYS
+      - PALLET_NETWORK
+      - PANTHER_REFERENCE
+      - PAN_ASIA
+      - PAPERFLY
+      - PAPER_EXPRESS
+      - PAQUETEXPRESS
+      - PARCEL2GO
+      - PARCELINKLOGISTICS
+      - PARCELLED_IN
+      - PARCELONE
+      - PARCELPAL_WEBHOOK
+      - PARCELPOINT
+      - PARCELPOST_SG
+      - PARCEL_2_POST
+      - PARKNPARCEL
+      - PCFCORP
+      - PFCEXPRESS
+      - PFLOGISTICS
+      - PHL_AIR21
+      - PHL_AIRSPEED
+      - PHL_JAMEXPRESS
+      - PICKRR
+      - PICKUP
+      - PICKUPP_MYS
+      - PICKUPP_SGP
+      - PILOT_FREIGHT
+      - PIL_LOGISTICS
+      - PITNEY_BOWES
+      - PITTOHIO
+      - PIXSELL
+      - PLANZER
+      - PLUS_LOG_UK
+      - PL_POCZTA_POLSKA
+      - POL_SIODEMKA
+      - PONY_EXPRESS
+      - POSTA_PLUS
+      - POSTA_RO
+      - POSTA_UKR
+      - POSTEN_NORGE
+      - POSTI
+      - POSTNL_INTL_3S
+      - POSTNL_INT_3_S
+      - POSTNORD_LOGISTICS
+      - POSTNORD_LOGISTICS_DK
+      - POSTUR_IS
+      - POST_SERBIA
+      - POST_SLOVENIA
+      - PRESIDENT_TRANS
+      - PRESSIODE
+      - PRIMAMULTICIPTA
+      - PROMEDDELIVERY
+      - PRT_CHRONOPOST
+      - PRT_CTT
+      - PRT_INT_SEUR
+      - PRT_SEUR
+      - PTS
+      - PTT_POST
+      - QUANTIUM
+      - QWINTRY
+      - RABEN_GROUP
+      - RAF_PH
+      - RAIDEREX
+      - RAM
+      - RCL
+      - RINCOS
+      - RL_US
+      - ROADBULL
+      - ROADRUNNER_FREIGHT
+      - ROCKET_PARCEL
+      - ROUTIFIC_WEBHOOK
+      - ROYAL_MAIL
+      - RPD2MAN
+      - RPX
+      - RPXLOGISTICS
+      - RPX_ID
+      - RUSSIAN_POST
+      - RUSTON
+      - RZYEXPRESS
+      - SAIA_FREIGHT
+      - SAILPOST
+      - SAP_EXPRESS
+      - SAU_SAUDI_POST
+      - SCUDEX_EXPRESS
+      - SDA_IT
+      - SDH_SCM
+      - SEFL
+      - SEINO
+      - SEKOLOGISTICS
+      - SEKO_SFTP
+      - SENDING
+      - SENDIT
+      - SENDLE
+      - SEUR_ES
+      - SEUR_SP_API
+      - SFB2C
+      - SFCSERVICE
+      - SFC_LOGISTICS
+      - SFPLUS_WEBHOOK
+      - SF_EX
+      - SG_DETRACK
+      - SG_QXPRESS
+      - SG_SG_POST
+      - SG_SPEEDPOST
+      - SG_TAQBIN
+      - SHENZHEN
+      - SHIPENTEGRA
+      - SHIPPIT
+      - SHIPTER
+      - SHIPTOR
+      - SHIP_GATE
+      - SHIP_IT_ASIA
+      - SHOPFANS
+      - SHREENANDANCOURIER
+      - SHREETIRUPATI
+      - SHREE_ANJANI_COURIER
+      - SHREE_MARUTI
+      - SIMPLYPOST
+      - SINOTRANS
+      - SIN_GLBL
+      - SKYBOX
+      - SKYNET_UAE
+      - SKYNET_UK
+      - SKYNET_WORLDWIDE
+      - SKYNET_ZA
+      - SKY_POSTAL
+      - SK_POSTA
+      - SMG_EXPRESS
+      - SMOOTH
+      - SMSA_EXPRESS
+      - SONICTL
+      - SOUTH_AFRICAN_POST_OFFICE
+      - SPEEDCOURIERS_GR
+      - SPEEDEE
+      - SPEEDEXCOURIER
+      - SPOTON
+      - SPRING_GDS
+      - SRE_KOREA
+      - STALLIONEXPRESS
+      - STARKEN
+      - STAR_TRACK_EXPRESS
+      - STAR_TRACK_NEXT_FLIGHT
+      - STEPFORWARDFS
+      - STONE3PL
+      - STRECK_TRANSPORT
+      - SUTTON
+      - SWE_POSTNORD
+      - SWISHIP_DE
+      - SWISS_POST_FTP
+      - SYPOST
+      - SZENDEX
+      - TAQBIN_HK
+      - TAQBIN_MY
+      - TARRIVE
+      - TAZMANIAN_FREIGHT
+      - TCK_EXPRESS
+      - TCS
+      - TFM
+      - TFORCE_FINALMILE
+      - THABIT_LOGISTICS
+      - THA_DYNAMIC_LOGISTICS
+      - THA_KERRY
+      - THA_THAILAND_POST
+      - THECOURIERGUY
+      - THEDELIVERYGROUP
+      - THENILE_WEBHOOK
+      - TIGFREIGHT
+      - TIKI_ID
+      - TIPSA
+      - TNT
+      - TNT_CLICK_IT
+      - TNT_FR
+      - TNT_NL
+      - TNT_REFR
+      - TNT_UK
+      - TNT_UK_REFR
+      - TOLL
+      - TOLL_NZ
+      - TOLOS
+      - TOPHATTEREXPRESS
+      - TOPYOU
+      - TOTAL_EXPRESS
+      - TOURLINE
+      - TRACKON
+      - TRANS_KARGO
+      - TRUMPCARD
+      - TRUNKRS_WEBHOOK
+      - TUFFNELLS_REFERENCE
+      - TWO_GO
+      - TW_TAIWAN_POST
+      - UBI_LOGISTICS
+      - UC_EXPRE
+      - UDS
+      - UK_COLLECTPLUS
+      - UK_DPD
+      - UK_NIGHTLINE
+      - UK_PARCELFORCE
+      - UK_UK_MAIL
+      - UK_XDP
+      - UK_YODEL
+      - UPS
+      - UPS_FREIGHT
+      - UPS_MAIL_INNOVATIONS
+      - UPS_REFERENCE
+      - USF_REDDAWAY
+      - USHIP
+      - USPS
+      - US_GLOBEGISTICS
+      - US_LASERSHIP
+      - US_OLD_DOMINION
+      - US_ONTRAC
+      - US_YRC
+      - VAMOX
+      - VENIPAK
+      - VIAEUROPE
+      - VIA_EXPRESS
+      - VIRTRANSPORT
+      - VIWO
+      - VNM_VIETNAM_POST
+      - VNM_VIETTELPOST
+      - WAHANA_ID
+      - WANBEXPRESS
+      - WEASHIP
+      - WEPOST
+      - WESTBANK_COURIER
+      - WESTGATE_GL
+      - WHISTL
+      - WINIT
+      - WISELOADS
+      - WISE_EXPRESS
+      - WIZMO
+      - WMG
+      - WNDIRECT
+      - WYNGS
+      - XDE_WEBHOOK
+      - XDP_UK_REFERENCE
+      - XL_EXPRESS
+      - XPERT_DELIVERY
+      - XPOST
+      - XPO_LOGISTICS
+      - XPRESSEN_DK
+      - XQ_EXPRESS
+      - YAKIT
+      - YANWEN
+      - YDH_EXPRESS
+      - YINGNUO_LOGISTICS
+      - YODEL_DIR
+      - YODEL_INTNL
+      - YTO
+      - YUNEXPRESS
+      - YURTICI_KARGO
+      - YUSEN
+      - ZAJIL_EXPRESS
+      - ZA_COURIERIT
+      - ZA_FASTWAY
+      - ZA_SPECIALISED_FREIGHT
+      - ZEEK_2_DOOR
+      - ZELERIS
+      - ZEPTO_EXPRESS
+      - ZES_EXPRESS
+      - ZIINGFINALMILE
+      - ZINC
+      - ZJS_EXPRESS
+      - ZTO_EXPRESS
+      - ZYLLEM
+    date_no_time:
+      type: string
+      description: The stand-alone date, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). To represent special legal values, such as a date of birth, you should use dates with no associated time or time-zone data. Whenever possible, use the standard `date_time` type. This regular expression does not validate all dates. For example, February 31 is valid and nothing is known about leap years.
+      format: ppaas_date_notime_v2
+      minLength: 10
+      maxLength: 10
+      pattern: ^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$
+    date_time:
+      type: string
+      description: The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.<blockquote><strong>Note:</strong> The regular expression provides guidance but does not reject all invalid dates.</blockquote>
+      format: ppaas_date_time_v3
+      minLength: 20
+      maxLength: 64
+      pattern: ^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])[T,t]([0-1][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)([.][0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$
+    definitions-link_description_list:
+      type: array
+      description: An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links) that are either relevant to the issue by providing additional information or offering potential resolutions.
+      readOnly: true
+      minItems: 1
+      maxItems: 4
+      items:
+        $ref: '#/components/schemas/link_description-2'
+    definitions-tracker_identifier_list:
+      type: array
+      description: An array of tracking IDs.
+      items:
+        $ref: '#/components/schemas/tracker_identifier'
+      minItems: 1
+      maxItems: 100
+    error:
+      type: object
+      title: Error
+      description: The error details.
+      properties:
+        name:
+          type: string
+          description: The human-readable, unique name of the error.
+        message:
+          type: string
+          description: The message that describes the error.
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        information_link:
+          type: string
+          description: The information link, or URI, that shows detailed information about this error for the developer.
+          readOnly: true
+        details:
+          $ref: '#/components/schemas/error_details_list'
+        links:
+          $ref: '#/components/schemas/error_definitions-link_description_list'
+      required:
+      - name
+      - message
+      - debug_id
+    error_400:
+      type: object
+      title: Bad Request Error
+      description: Request is not well-formed, syntactically incorrect, or violates schema.
+      properties:
+        name:
+          type: string
+          enum:
+          - INVALID_REQUEST
+        message:
+          type: string
+          enum:
+          - Request is not well-formed, syntactically incorrect, or violates schema.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_401:
+      type: object
+      title: Unauthorized Error
+      description: Authentication failed due to missing Authorization header, or invalid authentication credentials.
+      properties:
+        name:
+          type: string
+          enum:
+          - AUTHENTICATION_FAILURE
+        message:
+          type: string
+          enum:
+          - Authentication failed due to missing authorization header, or invalid authentication credentials.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_403:
+      type: object
+      title: Not Authorized Error
+      description: 'The client is not authorized to access this resource, although it may have valid credentials. '
+      properties:
+        name:
+          type: string
+          enum:
+          - NOT_AUTHORIZED
+        message:
+          type: string
+          enum:
+          - Authorization failed due to insufficient permissions.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_404:
+      type: object
+      title: Not found Error
+      description: The server has not found anything matching the request URI. This either means that the URI is incorrect or the resource is not available.
+      properties:
+        name:
+          type: string
+          enum:
+          - RESOURCE_NOT_FOUND
+        message:
+          type: string
+          enum:
+          - The specified resource does not exist.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_409:
+      type: object
+      title: Resource Conflict Error
+      description: The server has detected a conflict while processing this request.
+      properties:
+        name:
+          type: string
+          enum:
+          - RESOURCE_CONFLICT
+        message:
+          type: string
+          enum:
+          - The server has detected a conflict while processing this request.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_415:
+      type: object
+      title: Unsupported Media Type Error
+      description: The server does not support the request payload's media type.
+      properties:
+        name:
+          type: string
+          enum:
+          - UNSUPPORTED_MEDIA_TYPE
+        message:
+          type: string
+          enum:
+          - The server does not support the request payload's media type.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_422:
+      type: object
+      title: Unprocessable Entity Error
+      description: The requested action cannot be performed and may require interaction with APIs or processes outside of the current request. This is distinct from a 500 response in that there are no systemic problems limiting the API from performing the request.
+      properties:
+        name:
+          type: string
+          enum:
+          - UNPROCESSABLE_ENTITY
+        message:
+          type: string
+          enum:
+          - The requested action could not be performed, semantically incorrect, or failed business validation.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/error_details'
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+    error_500:
+      type: object
+      title: Internal Server Error
+      description: This is either a system or application error, and generally indicates that although the client appeared to provide a correct request, something unexpected has gone wrong on the server.
+      properties:
+        name:
+          type: string
+          enum:
+          - INTERNAL_SERVER_ERROR
+        message:
+          type: string
+          enum:
+          - An internal server error occurred.
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+      example:
+        name: INTERNAL_SERVER_ERROR
+        message: An internal server error occurred.
+        debug_id: 90957fca61718
+        links:
+        - href: https://developer.paypal.com/api/orders/v2/#error-INTERNAL_SERVER_ERROR
+          rel: information_link
+    error_503:
+      type: object
+      title: Service Unavailable Error
+      description: The server is temporarily unable to handle the request, for example, because of planned maintenance or downtime.
+      properties:
+        name:
+          type: string
+          enum:
+          - SERVICE_UNAVAILABLE
+        message:
+          type: string
+          enum:
+          - Service Unavailable.
+        debug_id:
+          type: string
+          description: The PayPal internal ID. Used for correlation purposes.
+        links:
+          description: An array of request-related [HATEOAS links](https://en.wikipedia.org/wiki/HATEOAS).
+          type: array
+          minItems: 0
+          maxItems: 10000
+          items:
+            $ref: '#/components/schemas/error_link_description'
+      example:
+        name: SERVICE_UNAVAILABLE
+        message: Service Unavailable.
+        debug_id: 90957fca61718
+        information_link: https://developer.paypal.com/docs/api/orders/v2/#error-SERVICE_UNAVAILABLE
+    error_definitions-link_description_list:
+      type: array
+      description: An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links).
+      readOnly: true
+      items:
+        $ref: '#/components/schemas/link_description-2'
+    error_details:
+      title: Error Details
+      type: object
+      description: The error details. Required for client-side `4XX` errors.
+      properties:
+        field:
+          type: string
+          description: The field that caused the error. If this field is in the body, set this value to the field's JSON pointer value. Required for client-side errors.
+        value:
+          type: string
+          description: The value of the field that caused the error.
+        location:
+          $ref: '#/components/schemas/error_location'
+        issue:
+          type: string
+          description: The unique, fine-grained application-level error code.
+        description:
+          type: string
+          description: The human-readable description for an issue. The description can change over the lifetime of an API, so clients must not depend on this value.
+      required:
+      - issue
+    error_details-2:
+      title: Error Details
+      type: object
+      description: The error details. Required for client-side `4XX` errors.
+      properties:
+        field:
+          type: string
+          description: The field that caused the error. If this field is in the body, set this value to the field's JSON pointer value. Required for client-side errors.
+        value:
+          type: string
+          description: The value of the field that caused the error.
+        location:
+          type: string
+          description: The location of the field that caused the error. Value is `body`, `path`, or `query`.
+          default: body
+        issue:
+          type: string
+          description: The unique, fine-grained application-level error code.
+        description:
+          type: string
+          description: The human-readable description for an issue. The description can change over the lifetime of an API, so clients must not depend on this value.
+        links:
+          $ref: '#/components/schemas/definitions-link_description_list'
+      required:
+      - issue
+    error_details_list:
+      type: array
+      description: An array of additional details about the error.
+      items:
+        $ref: '#/components/schemas/error_details-2'
+    error_link_description:
+      title: Link Description
+      description: The request-related [HATEOAS link](/api/rest/responses/#hateoas-links) information.
+      type: object
+      required:
+      - href
+      - rel
+      properties:
+        href:
+          description: The complete target URL. To make the related call, combine the method with this [URI Template-formatted](https://tools.ietf.org/html/rfc6570) link. For pre-processing, include the `$`, `(`, and `)` characters. The `href` is the key HATEOAS component that links a completed call with a subsequent call.
+          type: string
+          minLength: 0
+          maxLength: 20000
+          pattern: ^.*$
+        rel:
+          description: The [link relation type](https://tools.ietf.org/html/rfc5988#section-4), which serves as an ID for a link that unambiguously describes the semantics of the link. See [Link Relations](https://www.iana.org/assignments/link-relations/link-relations.xhtml).
+          type: string
+          minLength: 0
+          maxLength: 100
+          pattern: ^.*$
+        method:
+          description: The HTTP method required to make the related call.
+          type: string
+          minLength: 3
+          maxLength: 6
+          pattern: ^[A-Z]*$
+          enum:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - PATCH
+    error_list:
+      type: array
+      description: An array of error responses.
+      items:
+        $ref: '#/components/schemas/error'
+      minItems: 1
+      maxItems: 100
+    error_location:
+      type: string
+      description: The location of the field that caused the error. Value is `body`, `path`, or `query`.
+      enum:
+      - body
+      - path
+      - query
+      default: body
+    link_description:
+      type: object
+      title: Link Description
+      description: A request-related [HATEOAS link](/api/rest/responses/#hateoas-links).
+      required:
+      - href
+      - rel
+      properties:
+        href:
+          type: string
+          description: The complete target URL. To make the related call, combine the method with this link, in [URI template format](https://tools.ietf.org/html/rfc6570). Include the `$`, `(`, and `)` characters for pre-processing. The `href` is the key HATEOAS component that links a completed call with a subsequent call.
+        rel:
+          type: string
+          description: The [link relation type](https://tools.ietf.org/html/rfc5988#section-4), which serves as an ID for a link that unambiguously describes the semantics of the link. See [Link Relations](https://www.iana.org/assignments/link-relations/link-relations.xhtml).
+        method:
+          type: string
+          description: The HTTP method required to make the related call.
+          enum:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - HEAD
+          - CONNECT
+          - OPTIONS
+          - PATCH
+    link_description-2:
+      type: object
+      title: Link Description
+      description: The request-related [HATEOAS link](/api/rest/responses/#hateoas-links) information.
+      required:
+      - href
+      - rel
+      properties:
+        href:
+          type: string
+          description: The complete target URL. To make the related call, combine the method with this [URI Template-formatted](https://tools.ietf.org/html/rfc6570) link. For pre-processing, include the `$`, `(`, and `)` characters. The `href` is the key HATEOAS component that links a completed call with a subsequent call.
+        rel:
+          type: string
+          description: The [link relation type](https://tools.ietf.org/html/rfc5988#section-4), which serves as an ID for a link that unambiguously describes the semantics of the link. See [Link Relations](https://www.iana.org/assignments/link-relations/link-relations.xhtml).
+        method:
+          type: string
+          description: The HTTP method required to make the related call.
+          enum:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - HEAD
+          - CONNECT
+          - OPTIONS
+          - PATCH
+    link_description_list:
+      type: array
+      description: An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links).
+      readOnly: true
+      items:
+        $ref: '#/components/schemas/link_description'
+      minItems: 1
+      maxItems: 2
+    tracker:
+      type: object
+      title: Tracker
+      description: The tracking information for a shipment.
+      properties:
+        transaction_id:
+          type: string
+          description: The PayPal transaction ID.
+          minLength: 1
+          maxLength: 50
+          pattern: ^[a-zA-Z0-9]*$
+        tracking_number:
+          type: string
+          description: The tracking number for the shipment. Carrier information, `carrier` is required if tracking_number is provided.
+          minLength: 1
+          maxLength: 64
+          pattern: ^.*$
+        tracking_number_type:
+          description: The type of tracking number.
+          $ref: '#/components/schemas/tracking_number_type'
+        status:
+          $ref: '#/components/schemas/tracking_status'
+        shipment_date:
+          $ref: '#/components/schemas/date_no_time'
+          description: The date when the shipment occurred, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6).
+        carrier:
+          $ref: '#/components/schemas/carrier'
+        carrier_name_other:
+          type: string
+          description: The name of the carrier for the shipment. Provide this value only if the carrier parameter is OTHER.
+          minLength: 1
+          maxLength: 64
+          pattern: ^.*$
+        postage_payment_id:
+          type: string
+          description: The postage payment ID.
+          readOnly: true
+          minLength: 1
+          maxLength: 64
+          pattern: ^.*$
+        notify_buyer:
+          type: boolean
+          description: If true , sends an email notification to the buyer of the PayPal transaction. The email contains the tracking information that was uploaded through the API.
+          default: false
+        quantity:
+          type: integer
+          description: The quantity of items shipped.
+          readOnly: true
+          minimum: 1
+          maximum: 22
+        tracking_number_validated:
+          type: boolean
+          description: Indicates whether the carrier validated the tracking number.
+          readOnly: true
+        last_updated_time:
+          $ref: '#/components/schemas/date_time'
+          description: The date and time when the tracking information was last updated, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6).
+        shipment_direction:
+          type: string
+          description: To denote whether the shipment is sent forward to the receiver or returned back.
+          minLength: 1
+          maxLength: 50
+          pattern: ^[A-Z]*$
+          x-enumDescriptions:
+          - value: FORWARD
+            description: The shipment is sent forward to the receiver.
+          - value: RETURN
+            description: The shipment was returned back.
+          enum:
+          - FORWARD
+          - RETURN
+        shipment_uploader:
+          readOnly: true
+          type: string
+          description: To denote which party uploaded the shipment tracking info.
+          minLength: 1
+          maxLength: 50
+          pattern: ^[A-Z]*$
+          x-enumDescriptions:
+          - value: MERCHANT
+            description: The tracking info uploader is the merchant selling the goods and shipping it to the buyer or the payment receiver of the transaction.
+          - value: CONSUMER
+            description: The tracking info uploader is the consumer receiving the goods that was shipped by the merchant or the payment sender of the transaction.
+          - value: PARTNER
+            description: The tracking info uploader is the partner or marketplace or shipment facilitator who is uploading the tracking info on behalf of the merchant or consumer.
+          enum:
+          - MERCHANT
+          - CONSUMER
+          - PARTNER
+        account_id:
+          type: string
+          description: Encrypted PayPal Account ID of the buyer or seller.
+          readOnly: true
+          minLength: 13
+          maxLength: 13
+          pattern: ^[2-9A-HJ-NP-Z]{13}$
+        tracking_url:
+          type: string
+          format: uri
+          minLength: 1
+          maxLength: 250
+          pattern: ^.*$
+          description: Tracking Link of the shipment.
+        links:
+          $ref: '#/components/schemas/link_description_list'
+      required:
+      - transaction_id
+      - status
+    tracker_collection:
+      type: object
+      title: Tracker Collection
+      description: The add tracking information for one or more transactions response details.
+      properties:
+        trackers:
+          $ref: '#/components/schemas/tracker_list'
+        links:
+          $ref: '#/components/schemas/link_description_list'
+    tracker_identifier:
+      type: object
+      title: Tracking Identifier
+      description: The tracking identifiers for a shipment.
+      properties:
+        transaction_id:
+          type: string
+          description: The PayPal transaction ID.
+          minLength: 1
+          maxLength: 50
+          pattern: ^[a-zA-Z0-9]*$
+        tracking_number:
+          type: string
+          description: The tracking number for the shipment.
+          minLength: 1
+          maxLength: 64
+          pattern: ^.*$
+        links:
+          $ref: '#/components/schemas/link_description_list'
+      required:
+      - transaction_id
+    tracker_identifier_collection:
+      type: object
+      title: Tracker Identifier Collection
+      description: The add tracking information for a PayPal transaction response details.
+      properties:
+        tracker_identifiers:
+          $ref: '#/components/schemas/definitions-tracker_identifier_list'
+        links:
+          $ref: '#/components/schemas/tracker_identifier_collection_definitions-link_description_list'
+    tracker_identifier_collection_definitions-link_description_list:
+      type: array
+      description: An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links).
+      readOnly: true
+      items:
+        $ref: '#/components/schemas/link_description'
+      minItems: 1
+      maxItems: 1
+    tracker_identifier_list:
+      type: array
+      description: The batch header.
+      items:
+        $ref: '#/components/schemas/tracker_identifier'
+      minItems: 1
+      maxItems: 100
+    tracker_list:
+      type: array
+      description: An array of tracking information for shipments.
+      items:
+        $ref: '#/components/schemas/tracker'
+      minItems: 1
+      maxItems: 20
+    tracking_number_type:
+      type: string
+      title: Tracking Number Type
+      description: The tracking number type.
+      minLength: 1
+      maxLength: 64
+      pattern: ^[0-9A-Z_]+$
+      x-enumDescriptions:
+      - value: CARRIER_PROVIDED
+        description: A merchant-provided tracking number.
+      - value: E2E_PARTNER_PROVIDED
+        description: A marketplace-provided tracking number.
+      enum:
+      - CARRIER_PROVIDED
+      - E2E_PARTNER_PROVIDED
+    tracking_status:
+      type: string
+      title: Tracking Status
+      description: The status of the item shipment. For allowed values, see <a href="/docs/tracking/reference/shipping-status/">Shipping Statuses</a>.
+      minLength: 1
+      maxLength: 64
+      pattern: ^[A-Z_]+$
+      x-enumDescriptions:
+      - value: CANCELLED
+        description: The shipment was cancelled and the tracking number no longer applies.
+      - value: DELIVERED
+        description: The item was already delivered when the tracking number was uploaded.
+      - value: LOCAL_PICKUP
+        description: Either the buyer physically picked up the item or the seller delivered the item in person without involving any couriers or postal companies.
+      - value: ON_HOLD
+        description: The item is on hold. Its shipment was temporarily stopped due to bad weather, a strike, customs, or another reason.
+      - value: SHIPPED
+        description: The item was shipped and is on the way.
+      - value: SHIPMENT_CREATED
+        description: The shipment was created.
+      - value: DROPPED_OFF
+        description: The shipment was dropped off.
+      - value: IN_TRANSIT
+        description: The shipment is in transit on its way to the buyer.
+      - value: RETURNED
+        description: The shipment was returned.
+      - value: LABEL_PRINTED
+        description: The label was printed for the shipment.
+      - value: ERROR
+        description: An error occurred with the shipment.
+      - value: UNCONFIRMED
+        description: The shipment is unconfirmed.
+      - value: PICKUP_FAILED
+        description: Pick-up failed for the shipment.
+      - value: DELIVERY_DELAYED
+        description: The delivery was delayed for the shipment.
+      - value: DELIVERY_SCHEDULED
+        description: The delivery was scheduled for the shipment.
+      - value: DELIVERY_FAILED
+        description: The delivery failed for the shipment.
+      - value: INRETURN
+        description: The shipment is being returned.
+      - value: IN_PROCESS
+        description: The shipment is in process.
+      - value: NEW
+        description: The shipment is new.
+      - value: VOID
+        description: If the shipment is cancelled for any reason, its state is void.
+      - value: PROCESSED
+        description: The shipment was processed.
+      - value: NOT_SHIPPED
+        description: The shipment was not shipped.
+      - value: COMPLETED
+        description: Virtual product or service was completed.
+      enum:
+      - CANCELLED
+      - DELIVERED
+      - LOCAL_PICKUP
+      - ON_HOLD
+      - SHIPPED
+      - SHIPMENT_CREATED
+      - DROPPED_OFF
+      - IN_TRANSIT
+      - RETURNED
+      - LABEL_PRINTED
+      - ERROR
+      - UNCONFIRMED
+      - PICKUP_FAILED
+      - DELIVERY_DELAYED
+      - DELIVERY_SCHEDULED
+      - DELIVERY_FAILED
+      - INRETURN
+      - IN_PROCESS
+      - NEW
+      - VOID
+      - PROCESSED
+      - NOT_SHIPPED
+      - COMPLETED
+  parameters:
+    transaction_id:
+      name: transaction_id
+      in: query
+      description: Filters the tracking information that appears in the response by a PayPal transaction ID.
+      required: true
+      schema:
+        type: string
+    tracking_number:
+      name: tracking_number
+      in: query
+      description: Filters the tracking information that appears in the response by a tracking number.
+      required: false
+      schema:
+        type: string
+    account_id:
+      name: account_id
+      in: query
+      description: Encrypted PayPal Account ID of the buyer or seller.
+      required: false
+      schema:
+        type: string
+        minLength: 13
+        maxLength: 13
+        pattern: ^[2-9A-HJ-NP-Z]{13}$
+    id:
+      name: id
+      in: path
+      description: The ID of the tracker in the <code><var>transaction_id</var>-<var>tracking_number</var></code> format.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+        pattern: ^[a-zA-Z0-9-_]*$
