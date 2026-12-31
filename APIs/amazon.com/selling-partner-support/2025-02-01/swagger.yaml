@@ -1,0 +1,1092 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/amzn/selling-partner-api-models/036245af936731d2e4157d04ad1af93671988b69/models/support-api-model/support_2025-02-01.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/amazon.com/
+swagger: '2.0'
+info:
+  description: The Selling Partner API for Support provides programmatic access to information about Selling Partner support.
+  version: '2025-02-01'
+  title: The Selling Partner API for Support
+  contact:
+    name: Selling Partner API Developer Support
+    url: https://sellercentral.amazon.com/gp/mws/contactus.html
+  license:
+    name: Apache License 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  x-apisguru-categories:
+  - ecommerce
+  x-origin:
+  - format: swagger
+    url: https://raw.githubusercontent.com/amzn/selling-partner-api-models/main/models/support-api-model/support_2025-02-01.json
+    version: '2.0'
+  x-providerName: amazon.com
+  x-serviceName: selling-partner-support
+host: sellingpartnerapi-na.amazon.com
+schemes:
+- https
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  /support/2025-02-01/cases:
+    post:
+      tags:
+      - support
+      description: |-
+        Retrieve support cases for a selling partner.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.1 | 10 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that were applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon/sp-api/docs/usage-plans-and-rate-limits).
+      operationId: listCases
+      parameters:
+      - name: body
+        in: body
+        description: The request body for the listCases operation.
+        required: true
+        schema:
+          $ref: '#/definitions/ListCasesRequest'
+      responses:
+        '200':
+          description: Success.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ListCasesResult'
+          examples:
+            application/json:
+              nextToken: SampleToken
+              cases:
+              - caseId: '1234567890'
+                status: RESOLVED
+                subject: test subject
+                primaryEmail: test_seller@domain.com
+                ccEmails:
+                - test_seller1@domain.com
+                - test_seller2@domain.com
+                createdDate: '2024-01-12T10:00:00.000Z'
+                lastUpdatedDate: '2024-01-12T10:00:00.000Z'
+                resolvedDate: '2024-01-12T10:00:00.000Z'
+                appointments:
+                - appointmentId: TestAppointmentId
+                  status: SCHEDULED
+                  answeringParty: RECEPTIONIST
+                  phoneNumber:
+                    countryCode: US
+                    number: '1234567890'
+                    extension: '1'
+                  callbackTiming:
+                    earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+                    latestCallbackTime: '2024-01-12T11:00:00.000Z'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      sortOrder: ASC
+                      maxResults: 2
+                      nextToken: SampleToken
+              response:
+                cases:
+                - caseId: '1234567890'
+                  status: RESOLVED
+                  subject: test subject
+                  primaryEmail: test_seller@domain.com
+                  ccEmails:
+                  - test_seller1@domain.com
+                  - test_seller2@domain.com
+                  createdDate: '2024-01-12T10:00:00.000Z'
+                  lastUpdatedDate: '2024-01-12T10:00:00.000Z'
+                  resolvedDate: '2024-01-12T10:00:00.000Z'
+                  appointments:
+                  - appointmentId: TestAppointmentId
+                    status: SCHEDULED
+                    answeringParty: RECEPTIONIST
+                    phoneNumber:
+                      countryCode: US
+                      number: '1234567890'
+                      extension: '1'
+                    callbackTiming:
+                      earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+                      latestCallbackTime: '2024-01-12T11:00:00.000Z'
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      nextToken: InvalidToken123
+              response:
+                errors:
+                - code: InvalidInput
+                  details: Invalid Input
+                  message: The parameter 'nextToken' is not valid.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '404':
+          description: The resource specified does not exist.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+        '429':
+          description: The frequency of requests was greater than allowed.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+  /support/2025-02-01/cases/{caseId}:
+    get:
+      tags:
+      - support
+      description: |-
+        Retrieve a specific support case.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.1 | 10 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that were applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon/sp-api/docs/usage-plans-and-rate-limits).
+      operationId: getCase
+      parameters:
+      - name: caseId
+        in: path
+        description: The case identifier.
+        required: true
+        type: string
+        x-example: '1234567890'
+      responses:
+        '200':
+          description: Success.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/Case'
+          examples:
+            application/json:
+              caseId: '1234567890'
+              status: RESOLVED
+              subject: test subject
+              primaryEmail: test_seller@domain.com
+              ccEmails:
+              - test_seller1@domain.com
+              - test_seller2@domain.com
+              createdDate: '2024-01-12T10:00:00.000Z'
+              lastUpdatedDate: '2024-01-12T10:00:00.000Z'
+              resolvedDate: '2024-01-12T10:00:00.000Z'
+              appointments:
+              - appointmentId: TestAppointmentId
+                answeringParty: RECEPTIONIST
+                phoneNumber:
+                  countryCode: US
+                  number: '1234567890'
+                  extension: '1'
+                callbackTiming:
+                  earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+                  latestCallbackTime: '2024-01-12T11:00:00.000Z'
+                status: SCHEDULED
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  caseId:
+                    value: '1234567890'
+              response:
+                caseId: '1234567890'
+                status: RESOLVED
+                subject: test subject
+                primaryEmail: test_seller@domain.com
+                ccEmails:
+                - test_seller1@domain.com
+                - test_seller2@domain.com
+                createdDate: '2024-01-12T10:00:00.000Z'
+                lastUpdatedDate: '2024-01-12T10:00:00.000Z'
+                resolvedDate: '2024-01-12T10:00:00.000Z'
+                appointments:
+                - appointmentId: TestAppointmentId
+                  answeringParty: RECEPTIONIST
+                  phoneNumber:
+                    countryCode: US
+                    number: '1234567890'
+                    extension: '1'
+                  callbackTiming:
+                    earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+                    latestCallbackTime: '2024-01-12T11:00:00.000Z'
+                  status: SCHEDULED
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  caseId:
+                    value: ''
+              response:
+                errors:
+                - code: InvalidInput
+                  details: Invalid Input
+                  message: Invalid 'caseId' when calling getCase.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '404':
+          description: The resource specified does not exist.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+        '429':
+          description: The frequency of requests was greater than allowed.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+  /support/2025-02-01/cases/{caseId}/contacts:
+    get:
+      tags:
+      - support
+      description: |-
+        Retrieve contacts for a specific support case.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.1 | 10 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that were applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon/sp-api/docs/usage-plans-and-rate-limits).
+      operationId: listContacts
+      parameters:
+      - name: caseId
+        in: path
+        description: The case identifier.
+        required: true
+        type: string
+        x-example: '1234567890'
+      - name: maxResults
+        in: query
+        description: The maximum number of results to include in the response.
+        required: false
+        type: integer
+        default: 10
+        maximum: 50
+        minimum: 1
+        format: int32
+        x-example: 25
+      - name: nextToken
+        in: query
+        description: A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
+        required: false
+        type: string
+        x-example: SampleToken
+      - name: sortOrder
+        in: query
+        description: Sort the returned contacts by `createdDate` in either ascending or descending order.
+        required: false
+        default: DESC
+        type: string
+        enum:
+        - ASC
+        - DESC
+        x-docgen-enum-table-extension:
+        - description: Sort the collection in ascending order.
+          value: ASC
+        - description: Sort the collection in descending order.
+          value: DESC
+        x-example: DESC
+      responses:
+        '200':
+          description: Success.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ListContactsResult'
+          examples:
+            application/json:
+              nextToken: SampleToken
+              contacts:
+              - contactId: TestContactId
+                channel: EMAIL
+                emailContent:
+                  sender:
+                    displayName: Test Selling Partner Name
+                    role: SELLING_PARTNER
+                  message: sample email message
+                  attachments:
+                  - name: testAttachment.txt
+                    downloadUrl: https://filelocation/filename
+                createdDate: '2024-01-12T11:00:00.000Z'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  caseId:
+                    value: '1234567890'
+              response:
+                nextToken: SampleToken
+                contacts:
+                - contactId: TestContactId
+                  channel: EMAIL
+                  emailContent:
+                    sender:
+                      displayName: Test Selling Partner Name
+                      role: SELLING_PARTNER
+                    message: sample email message
+                    attachments:
+                    - name: testAttachment.txt
+                      downloadUrl: https://filelocation/filename
+                  createdDate: '2024-01-12T11:00:00.000Z'
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  caseId:
+                    value: ''
+              response:
+                errors:
+                - code: InvalidInput
+                  details: Invalid Input
+                  message: Invalid 'caseId' when calling listContacts.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '404':
+          description: The resource specified does not exist.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '413':
+          description: The request size exceeded the maximum accepted size.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '415':
+          description: The request payload is in an unsupported format.
+          schema:
+            $ref: '#/definitions/ErrorList'
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+        '429':
+          description: The frequency of requests was greater than allowed.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          headers:
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/ErrorList'
+definitions:
+  ListCasesRequest:
+    description: The request body for the listCases operation.
+    properties:
+      sortOrder:
+        description: The sort direction. Defaults to DESC when absent.
+        type: string
+        default: DESC
+        example: ASC
+        enum:
+        - ASC
+        - DESC
+        x-docgen-enum-table-extension:
+        - description: Sorts the collection in ascending order.
+          value: ASC
+        - description: Sorts the collection in descending order.
+          value: DESC
+      maxResults:
+        description: Maximum number of results to return.
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 50
+        default: 10
+        example: 25
+      nextToken:
+        description: A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
+        type: string
+        example: SampleToken
+    type: object
+    example:
+      sortOrder: ASC
+      maxResults: 25
+  ListCasesResult:
+    description: A list of support cases.
+    properties:
+      nextToken:
+        description: A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
+        type: string
+        example: SampleToken
+      cases:
+        description: A paginated list of support cases.
+        type: array
+        items:
+          $ref: '#/definitions/Case'
+    required:
+    - cases
+    type: object
+  Case:
+    description: The support case.
+    properties:
+      caseId:
+        description: A globally unique identifier for the case
+        type: string
+        example: '1234567890'
+      status:
+        description: The current status of the case.
+        type: string
+        enum:
+        - RESOLVED
+        - TRANSFERRED
+        - PENDING_MERCHANT_ACTION
+        - PENDING_AMAZON_ACTION
+        x-docgen-enum-table-extension:
+        - description: Indicates that a case is resolved and requires no farther action.
+          value: RESOLVED
+        - description: Indicates that a case is transferred and future case details are no longer tracked in this case.
+          value: TRANSFERRED
+        - description: Indicates that the case is awaiting an action by the selling partner.
+          value: PENDING_MERCHANT_ACTION
+        - description: Indicates that the case is awaiting an action by Amazon.
+          value: PENDING_AMAZON_ACTION
+      subject:
+        description: The subject of the case.
+        type: string
+        example: test subject
+      primaryEmail:
+        description: The primary email associated with the case.
+        type: string
+        example: test@testemail.com
+      ccEmails:
+        description: Additional emails that are attached to the case.
+        type: array
+        items:
+          type: string
+        example:
+        - test1@testemail.com
+        - test2@testemail.com
+      appointments:
+        description: All appointments for the case.
+        type: array
+        items:
+          $ref: '#/definitions/Appointment'
+      createdDate:
+        description: The time when the case was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
+        format: date-time
+        type: string
+        example: '2024-01-12T10:00:00.000Z'
+      lastUpdatedDate:
+        description: The time when the case was last updated, which includes updates to the case details and new contacts added to the case. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
+        format: date-time
+        type: string
+        example: '2024-01-12T10:00:00.000Z'
+      resolvedDate:
+        description: The time when the case was resolved. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
+        format: date-time
+        type: string
+        example: '2024-01-12T10:00:00.000Z'
+    required:
+    - caseId
+    - status
+    - subject
+    - primaryEmail
+    - ccEmails
+    - createdDate
+    - lastUpdatedDate
+    type: object
+    example:
+      caseId: '1234567890'
+      status: RESOLVED
+      subject: test subject
+      primaryEmail: test_seller@domain.com
+      ccEmails:
+      - test_seller1@domain.com
+      - test_seller2@domain.com
+      createdDate: '2024-01-12T10:00:00.000Z'
+      lastUpdatedDate: '2024-01-12T10:00:00.000Z'
+      resolvedDate: '2024-01-12T10:00:00.000Z'
+      appointments:
+      - appointmentId: TestAppointmentId
+        answeringParty: RECEPTIONIST
+        phoneNumber:
+          countryCode: US
+          number: '1234567890'
+          extension: '1'
+        callbackTiming:
+          earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+          latestCallbackTime: '2024-01-12T11:00:00.000Z'
+        status: SCHEDULED
+  Appointment:
+    description: An appointment for a contact at a future date.
+    properties:
+      appointmentId:
+        description: The unique identifier for the scheduled appointment.
+        type: string
+        example: TestAppointmentId
+      phoneNumber:
+        description: The selling partner's phone number.
+        $ref: '#/definitions/PhoneNumber'
+      answeringParty:
+        description: The person who is expected to answer the call.
+        type: string
+        enum:
+        - RECEPTIONIST
+        x-docgen-enum-table-extension:
+        - description: The call should be routed through a receptionist
+          value: RECEPTIONIST
+        example: RECEPTIONIST
+      callbackTiming:
+        description: The time window during which the appointment is scheduled.
+        $ref: '#/definitions/CallbackTiming'
+      status:
+        description: The appointment status.
+        type: string
+        enum:
+        - SCHEDULED
+        - CANCELLED
+        - MISSED
+        - COMPLETED
+        x-docgen-enum-table-extension:
+        - description: An appointment is currently scheduled for a future date.
+          value: SCHEDULED
+        - description: A previously scheduled appointment was canceled and no contact will be created for it.
+          value: CANCELLED
+        - description: A previously scheduled appointment was unable to be completed.
+          value: MISSED
+        - description: A previously scheduled appointment was completed.
+          value: COMPLETED
+        example: SCHEDULED
+    required:
+    - appointmentId
+    - phoneNumber
+    - callbackTiming
+    - status
+    type: object
+    example:
+      appointmentId: TestAppointmentId
+      phoneNumber:
+        countryCode: US
+        number: '1234567890'
+        extension: '1'
+      answeringParty: RECEPTIONIST
+      callbackTiming:
+        earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+        latestCallbackTime: '2024-01-12T11:00:00.000Z'
+      status: SCHEDULED
+  PhoneNumber:
+    description: The selling partner's phone number.
+    properties:
+      countryCode:
+        description: The ISO 3166-1 two-digit country code for the calling country.
+        type: string
+        example: US
+      number:
+        description: The phone number to call.
+        type: string
+        example: '1234567890'
+      extension:
+        description: The extension to use for the call, if applicable.
+        type: string
+        example: '1'
+    required:
+    - countryCode
+    - number
+    type: object
+    example:
+      countryCode: US
+      number: '1234567890'
+      extension: '1'
+  CallbackTiming:
+    description: The time window for an appointment callback
+    properties:
+      earliestCallbackTime:
+        description: The earliest time at which to call the selling partner.
+        format: date-time
+        type: string
+        example: '2024-01-12T10:00:00.000Z'
+      latestCallbackTime:
+        description: The latest time at which to call the selling partner.
+        format: date-time
+        type: string
+        example: '2024-01-12T11:00:00.000Z'
+    required:
+    - earliestCallbackTime
+    - latestCallbackTime
+    type: object
+    example:
+      earliestCallbackTime: '2024-01-12T10:00:00.000Z'
+      latestCallbackTime: '2024-01-12T11:00:00.000Z'
+  ListContactsResult:
+    description: A list of contacts.
+    properties:
+      nextToken:
+        description: A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `pageSize` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.
+        type: string
+        example: SampleToken
+      contacts:
+        description: A list of contacts.
+        type: array
+        items:
+          $ref: '#/definitions/Contact'
+        example:
+        - contactId: TestContactId
+          channel: EMAIL
+          emailContent:
+            sender:
+              displayName: Test Selling Partner Name
+              role: SELLING_PARTNER
+            message: sample email message
+            attachments:
+            - name: testAttachment.txt
+              downloadUrl: https://filelocation/filename
+          createdDate: '2024-01-12T11:00:00.000Z'
+    required:
+    - contacts
+    type: object
+    example:
+      nextToken: SampleToken
+      contacts:
+      - contactId: TestContactId
+        channel: EMAIL
+        emailContent:
+          sender:
+            displayName: Test Selling Partner Name
+            role: SELLING_PARTNER
+          message: sample email message
+          attachments:
+          - name: testAttachment.txt
+            downloadUrl: https://filelocation/filename
+        createdDate: '2024-01-12T11:00:00.000Z'
+  Contact:
+    description: A contact.
+    properties:
+      contactId:
+        description: A unique identifier for the contact
+        type: string
+        example: TestContactId
+      channel:
+        description: The contact channel for communication between the selling partner and Amazon.
+        type: string
+        enum:
+        - PHONE
+        - CHAT
+        - EMAIL
+        x-docgen-enum-table-extension:
+        - description: A phone call contact.
+          value: PHONE
+        - description: A chat contact.
+          value: CHAT
+        - description: An email contact.
+          value: EMAIL
+        example: PHONE
+      emailContent:
+        description: The content of the contact. Only available if the contact channel is `EMAIL`.
+        $ref: '#/definitions/EmailContent'
+      phoneContent:
+        description: The content of the contact. Only available if the contact channel is `PHONE`.
+        $ref: '#/definitions/PhoneContent'
+      chatContent:
+        description: The content of the contact. Only available if the contact channel is `CHAT`.
+        $ref: '#/definitions/ChatContent'
+      createdDate:
+        description: The time at which the contact was created. In [ISO 8601](https://developer-docs.amazon/sp-api/docs/iso-8601) format.
+        format: date-time
+        type: string
+        example: '2024-01-12T11:00:00.000Z'
+    required:
+    - contactId
+    - channel
+    - createdDate
+    type: object
+    example:
+      contactId: TestContactId
+      channel: EMAIL
+      emailContent:
+        sender:
+          displayName: Test Selling Partner Name
+          role: SELLING_PARTNER
+        message: sample email message
+        attachments:
+        - name: testAttachment.txt
+          downloadUrl: https://filelocation/filename
+      createdDate: '2024-01-12T11:00:00.000Z'
+  EmailContent:
+    description: The content of an email contact.
+    properties:
+      sender:
+        description: The entity who sent the contact.
+        $ref: '#/definitions/Participant'
+      message:
+        description: The email body of the contact.
+        type: string
+        example: sample email message
+      attachments:
+        description: All attachments included in the contact.
+        type: array
+        items:
+          $ref: '#/definitions/Attachment'
+        example:
+        - name: testAttachment.txt
+          downloadUrl: https://filelocation/filename
+    required:
+    - sender
+    - message
+    type: object
+    example:
+      sender:
+        displayName: Test Selling Partner Name
+        role: SELLING_PARTNER
+      message: sample email message
+      attachments:
+      - name: testAttachment.txt
+        downloadUrl: https://filelocation/filename
+  Participant:
+    description: A participant for a single-directional communication between a selling partner and Amazon support.
+    properties:
+      displayName:
+        description: The human-readable name of the participant.
+        type: string
+        example: Test Selling Partner Name
+      role:
+        description: The role of the participant.
+        type: string
+        enum:
+        - AMAZON
+        - SELLING_PARTNER
+        x-docgen-enum-table-extension:
+        - description: Amazon support.
+          value: AMAZON
+        - description: The selling partner.
+          value: SELLING_PARTNER
+        example: SELLING_PARTNER
+    required:
+    - displayName
+    - role
+    type: object
+    example:
+      displayName: Test Selling Partner Name
+      role: SELLING_PARTNER
+  Attachment:
+    description: A file attachment.
+    properties:
+      name:
+        description: The name of the attachment.
+        type: string
+        example: testAttachment.txt
+      downloadUrl:
+        description: The download link to the attachment file. The `downloadUrl` is included in the response if available. If there is a failure to return the `downloadUrl`, this field is not included in the response. The `downloadUrl` expires after 15 minutes.
+        type: string
+        example: https://filelocation/filename
+    required:
+    - name
+    type: object
+    example:
+      name: testAttachment.txt
+      downloadUrl: https://filelocation/filename
+  PhoneContent:
+    description: The content for a phone contact.
+    properties:
+      callNotes:
+        description: Notes that summarize the phone call, provided by Amazon support
+        type: string
+        example: sample notes from call
+    type: object
+    example:
+      callNotes: sample notes from call
+  ChatContent:
+    description: The content for a chat contact.
+    properties:
+      events:
+        description: A list of events that make up the chat contact. Not all chat contacts are broken into chat events, and it is recommended to fallback on the `transcript` when `events` is empty.
+        type: array
+        items:
+          $ref: '#/definitions/ChatEvent'
+        example:
+        - timestamp: '2024-01-12T11:00:00.000Z'
+          type: MESSAGE
+          message: sample chat message
+          participant:
+            displayName: Test Selling Partner Name
+            role: SELLING_PARTNER
+      transcript:
+        description: The human-readable transcript of the chat contact.
+        type: string
+        example: 2024-12-23T15:02:00.171Z SellingPartnerName I'm having an issue with my Listing\n\n2024-12-23T15:02:57.627Z Amazon Associated Kyle Hello
+    required:
+    - events
+    - transcript
+    type: object
+    example:
+      events:
+      - timestamp: '2024-01-12T11:00:00.000Z'
+        type: MESSAGE
+        message: sample chat message
+        participant:
+          displayName: Test Selling Partner Name
+          role: SELLING_PARTNER
+      transcript: sample chat transcript
+  ChatEvent:
+    description: A single event from a chat contact.
+    properties:
+      timestamp:
+        description: The time at which the event occurred.
+        format: date-time
+        type: string
+        example: '2024-01-12T11:00:00.000Z'
+      type:
+        description: The type of chat event.
+        type: string
+        enum:
+        - MESSAGE
+        - ATTACHMENT
+        - PARTICIPANT_JOINED
+        - PARTICIPANT_LEFT
+        - PARTICIPANT_IDLE
+        - CHAT_ENDED
+        x-docgen-enum-table-extension:
+        - description: A message was sent.
+          value: MESSAGE
+        - description: A file was attached.
+          value: ATTACHMENT
+        - description: A participant joined the chat.
+          value: PARTICIPANT_JOINED
+        - description: A participant left the chat.
+          value: PARTICIPANT_LEFT
+        - description: A participant is idle in the chat.
+          value: PARTICIPANT_IDLE
+        - description: The chat has ended.
+          value: CHAT_ENDED
+        example: MESSAGE
+      message:
+        description: The message from the chat event. Only present if the event type is `MESSAGE`.
+        type: string
+        example: sample chat message
+      participant:
+        description: The entity that is associated with the event.
+        $ref: '#/definitions/Participant'
+      attachments:
+        description: All attachments included in the event. Only present if the event type is `ATTACHMENT`.
+        type: array
+        items:
+          $ref: '#/definitions/Attachment'
+        example:
+        - name: testAttachment.txt
+          downloadUrl: https://filelocation/filename
+    required:
+    - timestamp
+    - type
+    type: object
+    example:
+      timestamp: '2024-01-12T11:00:00.000Z'
+      type: MESSAGE
+      message: sample chat message
+      participant:
+        displayName: Test Selling Partner Name
+        role: SELLING_PARTNER
+  ErrorList:
+    type: object
+    description: A list of error responses returned when a request is unsuccessful.
+    required:
+    - errors
+    properties:
+      errors:
+        type: array
+        description: array of errors
+        items:
+          $ref: '#/definitions/Error'
+    example:
+      errors:
+      - code: ErrorCode
+        message: The error message
+        details: Details about the error
+  Error:
+    description: Error response returned when the request is unsuccessful.
+    properties:
+      code:
+        description: An error code that identifies the type of error that occurred.
+        type: string
+      message:
+        description: A message that describes the error condition.
+        type: string
+      details:
+        description: Additional details that can help the caller understand or fix the issue.
+        type: string
+    required:
+    - code
+    - message
+    type: object
+    example:
+      code: ErrorCode
+      message: The error message
+      details: Details about the error

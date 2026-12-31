@@ -1,0 +1,1770 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/amzn/selling-partner-api-models/036245af936731d2e4157d04ad1af93671988b69/models/product-pricing-api-model/productPricing_2022-05-01.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/amazon.com/
+swagger: '2.0'
+info:
+  description: |-
+    The Selling Partner API for Pricing helps you programmatically retrieve product pricing and offer pricing information for Amazon store products.
+
+    For more information, refer to the [Product Pricing v2022-05-01 Use Case Guide](https://developer-docs.amazon.com/sp-api/docs/product-pricing-api-v2022-05-01-use-case-guide).
+  version: '2022-05-01'
+  title: Selling Partner API for Pricing
+  contact:
+    name: Selling Partner API Developer Support
+    url: https://sellercentral.amazon.com/gp/mws/contactus.html
+  license:
+    name: Apache License 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  x-apisguru-categories:
+  - ecommerce
+  x-origin:
+  - format: swagger
+    url: https://raw.githubusercontent.com/amzn/selling-partner-api-models/main/models/product-pricing-api-model/productPricing_2022-05-01.json
+    version: '2.0'
+  x-preferred: true
+  x-providerName: amazon.com
+  x-serviceName: selling-partner-product-pricing
+host: sellingpartnerapi-na.amazon.com
+schemes:
+- https
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  /batches/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice:
+    post:
+      tags:
+      - productPricing
+      description: |-
+        Returns the set of responses that correspond to the batched list of up to 40 requests defined in the request body. The response for each successful (HTTP status code 200) request in the set includes the computed listing price at or below which a seller can expect to become the featured offer (before applicable promotions). This is called the featured offer expected price (FOEP). Featured offer is not guaranteed because competing offers might change. Other offers might be featured based on factors such as fulfillment capabilities to a specific customer. The response to an unsuccessful request includes the available error text.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.033 | 1 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may receive higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api) in the Selling Partner API.
+      operationId: getFeaturedOfferExpectedPriceBatch
+      parameters:
+      - name: getFeaturedOfferExpectedPriceBatchRequestBody
+        in: body
+        required: true
+        schema:
+          $ref: '#/definitions/GetFeaturedOfferExpectedPriceBatchRequest'
+        description: The batch of `getFeaturedOfferExpectedPrice` requests.
+      responses:
+        '200':
+          description: Success
+          schema:
+            $ref: '#/definitions/GetFeaturedOfferExpectedPriceBatchResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          examples:
+            application/json:
+              responses:
+              - request:
+                  marketplaceId: MARKETPLACE_ID
+                  sku: MY_SKU
+                  segment:
+                    segmentDetails:
+                      sampleLocation:
+                        postalCode:
+                          countryCode: US
+                          value: '98109'
+                status:
+                  statusCode: 200
+                  reasonPhrase: Success
+                headers: {}
+                body:
+                  offerIdentifier:
+                    asin: ASIN
+                    sku: MY_SKU
+                    marketplaceId: MARKETPLACE_ID
+                    fulfillmentType: AFN
+                    sellerId: MY_SELLER_ID
+                  featuredOfferExpectedPriceResults:
+                  - featuredOfferExpectedPrice:
+                      listingPrice:
+                        amount: 10.0
+                        currencyCode: USD
+                      points:
+                        pointsNumber: 3
+                        pointsMonetaryValue:
+                          amount: 0.03
+                          currencyCode: USD
+                    resultStatus: VALID_FOEP
+                    competingFeaturedOffer:
+                      offerIdentifier:
+                        asin: ASIN
+                        marketplaceId: MARKETPLACE_ID
+                        fulfillmentType: AFN
+                        sellerId: OTHER_SELLER_ID
+                      condition: New
+                      price:
+                        listingPrice:
+                          amount: 12.0
+                          currencyCode: USD
+                        shippingPrice:
+                          amount: 0
+                          currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+                    currentFeaturedOffer:
+                      offerIdentifier:
+                        asin: ASIN
+                        marketplaceId: MARKETPLACE_ID
+                        fulfillmentType: AFN
+                        sellerId: OTHER_SELLER_ID
+                      condition: New
+                      price:
+                        listingPrice:
+                          amount: 12.0
+                          currencyCode: USD
+                        shippingPrice:
+                          amount: 0
+                          currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+              - request:
+                  marketplaceId: MARKETPLACE_ID
+                  sku: MY_UNIQUE_SKU
+                status:
+                  statusCode: 200
+                  reasonPhrase: Success
+                headers: {}
+                body:
+                  offerIdentifier:
+                    asin: ASIN
+                    sku: MY_UNIQUE_SKU
+                    marketplaceId: MARKETPLACE_ID
+                    fulfillmentType: AFN
+                    sellerId: MY_SELLER_ID
+                  featuredOfferExpectedPriceResults:
+                  - resultStatus: NO_COMPETING_OFFERS
+                    currentFeaturedOffer:
+                      offerIdentifier:
+                        asin: ASIN
+                        marketplaceId: MARKETPLACE_ID
+                        fulfillmentType: AFN
+                        sellerId: MY_SELLER_ID
+                      condition: New
+                      price:
+                        listingPrice:
+                          amount: 12.0
+                          currencyCode: USD
+                        shippingPrice:
+                          amount: 0
+                          currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+              - request:
+                  marketplaceId: MARKETPLACE_ID
+                  sku: MY_NONEXISTENT_SKU
+                status:
+                  statusCode: 400
+                  reasonPhrase: Client Error
+                headers: {}
+                body:
+                  errors:
+                  - code: INVALID_SKU
+                    message: The requested SKU does not exist for the seller in the requested Amazon store.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      requests:
+                      - marketplaceId: MARKETPLACE_ID
+                        sku: MY_SKU
+                        segment:
+                          segmentDetails:
+                            sampleLocation:
+                              postalCode:
+                                countryCode: COUNTRY_CODE
+                                value: POSTAL_CODE_VALUE
+                        method: GET
+                        uri: /products/pricing/2022-05-01/offer/featuredOfferExpectedPrice
+                      - marketplaceId: MARKETPLACE_ID
+                        sku: MY_UNIQUE_SKU
+                        method: GET
+                        uri: /products/pricing/2022-05-01/offer/featuredOfferExpectedPrice
+                      - marketplaceId: MARKETPLACE_ID
+                        sku: INVALID_SKU
+                        method: GET
+                        uri: /products/pricing/2022-05-01/offer/featuredOfferExpectedPrice
+              response:
+                responses:
+                - request:
+                    marketplaceId: MARKETPLACE_ID
+                    sku: MY_SKU
+                    segment:
+                      segmentDetails:
+                        sampleLocation:
+                          postalCode:
+                            countryCode: COUNTRY_CODE
+                            value: POSTAL_CODE_VALUE
+                  status:
+                    statusCode: 200
+                    reasonPhrase: Success
+                  headers: {}
+                  body:
+                    offerIdentifier:
+                      asin: ASIN
+                      sku: MY_SKU
+                      marketplaceId: MARKETPLACE_ID
+                      fulfillmentType: AFN
+                      sellerId: MY_SELLER_ID
+                    featuredOfferExpectedPriceResults:
+                    - featuredOfferExpectedPrice:
+                        listingPrice:
+                          amount: 10.0
+                          currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+                      resultStatus: VALID_FOEP
+                      competingFeaturedOffer:
+                        offerIdentifier:
+                          asin: ASIN
+                          marketplaceId: MARKETPLACE_ID
+                          fulfillmentType: AFN
+                          sellerId: OTHER_SELLER_ID
+                        condition: New
+                        price:
+                          listingPrice:
+                            amount: 12.0
+                            currencyCode: USD
+                          shippingPrice:
+                            amount: 0
+                            currencyCode: USD
+                          points:
+                            pointsNumber: 3
+                            pointsMonetaryValue:
+                              amount: 0.03
+                              currencyCode: USD
+                      currentFeaturedOffer:
+                        offerIdentifier:
+                          asin: ASIN
+                          marketplaceId: MARKETPLACE_ID
+                          fulfillmentType: AFN
+                          sellerId: OTHER_SELLER_ID
+                        condition: New
+                        price:
+                          listingPrice:
+                            amount: 12.0
+                            currencyCode: USD
+                          shippingPrice:
+                            amount: 0
+                            currencyCode: USD
+                          points:
+                            pointsNumber: 3
+                            pointsMonetaryValue:
+                              amount: 0.03
+                              currencyCode: USD
+                - request:
+                    marketplaceId: MARKETPLACE_ID
+                    sku: MY_UNIQUE_SKU
+                  status:
+                    statusCode: 200
+                    reasonPhrase: Success
+                  headers: {}
+                  body:
+                    offerIdentifier:
+                      asin: ASIN
+                      sku: MY_UNIQUE_SKU
+                      marketplaceId: MARKETPLACE_ID
+                      fulfillmentType: AFN
+                      sellerId: MY_SELLER_ID
+                    featuredOfferExpectedPriceResults:
+                    - resultStatus: NO_COMPETING_OFFERS
+                      currentFeaturedOffer:
+                        offerIdentifier:
+                          asin: ASIN
+                          marketplaceId: MARKETPLACE_ID
+                          fulfillmentType: AFN
+                          sellerId: MY_SELLER_ID
+                        condition: New
+                        price:
+                          listingPrice:
+                            amount: 12.0
+                            currencyCode: USD
+                          shippingPrice:
+                            amount: 0
+                            currencyCode: USD
+                          points:
+                            pointsNumber: 3
+                            pointsMonetaryValue:
+                              amount: 0.03
+                              currencyCode: USD
+                - request:
+                    marketplaceId: MARKETPLACE_ID
+                    sku: MY_NONEXISTENT_SKU
+                  status:
+                    statusCode: 400
+                    reasonPhrase: Client Error
+                  headers: {}
+                  body:
+                    errors:
+                    - code: INVALID_SKU
+                      message: The requested SKU does not exist for the seller in the requested Amazon store.
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      requests:
+                      - marketplaceId: MARKETPLACE_ID
+                        sku: INVALID_SKU
+                        method: GET
+                        uri: /products/pricing/2022-05-01/offer/featuredOfferExpectedPrice
+              response:
+                errors:
+                - code: INVALID_SKU
+                  message: The requested SKU does not exist for the seller in the requested Amazon store.
+        '401':
+          description: The request's Authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The request frequency exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+  /batches/products/pricing/2022-05-01/items/competitiveSummary:
+    post:
+      tags:
+      - productPricing
+      description: |-
+        Returns the competitive summary response, including featured buying options for the ASIN and `marketplaceId` combination.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 0.033 | 1 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation, when available. The preceding table contains the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may receive higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api) in the Selling Partner API.
+      operationId: getCompetitiveSummary
+      parameters:
+      - name: requests
+        in: body
+        description: The batch of `getCompetitiveSummary` requests.
+        required: true
+        schema:
+          $ref: '#/definitions/CompetitiveSummaryBatchRequest'
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/CompetitiveSummaryBatchResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          examples:
+            application/json:
+              responses:
+              - status:
+                  statusCode: 200
+                  reasonPhrase: Success
+                body:
+                  asin: B00ZIAODGE
+                  marketplaceId: ATVPDKIKX0DER
+                  featuredBuyingOptions:
+                  - buyingOptionType: New
+                    segmentedFeaturedOffers:
+                    - sellerId: A3DJR8M9Y3OUPG
+                      condition: New
+                      fulfillmentType: MFN
+                      listingPrice:
+                        amount: 18.11
+                        currencyCode: USD
+                      shippingOptions:
+                      - shippingOptionType: DEFAULT
+                        price:
+                          amount: 2.5
+                          currencyCode: USD
+                      points:
+                        pointsNumber: 3
+                        pointsMonetaryValue:
+                          amount: 0.03
+                          currencyCode: USD
+                      promotions:
+                      - promotionType: COUPON
+                        promotionSavings:
+                          discount:
+                            type: AMOUNT_OFF
+                            amountOff:
+                              amount: 2.0
+                              currencyCode: USD
+                          discountedPrice:
+                            amount: 16.11
+                            currencyCode: USD
+                      - promotionType: BASKET_BUILDING
+                        promotionSavings:
+                          discount:
+                            type: PERCENTAGE_OFF
+                            percentOff: 10
+                        purchaseRequirements:
+                          condition:
+                            amountThreshold:
+                              type: AT_LEAST
+                              currency:
+                                amount: 30
+                                currencyCode: USD
+                      featuredOfferSegments:
+                      - customerMembership: PRIME
+                        segmentDetails:
+                          glanceViewWeightPercentage: 72
+                          sampleLocation:
+                            postalCode:
+                              countryCode: US
+                              value: '12345'
+                      - customerMembership: NON_PRIME
+                        segmentDetails:
+                          glanceViewWeightPercentage: 10
+                          sampleLocation:
+                            postalCode:
+                              countryCode: US
+                              value: '67890'
+                      - customerMembership: DEFAULT
+                        segmentDetails:
+                          glanceViewWeightPercentage: 8
+                          sampleLocation:
+                            postalCode:
+                              countryCode: US
+                              value: '98101'
+                    - sellerId: A2ZWOLFOFDPJL1
+                      condition: New
+                      fulfillmentType: MFN
+                      listingPrice:
+                        amount: 17.15
+                        currencyCode: USD
+                      shippingOptions:
+                      - shippingOptionType: DEFAULT
+                        price:
+                          amount: 2.5
+                          currencyCode: USD
+                      points:
+                        pointsNumber: 3
+                        pointsMonetaryValue:
+                          amount: 0.03
+                          currencyCode: USD
+                      promotions:
+                      - promotionType: DEAL
+                        promotionSavings:
+                          discountedPrice:
+                            amount: 17.15
+                            currencyCode: USD
+                      featuredOfferSegments:
+                      - customerMembership: NON_PRIME
+                        segmentDetails:
+                          glanceViewWeightPercentage: 10
+                          sampleLocation:
+                            postalCode:
+                              countryCode: US
+                              value: '12345'
+                  referencePrices:
+                  - name: CompetitivePriceThreshold
+                    price:
+                      amount: 18.11
+                      currencyCode: USD
+                  - name: CompetitivePrice
+                    price:
+                      amount: 17.39
+                      currencyCode: USD
+                  - name: WasPrice
+                    price:
+                      amount: 18.49
+                      currencyCode: USD
+                  lowestPricedOffers:
+                  - lowestPricedOffersInput:
+                      itemCondition: New
+                      offerType: Consumer
+                    offers:
+                    - listingPrice:
+                        currencyCode: USD
+                        amount: 17.15
+                      shippingOptions:
+                      - shippingOptionType: DEFAULT
+                        price:
+                          amount: 2.5
+                          currencyCode: USD
+                      points:
+                        pointsMonetaryValue:
+                          amount: 0.5
+                          currencyCode: USD
+                        pointsNumber: 50
+                      primeDetails:
+                        eligibility: REGIONAL
+                      subCondition: New
+                      sellerId: A2ZWOLFOFDPJL1
+                      fulfillmentType: MFN
+                      promotions:
+                      - promotionType: COUPON
+                        promotionSavings:
+                          discount:
+                            type: PERCENTAGE_OFF
+                            percentOff: 10
+                          discountedPrice:
+                            amount: 16.29
+                            currencyCode: USD
+                    - listingPrice:
+                        amount: 18.11
+                        currencyCode: USD
+                      shippingOptions:
+                      - shippingOptionType: DEFAULT
+                        price:
+                          amount: 2.5
+                          currencyCode: USD
+                      points:
+                        pointsNumber: 3
+                        pointsMonetaryValue:
+                          amount: 0.03
+                          currencyCode: USD
+                      primeDetails:
+                        eligibility: NATIONAL
+                      sellerId: A3DJR8M9Y3OUPG
+                      subCondition: New
+                      fulfillmentType: MFN
+                      promotions:
+                      - promotionType: BASKET_BUILDING
+                        promotionSavings:
+                          discount:
+                            type: AMOUNT_OFF
+                            amountOff:
+                              amount: 3.0
+                              currencyCode: USD
+                        purchaseRequirements:
+                          condition:
+                            quantityThreshold:
+                              type: AT_LEAST
+                              quantity: 1
+                  - lowestPricedOffersInput:
+                      itemCondition: Used
+                      offerType: Consumer
+                    offers:
+                    - listingPrice:
+                        currencyCode: USD
+                        amount: 12.0
+                      shippingOptions:
+                      - shippingOptionType: DEFAULT
+                        price:
+                          amount: 2.5
+                          currencyCode: USD
+                      primeDetails:
+                        eligibility: REGIONAL
+                      subCondition: Acceptable
+                      sellerId: A3DH5AGPM3JVAB
+                      fulfillmentType: AFN
+                      promotions:
+                      - promotionType: DEAL
+                        promotionSavings:
+                          discountedPrice:
+                            amount: 10.0
+                            currencyCode: USD
+                  similarItems:
+                  - items:
+                    - asin: B00ZIA513F
+                    - asin: B009DA8GI1
+                    - asin: B00KF8SK3D
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      requests:
+                      - asin: B00ZIAODGE
+                        marketplaceId: ATVPDKIKX0DER
+                        includedData:
+                        - featuredBuyingOptions
+                        - referencePrices
+                        - lowestPricedOffers
+                        - similarItems
+                        lowestPricedOffersInputs:
+                        - itemCondition: New
+                          offerType: Consumer
+                        - itemCondition: Used
+                          offerType: Consumer
+                        uri: /products/pricing/2022-05-01/items/competitiveSummary
+                        method: GET
+                      - asin: 11_AABB_123
+                        marketplaceId: ATVPDKIKX0DER
+                        includedData:
+                        - featuredBuyingOptions
+                        uri: /products/pricing/2022-05-01/items/competitiveSummary
+                        method: GET
+              response:
+                responses:
+                - status:
+                    statusCode: 200
+                    reasonPhrase: Success
+                  body:
+                    asin: B00ZIAODGE
+                    marketplaceId: ATVPDKIKX0DER
+                    featuredBuyingOptions:
+                    - buyingOptionType: New
+                      segmentedFeaturedOffers:
+                      - sellerId: A3DJR8M9Y3OUPG
+                        condition: New
+                        fulfillmentType: MFN
+                        listingPrice:
+                          amount: 18.11
+                          currencyCode: USD
+                        shippingOptions:
+                        - shippingOptionType: DEFAULT
+                          price:
+                            amount: 2.5
+                            currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+                        promotions:
+                        - promotionType: COUPON
+                          promotionSavings:
+                            discount:
+                              type: AMOUNT_OFF
+                              amountOff:
+                                amount: 2.0
+                                currencyCode: USD
+                            discountedPrice:
+                              amount: 16.11
+                              currencyCode: USD
+                        featuredOfferSegments:
+                        - customerMembership: NON_PRIME
+                          segmentDetails:
+                            glanceViewWeightPercentage: 72
+                            sampleLocation:
+                              postalCode:
+                                countryCode: US
+                                value: '67890'
+                        - customerMembership: PRIME
+                          segmentDetails:
+                            glanceViewWeightPercentage: 10
+                            sampleLocation:
+                              postalCode:
+                                countryCode: US
+                                value: '12345'
+                      - sellerId: A2ZWOLFOFDPJL1
+                        condition: New
+                        fulfillmentType: MFN
+                        listingPrice:
+                          amount: 17.15
+                          currencyCode: USD
+                        shippingOptions:
+                        - shippingOptionType: DEFAULT
+                          price:
+                            amount: 2.5
+                            currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+                        promotions:
+                        - promotionType: DEAL
+                          promotionSavings:
+                            discountedPrice:
+                              amount: 17.15
+                              currencyCode: USD
+                        featuredOfferSegments:
+                        - customerMembership: NON_PRIME
+                          segmentDetails:
+                            glanceViewWeightPercentage: 18
+                            sampleLocation:
+                              postalCode:
+                                countryCode: US
+                                value: '12345'
+                    referencePrices:
+                    - name: CompetitivePriceThreshold
+                      price:
+                        amount: 18.11
+                        currencyCode: USD
+                    - name: CompetitivePrice
+                      price:
+                        amount: 17.39
+                        currencyCode: USD
+                    - name: WasPrice
+                      price:
+                        amount: 18.49
+                        currencyCode: USD
+                    lowestPricedOffers:
+                    - lowestPricedOffersInput:
+                        itemCondition: New
+                        offerType: Consumer
+                      offers:
+                      - condition: New
+                        listingPrice:
+                          currencyCode: USD
+                          amount: 17.15
+                        shippingOptions:
+                        - shippingOptionType: DEFAULT
+                          price:
+                            amount: 2.5
+                            currencyCode: USD
+                        points:
+                          pointsMonetaryValue:
+                            amount: 0.5
+                            currencyCode: USD
+                          pointsNumber: 50
+                        primeDetails:
+                          eligibility: REGIONAL
+                        subCondition: New
+                        sellerId: A2ZWOLFOFDPJL1
+                        fulfillmentType: MFN
+                        promotions:
+                        - promotionType: COUPON
+                          promotionSavings:
+                            discount:
+                              type: PERCENTAGE_OFF
+                              percentOff: 10
+                            discountedPrice:
+                              amount: 16.29
+                              currencyCode: USD
+                      - condition: New
+                        listingPrice:
+                          amount: 18.11
+                          currencyCode: USD
+                        shippingOptions:
+                        - shippingOptionType: DEFAULT
+                          price:
+                            amount: 2.5
+                            currencyCode: USD
+                        points:
+                          pointsNumber: 3
+                          pointsMonetaryValue:
+                            amount: 0.03
+                            currencyCode: USD
+                        primeDetails:
+                          eligibility: NATIONAL
+                        sellerId: A3DJR8M9Y3OUPG
+                        subCondition: New
+                        fulfillmentType: MFN
+                        promotions:
+                        - promotionType: BASKET_BUILDING
+                          promotionSavings:
+                            discount:
+                              type: AMOUNT_OFF
+                              amountOff:
+                                amount: 3.0
+                                currencyCode: USD
+                          purchaseRequirements:
+                            condition:
+                              quantityThreshold:
+                                type: AT_LEAST
+                                quantity: 2
+                    - lowestPricedOffersInput:
+                        itemCondition: Used
+                        offerType: Consumer
+                      offers:
+                      - condition: Used
+                        listingPrice:
+                          currencyCode: USD
+                          amount: 12.0
+                        shippingOptions:
+                        - shippingOptionType: DEFAULT
+                          price:
+                            amount: 2.5
+                            currencyCode: USD
+                        primeDetails:
+                          eligibility: REGIONAL
+                        subCondition: Acceptable
+                        sellerId: A3DH5AGPM3JVAB
+                        fulfillmentType: AFN
+                    similarItems:
+                    - items:
+                      - asin: B00ZIA513F
+                      - asin: B009DA8GI1
+                      - asin: B00KF8SK3D
+                - status:
+                    statusCode: 400
+                    reasonPhrase: Client Error
+                  body:
+                    asin: 11_AABB_123
+                    marketplaceId: ATVPDKIKX0DER
+                    errors:
+                    - code: INVALID_ASIN
+                      message: 11_AABB_123 is not a valid ASIN
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          headers:
+            x-amzn-RateLimit-Limit:
+              description: Your rate limit (requests per second) for this operation.
+              type: string
+            x-amzn-RequestId:
+              description: Unique request reference identifier.
+              type: string
+          schema:
+            $ref: '#/definitions/Errors'
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      requests:
+                      - asin: 11_AABB_123
+                        marketplaceId: ATVPDKIKX0DER
+                        includedData:
+                        - featuredBuyingOptions
+                        uri: /products/pricing/2022-05-01/items/competitiveSummary
+                        method: GET
+              response:
+                errors:
+                - code: INVALID_ASIN
+                  message: 11_AABB_123 is not a valid ASIN
+        '403':
+          description: Indicates access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The request frequency exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition occurred that prevented the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/Errors'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+definitions:
+  GetFeaturedOfferExpectedPriceBatchRequest:
+    description: The request body for the `getFeaturedOfferExpectedPriceBatch` operation.
+    type: object
+    properties:
+      requests:
+        $ref: '#/definitions/FeaturedOfferExpectedPriceRequestList'
+  FeaturedOfferExpectedPriceRequestList:
+    description: A batched list of FOEP requests.
+    type: array
+    items:
+      $ref: '#/definitions/FeaturedOfferExpectedPriceRequest'
+    minItems: 1
+  FeaturedOfferExpectedPriceRequest:
+    description: An individual FOEP request for a particular SKU.
+    allOf:
+    - $ref: '#/definitions/BatchRequest'
+    - $ref: '#/definitions/FeaturedOfferExpectedPriceRequestParams'
+  FeaturedOfferExpectedPriceRequestParams:
+    description: The parameters for an individual request.
+    type: object
+    required:
+    - marketplaceId
+    - sku
+    properties:
+      marketplaceId:
+        $ref: '#/definitions/MarketplaceId'
+      sku:
+        $ref: '#/definitions/Sku'
+      segment:
+        $ref: '#/definitions/Segment'
+  GetFeaturedOfferExpectedPriceBatchResponse:
+    description: The response schema for the `getFeaturedOfferExpectedPriceBatch` operation.
+    type: object
+    properties:
+      responses:
+        $ref: '#/definitions/FeaturedOfferExpectedPriceResponseList'
+  FeaturedOfferExpectedPriceResponseList:
+    description: A batched list of FOEP responses.
+    type: array
+    items:
+      $ref: '#/definitions/FeaturedOfferExpectedPriceResponse'
+    minItems: 1
+  FeaturedOfferExpectedPriceResponse:
+    allOf:
+    - $ref: '#/definitions/BatchResponse'
+    - type: object
+      required:
+      - request
+      properties:
+        request:
+          $ref: '#/definitions/FeaturedOfferExpectedPriceRequestParams'
+          description: Use these request parameters to map the response back to the request.
+        body:
+          $ref: '#/definitions/FeaturedOfferExpectedPriceResponseBody'
+    description: Schema for an individual FOEP response.
+  CompetitiveSummaryBatchRequest:
+    description: The `competitiveSummary` batch request data.
+    type: object
+    required:
+    - requests
+    properties:
+      requests:
+        description: A batched list of `competitiveSummary` requests.
+        $ref: '#/definitions/CompetitiveSummaryRequestList'
+  CompetitiveSummaryRequestList:
+    description: A batched list of `competitiveSummary` requests.
+    type: array
+    items:
+      $ref: '#/definitions/CompetitiveSummaryRequest'
+    minItems: 1
+    maxItems: 20
+  CompetitiveSummaryRequest:
+    description: An individual `competitiveSummary` request for an ASIN and `marketplaceId`.
+    type: object
+    required:
+    - asin
+    - marketplaceId
+    - includedData
+    - method
+    - uri
+    properties:
+      asin:
+        description: The Amazon Standard Identification Number for the item.
+        $ref: '#/definitions/Asin'
+      marketplaceId:
+        $ref: '#/definitions/MarketplaceId'
+        description: An Amazon store identifier.
+      includedData:
+        type: array
+        description: The list of requested competitive pricing data for the product.
+        items:
+          $ref: '#/definitions/CompetitiveSummaryIncludedData'
+        minItems: 1
+      lowestPricedOffersInputs:
+        type: array
+        description: The list of `lowestPricedOffersInput` parameters that are used to build `lowestPricedOffers` in the response. This attribute is only valid if `lowestPricedOffers` is requested in `includedData`
+        items:
+          $ref: '#/definitions/LowestPricedOffersInput'
+        minItems: 0
+        maxItems: 5
+      method:
+        description: HTTP method type
+        $ref: '#/definitions/HttpMethod'
+      uri:
+        description: The URI associated with the individual APIs that are called as part of the batch request. For `getCompetitiveSummary`, this is `/products/pricing/2022-05-01/items/competitiveSummary`.
+        $ref: '#/definitions/HttpUri'
+  CompetitiveSummaryIncludedData:
+    type: string
+    description: The supported data types in the `getCompetitiveSummary` API.
+    enum:
+    - featuredBuyingOptions
+    - referencePrices
+    - lowestPricedOffers
+    - similarItems
+    x-docgen-enum-table-extension:
+    - value: featuredBuyingOptions
+      description: Describes the current segmented featured offer information for the item.
+    - value: referencePrices
+      description: Provides reference price points for the item, such as the Competitive Price Threshold.
+    - value: lowestPricedOffers
+      description: The lowest-priced standard offers that are available for the item in the Amazon store.
+    - value: similarItems
+      description: Provides a list of up to 20 ASINs which are similar to the item.
+  LowestPricedOffersInput:
+    description: The input required for building `LowestPricedOffers` data in the response.
+    type: object
+    required:
+    - itemCondition
+    - offerType
+    properties:
+      itemCondition:
+        type: string
+        description: The input parameter specifies the `itemCondition` of the offer that is requested for `LowestPricedOffers`. `New` is the default value for `itemCondition`.
+        $ref: '#/definitions/Condition'
+      offerType:
+        type: string
+        description: The input parameter specifies the type of offers requested for `LowestPricedOffers`. This applies to `Consumer` and `Business` offers. `Consumer` is the default `offerType`.
+        enum:
+        - Consumer
+        x-docgen-enum-table-extension:
+        - value: Consumer
+          description: An offer that is available to all Amazon customers.
+  CompetitiveSummaryBatchResponse:
+    description: The response schema for the `competitiveSummaryBatch` operation.
+    type: object
+    required:
+    - responses
+    properties:
+      responses:
+        description: The response list for the `competitiveSummaryBatch` operation.
+        $ref: '#/definitions/CompetitiveSummaryResponseList'
+  CompetitiveSummaryResponseList:
+    description: The response list for the `competitiveSummaryBatch` operation.
+    type: array
+    items:
+      description: The response for the individual `competitiveSummary` request in the batch operation.
+      $ref: '#/definitions/CompetitiveSummaryResponse'
+    minItems: 1
+    maxItems: 20
+  CompetitiveSummaryResponse:
+    description: The response for the individual `competitiveSummary` request in the batch operation.
+    type: object
+    required:
+    - status
+    - body
+    properties:
+      status:
+        description: The HTTP status line associated with the response. For more information, refer to [RFC 2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
+        $ref: '#/definitions/HttpStatusLine'
+      body:
+        description: The `competitiveSummaryResponse` body for a requested ASIN and `marketplaceId`.
+        $ref: '#/definitions/CompetitiveSummaryResponseBody'
+  CompetitiveSummaryResponseBody:
+    description: The `competitiveSummaryResponse` body for a requested ASIN and `marketplaceId`.
+    type: object
+    required:
+    - asin
+    - marketplaceId
+    properties:
+      asin:
+        description: The Amazon identifier for the item.
+        $ref: '#/definitions/Asin'
+      marketplaceId:
+        $ref: '#/definitions/MarketplaceId'
+        description: An Amazon store identifier.
+      featuredBuyingOptions:
+        description: A list of featured buying options for the specified ASIN `marketplaceId` combination.
+        type: array
+        items:
+          $ref: '#/definitions/FeaturedBuyingOption'
+      lowestPricedOffers:
+        description: A list of lowest priced offers for the specified ASIN `marketplaceId` combination.
+        type: array
+        items:
+          $ref: '#/definitions/LowestPricedOffer'
+      referencePrices:
+        description: A list of reference prices for the specified ASIN `marketplaceId` combination.
+        type: array
+        items:
+          $ref: '#/definitions/ReferencePrice'
+      similarItems:
+        description: A list of similar items for the specified ASIN `marketplaceId` combination.
+        type: array
+        items:
+          $ref: '#/definitions/SimilarItems'
+      errors:
+        description: A list of errors
+        $ref: '#/definitions/ErrorList'
+  ReferencePrice:
+    description: The reference price for the specified ASIN `marketplaceId` combination.
+    type: object
+    required:
+    - name
+    - price
+    properties:
+      name:
+        description: Reference price type (e.g., `CompetitivePriceThreshold`, `WasPrice`, `CompetitivePrice`). For definitions, refer to the [Product Pricing API Use Case Guide](https://developer-docs.amazon.com/sp-api/docs/product-pricing-api).
+        type: string
+      price:
+        description: The reference price for the ASIN `marketplaceId` combination.
+        $ref: '#/definitions/MoneyType'
+  SimilarItems:
+    description: The summary of similar items for the specified ASIN `marketplaceId` combination.
+    type: object
+    properties:
+      items:
+        description: A list of similar items for the specified ASIN `marketplaceId` combination.
+        type: array
+        items:
+          $ref: '#/definitions/Item'
+  Item:
+    description: A similar item for the specified ASIN `marketplaceId` combination.
+    type: object
+    required:
+    - asin
+    properties:
+      asin:
+        description: The Amazon identifier for the item.
+        $ref: '#/definitions/Asin'
+  FeaturedBuyingOption:
+    description: Describes a featured buying option, which includes a list of segmented featured offers for a particular item condition.
+    type: object
+    required:
+    - buyingOptionType
+    - segmentedFeaturedOffers
+    properties:
+      buyingOptionType:
+        description: The buying option type for the featured offer. `buyingOptionType` represents the buying options that a customer receives on the detail page, such as `B2B`, `Fresh`, and `Subscribe n Save`. `buyingOptionType` currently supports `NEW` as a value.
+        type: string
+        enum:
+        - New
+        x-docgen-enum-table-extension:
+        - value: New
+          description: New
+      segmentedFeaturedOffers:
+        description: A list of segmented featured offers for the current buying option type. A segment can be considered as a group of regional contexts that all have the same featured offer. A regional context is a combination of factors such as customer type, region, or postal code and buying option.
+        type: array
+        items:
+          $ref: '#/definitions/SegmentedFeaturedOffer'
+        minItems: 1
+  SegmentedFeaturedOffer:
+    description: A product offer with segment information indicating where it's featured.
+    allOf:
+    - $ref: '#/definitions/Offer'
+    - type: object
+      description: The list of segment information in which the offer is featured.
+      required:
+      - featuredOfferSegments
+      properties:
+        featuredOfferSegments:
+          description: The list of segment information in which the offer is featured.
+          type: array
+          items:
+            $ref: '#/definitions/FeaturedOfferSegment'
+  LowestPricedOffer:
+    description: Describes the lowest priced offers for the specified item condition and offer type.
+    type: object
+    required:
+    - lowestPricedOffersInput
+    - offers
+    properties:
+      lowestPricedOffersInput:
+        description: The filtering criteria that are used to retrieve the lowest priced offers that correspond to the `lowestPricedOffersInputs` request.
+        type: object
+        $ref: '#/definitions/LowestPricedOffersInput'
+      offers:
+        description: A list of up to 20 lowest priced offers that match the criteria specified in `lowestPricedOffersInput`.
+        type: array
+        items:
+          $ref: '#/definitions/Offer'
+        minItems: 1
+        maxItems: 20
+  Offer:
+    description: The offer data of a product.
+    type: object
+    required:
+    - sellerId
+    - condition
+    - fulfillmentType
+    - listingPrice
+    properties:
+      sellerId:
+        type: string
+        description: The seller identifier for the offer.
+      condition:
+        description: Item Condition.
+        $ref: '#/definitions/Condition'
+      subCondition:
+        type: string
+        description: The item subcondition of the offer.
+        enum:
+        - New
+        - Mint
+        - VeryGood
+        - Good
+        - Acceptable
+        - Poor
+        - Club
+        - OEM
+        - Warranty
+        - RefurbishedWarranty
+        - Refurbished
+        - OpenBox
+        - Other
+        x-docgen-enum-table-extension:
+        - value: New
+          description: New
+        - value: Mint
+          description: Mint
+        - value: VeryGood
+          description: VeryGood
+        - value: Good
+          description: Good
+        - value: Acceptable
+          description: Acceptable
+        - value: Poor
+          description: Poor
+        - value: Club
+          description: Club
+        - value: OEM
+          description: OEM
+        - value: Warranty
+          description: Warranty
+        - value: RefurbishedWarranty
+          description: RefurbishedWarranty
+        - value: Refurbished
+          description: Refurbished
+        - value: OpenBox
+          description: OpenBox
+        - value: Other
+          description: Other
+      fulfillmentType:
+        $ref: '#/definitions/FulfillmentType'
+        description: The fulfillment type for the offer. Possible values are `AFN` (Amazon Fulfillment Network) and `MFN` (Merchant Fulfillment Network).
+      listingPrice:
+        description: The offer buying price. This doesn't include shipping, points, or applicable promotions.
+        $ref: '#/definitions/MoneyType'
+      shippingOptions:
+        description: A list of shipping options associated with this offer
+        type: array
+        items:
+          $ref: '#/definitions/ShippingOption'
+      points:
+        description: The number of Amazon Points that are offered with the purchase of an item and the monetary value of these points. Note that the Points element is only returned in Japan (JP).
+        $ref: '#/definitions/Points'
+      primeDetails:
+        description: Amazon Prime details.
+        $ref: '#/definitions/PrimeDetails'
+      promotions:
+        description: A list of live promotions with this offer
+        $ref: '#/definitions/Promotions'
+  PrimeDetails:
+    description: Amazon Prime details.
+    type: object
+    required:
+    - eligibility
+    properties:
+      eligibility:
+        description: Indicates whether the offer is an Amazon Prime offer.
+        type: string
+        enum:
+        - NATIONAL
+        - REGIONAL
+        - NONE
+        x-docgen-enum-table-extension:
+        - value: NATIONAL
+          description: Indicates that this offer has Amazon Prime eligibility in all regions within the Amazon store.
+        - value: REGIONAL
+          description: Indicates that this offer has Amazon Prime eligibility in some (but not all) regions within the Amazon store.
+        - value: NONE
+          description: Indicates that this offer is not an Amazon Prime offer in any region within the Amazon store.
+  Promotions:
+    description: A list of live promotions applicable to this offer.
+    type: array
+    items:
+      $ref: '#/definitions/Promotion'
+  Promotion:
+    description: A promotion applicable to the offer.
+    type: object
+    required:
+    - promotionType
+    - promotionSavings
+    properties:
+      promotionType:
+        description: The type of promotion, categorized by the customer-facing experience.
+        $ref: '#/definitions/PromotionType'
+      promotionSavings:
+        description: The savings applied by the promotion, including discount amount, percentage off, and discounted price.
+        $ref: '#/definitions/PromotionSavings'
+      purchaseRequirements:
+        description: Purchase requirements for BASKET_BUILDING promotions. Defines what customers must buy to qualify.
+        $ref: '#/definitions/PurchaseRequirements'
+  PromotionType:
+    type: string
+    description: |-
+      Indicates the type of promotion based on the customer-facing experience. Possible values include:
+
+      - COUPON: The offer has a live coupon that customers can clip and apply at checkout.
+      - DEAL: The offer has a live deal (for example, Lightning Deal or Best Deal). Deals are time-limited, require meeting quality criteria, and automatically apply a discount when the customer purchases the item.
+      - BASKET_BUILDING: The offer has a basket-building (multi-quantity) promotion where customers purchase multiple quantities of the same or different qualifying items to receive a discount on eligible items. Promotions created in Seller Central -> Advertising -> Manage Promotions fall into this category
+  PromotionSavings:
+    description: Details about the savings applied by the promotion.
+    type: object
+    properties:
+      discount:
+        description: The discount applied by the promotion.
+        $ref: '#/definitions/PromotionDiscount'
+      discountedPrice:
+        description: The final price after the promotion is applied.
+        $ref: '#/definitions/MoneyType'
+  PromotionDiscount:
+    description: Discount details applied by the promotion.
+    type: object
+    properties:
+      type:
+        description: The type of discount off, categorized by the customer-facing experience.
+        $ref: '#/definitions/DiscountType'
+      amountOff:
+        description: The monetary amount discounted from the original price. Only valid when type is AMOUNT_OFF.
+        $ref: '#/definitions/MoneyType'
+      percentOff:
+        description: The percentage discount applied to the original price (1-100). Only valid when type is PERCENTAGE_OFF.
+        type: number
+        minimum: 1
+        maximum: 100
+  DiscountType:
+    type: string
+    description: 'Method used to calculate the discount amount. Supported values: PERCENTAGE_OFF (discount applied as a percentage off the original price), AMOUNT_OFF (discount applied as a fixed amount off the original price).'
+  PurchaseRequirements:
+    description: Purchase requirements that customers must meet to qualify for basket building promotions. Contains the purchase condition (how much to buy). Represents the 'Buy X' portion of Buy X Get Y promotions.
+    type: object
+    properties:
+      condition:
+        description: Minimum purchase requirement specifying either quantity of items or total spend amount that customers must meet to qualify.
+        $ref: '#/definitions/PurchaseCondition'
+  PurchaseCondition:
+    description: Specifies minimum purchase requirements using quantity-based or amount-based conditions for basket building promotions. Used in purchase requirements to specify conditions within those configurations. Exactly one of quantityThreshold or amountThreshold must be specified.
+    type: object
+    properties:
+      quantityThreshold:
+        description: Quantity-based purchase conditions for basket building promotions. Customer must purchase at least the specified quantity of items
+        $ref: '#/definitions/QuantityThreshold'
+      amountThreshold:
+        description: Amount-based purchase conditions for basket building promotions. Customers must purchase a minimum amount for the promotion to apply
+        $ref: '#/definitions/AmountThreshold'
+  QuantityThreshold:
+    type: object
+    description: Quantity-based purchase conditions for basket building promotions.
+    properties:
+      type:
+        type: string
+        description: |-
+          Indicates how the quantity requirement is evaluated. Possible values include:
+
+          - AT_LEAST: The customer must purchase at least the specified quantity of items to qualify for the benefit.
+          - FOR_EACH: The benefit applies for every group of the specified quantity purchased (for example, the discount applies for each set of 2 items purchased).
+      quantity:
+        type: integer
+        minimum: 1
+        description: Number of items required to meet this purchase condition.
+    required:
+    - type
+    - quantity
+  AmountThreshold:
+    type: object
+    description: Amount-based purchase conditions for basket building promotions. Customers must spend a minimum dollar amount.
+    properties:
+      type:
+        type: string
+        description: Indicates how the amount requirement is evaluated. For spend-based conditions, the supported value is AT_LEAST, meaning the customer must spend at least the specified dollar amount to qualify.
+      currency:
+        $ref: '#/definitions/MoneyType'
+        description: Minimum spend amount customers must meet.
+    required:
+    - type
+    - currency
+  ShippingOption:
+    description: The shipping option available for the offer.
+    type: object
+    required:
+    - shippingOptionType
+    - price
+    properties:
+      shippingOptionType:
+        description: The type of shipping option.
+        enum:
+        - DEFAULT
+        x-docgen-enum-table-extension:
+        - value: DEFAULT
+          description: The estimated shipping cost of the product. Note that the shipping cost is not always available.
+      price:
+        description: Shipping price for the offer.
+        $ref: '#/definitions/MoneyType'
+  FeaturedOfferSegment:
+    description: Describes the segment in which the offer is featured.
+    type: object
+    required:
+    - customerMembership
+    - segmentDetails
+    properties:
+      customerMembership:
+        description: The customer membership type that makes up this segment
+        type: string
+        enum:
+        - PRIME
+        - NON_PRIME
+        - DEFAULT
+        x-docgen-enum-table-extension:
+        - value: PRIME
+          description: Customers that are Prime members.
+        - value: NON_PRIME
+          description: Customers that are not Prime members.
+        - value: DEFAULT
+          description: Customers whose Prime membership status is unknown.
+      segmentDetails:
+        description: The details about the segment.
+        $ref: '#/definitions/SegmentDetails'
+  SegmentDetails:
+    description: The details about the segment. The FeaturedOfferExpectedPrice API uses only the sampleLocation portion as input.
+    type: object
+    properties:
+      glanceViewWeightPercentage:
+        description: The glance view weighted percentage for this segment, which is the glance views for this segment as a percentage of total glance views across all segments for the ASIN. A higher percentage indicates that more Amazon customers receive this offer as the Featured Offer.
+        type: number
+      sampleLocation:
+        $ref: '#/definitions/SampleLocation'
+        description: The representative location that features the offer for the segment.
+  SampleLocation:
+    description: Information about a location. It uses a postal code to identify the location.
+    type: object
+    properties:
+      postalCode:
+        $ref: '#/definitions/PostalCode'
+  PostalCode:
+    description: Postal code value with country code
+    type: object
+    properties:
+      countryCode:
+        description: Country code value
+        type: string
+      value:
+        description: Postal code value
+        type: string
+  Errors:
+    type: object
+    description: A list of error responses returned when a request is unsuccessful.
+    required:
+    - errors
+    properties:
+      errors:
+        description: One or more unexpected errors occurred during the operation.
+        $ref: '#/definitions/ErrorList'
+  FeaturedOfferExpectedPriceResponseBody:
+    description: The FOEP response data for a requested SKU.
+    type: object
+    properties:
+      offerIdentifier:
+        description: Metadata that identifies the target offer for which the FOEP result data was computed.
+        $ref: '#/definitions/OfferIdentifier'
+      featuredOfferExpectedPriceResults:
+        description: The FOEP results for the requested target offer.
+        $ref: '#/definitions/FeaturedOfferExpectedPriceResultList'
+      errors:
+        description: The errors that occurred if the operation wasn't successful (HTTP status code non-200).
+        $ref: '#/definitions/ErrorList'
+  FeaturedOfferExpectedPriceResultList:
+    type: array
+    description: A list of FOEP results for the requested offer.
+    items:
+      $ref: '#/definitions/FeaturedOfferExpectedPriceResult'
+  FeaturedOfferExpectedPriceResult:
+    description: The FOEP result data for the requested offer.
+    type: object
+    required:
+    - resultStatus
+    properties:
+      featuredOfferExpectedPrice:
+        $ref: '#/definitions/FeaturedOfferExpectedPrice'
+      resultStatus:
+        description: The status of the FOEP computation. Possible values include `VALID_FOEP`, `NO_COMPETING_OFFER`, `OFFER_NOT_ELIGIBLE`, `OFFER_NOT_FOUND`, and `ASIN_NOT_ELIGIBLE`. Additional values might be added in the future.
+        type: string
+      competingFeaturedOffer:
+        description: The offer that will likely be the featured offer if the target offer is priced above its FOEP. If the target offer is currently the featured offer, this property will be different than `currentFeaturedOffer`.
+        $ref: '#/definitions/FeaturedOffer'
+      currentFeaturedOffer:
+        description: The offer that is currently the featured offer. If the target offer is not currently featured, then this property will be equal to `competingFeaturedOffer`.
+        $ref: '#/definitions/FeaturedOffer'
+  FeaturedOfferExpectedPrice:
+    description: The item price at or below which the target offer may be featured.
+    type: object
+    required:
+    - listingPrice
+    properties:
+      listingPrice:
+        description: A computed listing price at or below which a seller can expect to become the featured offer (before applicable promotions).
+        $ref: '#/definitions/MoneyType'
+      points:
+        description: The number of Amazon Points that are offered with the purchase of an item and the monetary value of these points.
+        $ref: '#/definitions/Points'
+  FeaturedOffer:
+    type: object
+    required:
+    - offerIdentifier
+    properties:
+      offerIdentifier:
+        description: An offer identifier used to identify the merchant of the featured offer. Since this may not belong to the requester, the SKU field is omitted.
+        $ref: '#/definitions/OfferIdentifier'
+      condition:
+        description: The item condition.
+        $ref: '#/definitions/Condition'
+      price:
+        description: The current active price of the offer.
+        $ref: '#/definitions/Price'
+    description: Schema for `currentFeaturedOffer` or `competingFeaturedOffer`.
+  HttpHeaders:
+    description: A mapping of additional HTTP headers to send or receive for an individual request within a batch.
+    type: object
+    additionalProperties:
+      type: string
+  HttpStatusLine:
+    description: The HTTP status line associated with the response for an individual request within a batch. For more information, refer to [RFC 2616](https://www.w3.org/Protocols/rfc2616/rfc2616-sec6.html).
+    type: object
+    properties:
+      statusCode:
+        description: The HTTP response status code.
+        type: integer
+        minimum: 100
+        maximum: 599
+      reasonPhrase:
+        description: The HTTP response reason phrase.
+        type: string
+  HttpBody:
+    description: Additional HTTP body information that is associated with an individual request within a batch.
+    additionalProperties: {}
+  HttpUri:
+    description: The URI associated with the individual APIs that are called as part of the batch request.
+    type: string
+    minLength: 6
+    maxLength: 512
+  HttpMethod:
+    description: The HTTP method associated with an individual request within a batch.
+    type: string
+    enum:
+    - GET
+    - PUT
+    - PATCH
+    - DELETE
+    - POST
+    x-docgen-enum-table-extension:
+    - value: GET
+      description: GET
+    - value: PUT
+      description: PUT
+    - value: PATCH
+      description: PATCH
+    - value: DELETE
+      description: DELETE
+    - value: POST
+      description: POST
+  BatchRequest:
+    description: The common properties for individual requests within a batch.
+    type: object
+    required:
+    - uri
+    - method
+    properties:
+      uri:
+        description: The URI associated with an individual request within a batch. For `FeaturedOfferExpectedPrice`, this is `/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice`.
+        type: string
+      method:
+        $ref: '#/definitions/HttpMethod'
+      body:
+        $ref: '#/definitions/HttpBody'
+      headers:
+        $ref: '#/definitions/HttpHeaders'
+  BatchResponse:
+    description: The common properties for responses to individual requests within a batch.
+    type: object
+    required:
+    - status
+    - headers
+    properties:
+      headers:
+        $ref: '#/definitions/HttpHeaders'
+      status:
+        $ref: '#/definitions/HttpStatusLine'
+  OfferIdentifier:
+    description: Identifies an offer from a particular seller for a specified ASIN.
+    type: object
+    required:
+    - marketplaceId
+    - asin
+    properties:
+      marketplaceId:
+        $ref: '#/definitions/MarketplaceId'
+        description: An Amazon store identifier.
+      sellerId:
+        type: string
+        description: The seller identifier for the offer.
+      sku:
+        type: string
+        description: The seller SKU of the item. This will only be present for the target offer, which belongs to the requesting seller.
+      asin:
+        $ref: '#/definitions/Asin'
+        description: The Amazon identifier for the item.
+      fulfillmentType:
+        $ref: '#/definitions/FulfillmentType'
+        description: The fulfillment type for the offer.
+  MoneyType:
+    type: object
+    properties:
+      currencyCode:
+        type: string
+        description: The currency code in ISO 4217 format.
+      amount:
+        type: number
+        description: The monetary value.
+    description: Currency type and monetary value schema to demonstrate pricing information.
+  Price:
+    type: object
+    required:
+    - listingPrice
+    properties:
+      listingPrice:
+        description: The listing price for the item, excluding any promotions.
+        $ref: '#/definitions/MoneyType'
+      shippingPrice:
+        description: The shipping cost of the product. Note that the shipping cost is not always available.
+        $ref: '#/definitions/MoneyType'
+      points:
+        description: The number of Amazon Points that are offered with the purchase of an item and the monetary value of these points.
+        $ref: '#/definitions/Points'
+    description: The schema for item's price information, including listing price, shipping price, and Amazon Points.
+  Points:
+    type: object
+    properties:
+      pointsNumber:
+        type: integer
+        format: int32
+        description: The number of Amazon Points.
+      pointsMonetaryValue:
+        description: The monetary value of the Amazon Points.
+        $ref: '#/definitions/MoneyType'
+    description: The number of Amazon Points that are offered with the purchase of an item and the monetary value of these points.
+  FulfillmentType:
+    type: string
+    description: Indicates whether the item is fulfilled by Amazon or by the seller (merchant).
+    enum:
+    - AFN
+    - MFN
+    x-docgen-enum-table-extension:
+    - value: AFN
+      description: Fulfilled by Amazon.
+    - value: MFN
+      description: Fulfilled by the seller.
+  MarketplaceId:
+    description: The `MarketplaceID` is the globally unique identifier of an Amazon store. To find the ID for your Amazon store, refer to [Amazon store IDs](https://developer-docs.amazon.com/sp-api/docs/marketplace-ids).
+    type: string
+  Sku:
+    description: The seller SKU of the item.
+    type: string
+  Segment:
+    description: Input segment for featured offer expected price. The segment contains the location information for which featured offer expected price is requested.
+    properties:
+      segmentDetails:
+        description: Segment details
+        $ref: '#/definitions/SegmentDetails'
+    type: object
+  Condition:
+    description: The condition of the item.
+    type: string
+    enum:
+    - New
+    - Used
+    - Collectible
+    - Refurbished
+    - Club
+    x-docgen-enum-table-extension:
+    - value: New
+      description: New
+    - value: Used
+      description: Used
+    - value: Collectible
+      description: Collectible
+    - value: Refurbished
+      description: Refurbished
+    - value: Club
+      description: Club
+  Asin:
+    description: The ASIN of the item.
+    type: string
+  ErrorList:
+    type: array
+    description: A list of error responses that are returned when a request is unsuccessful.
+    items:
+      $ref: '#/definitions/Error'
+  Error:
+    type: object
+    required:
+    - code
+    - message
+    properties:
+      code:
+        type: string
+        description: An error code that identifies the type of error that occurred.
+      message:
+        type: string
+        description: A message that describes the error condition.
+      details:
+        type: string
+        description: Additional details that can help the caller understand or fix the issue.
+    description: Error response returned when the request is unsuccessful.

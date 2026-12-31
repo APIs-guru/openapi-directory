@@ -1,0 +1,2428 @@
+# Modified for APIs.guru (2026-12-31): added directory metadata, converted JSON to YAML.
+# Source: https://raw.githubusercontent.com/amzn/selling-partner-api-models/036245af936731d2e4157d04ad1af93671988b69/models/merchant-fulfillment-api-model/merchantFulfillmentV0.json
+# Apache-2.0 | License and upstream SHA-256 checksums: sources/amazon.com/
+swagger: '2.0'
+info:
+  description: With the Selling Partner API for Merchant Fulfillment, you can build applications that sellers can use to purchase shipping for non-Prime and Prime orders using Amazon's Buy Shipping Services.
+  version: v0
+  title: Selling Partner API for Merchant Fulfillment
+  contact:
+    name: Selling Partner API Developer Support
+    url: https://sellercentral.amazon.com/gp/mws/contactus.html
+  license:
+    name: Apache License 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  x-apisguru-categories:
+  - ecommerce
+  x-origin:
+  - format: swagger
+    url: https://raw.githubusercontent.com/amzn/selling-partner-api-models/main/models/merchant-fulfillment-api-model/merchantFulfillmentV0.json
+    version: '2.0'
+  x-providerName: amazon.com
+  x-serviceName: selling-partner-merchant-fulfillment
+host: sellingpartnerapi-na.amazon.com
+schemes:
+- https
+consumes:
+- application/json
+produces:
+- application/json
+paths:
+  /mfn/v0/eligibleShippingServices:
+    post:
+      x-amzn-api-internal: INTERNAL_AND_EXTERNAL
+      tags:
+      - merchantFulfillment
+      description: |-
+        Returns a list of shipping service offers that satisfy the specified shipment request details.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 6 | 12 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
+      operationId: getEligibleShipmentServices
+      parameters:
+      - in: body
+        name: body
+        description: The request schema for the `GetEligibleShipmentServices` operation.
+        required: true
+        schema:
+          $ref: '#/definitions/GetEligibleShipmentServicesRequest'
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      ShipmentRequestDetails:
+                        AmazonOrderId: '903-5563053-5647845'
+                        ItemList:
+                        - OrderItemId: '52986411826454'
+                          Quantity: 1
+                        ShipFromAddress:
+                          Name: John Doe
+                          AddressLine1: 300 Turnbull Ave
+                          Email: jdoeasdfllkj@yahoo.com
+                          City: Detroit
+                          StateOrProvinceCode: MI
+                          PostalCode: '48123'
+                          CountryCode: US
+                          Phone: '7132341234'
+                        PackageDimensions:
+                          Length: 10.25
+                          Width: 10.25
+                          Height: 10.25
+                          Unit: inches
+                        Weight:
+                          Value: 10.25
+                          Unit: oz
+                        ShippingServiceOptions:
+                          DeliveryExperience: NoTracking
+                          CarrierWillPickUp: false
+                          CarrierWillPickUpOption: ShipperWillDropOff
+              response:
+                payload:
+                  ShippingServiceList:
+                  - ShippingServiceName: UPS 2nd Day Air®
+                    CarrierName: UPS®
+                    ShippingServiceId: UPS_PTP_2ND_DAY_AIR
+                    ShippingServiceOfferId: WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKoZAReW8oJ1SMumuBS8lA/Hjuglhyiu0+KRLvyJxFV0PB9YFMDhygs3VyTL0WGYkGxiuRkmuEvpqldUn9rrkWVodqnR4vx2VtXvtER/Ju6RqYoddJZGy6RS2KLzzhQ2NclN0NYXMZVqpOe5RsRBddXaGuJr7oza3M52+JzChocAHzcurIhCRynpbxfmNLzZMQEbgnpGLzuaoSMzfxg90/NaXFR/Ou01du/uKd5AbfMW/AxAKP9ht6Oi9lDHq6WkGqvjkVLW0/jj/fBgblIwcs+t
+                    ShipDate: '2019-10-28T16:36:36Z'
+                    EarliestEstimatedDeliveryDate: '2019-10-31T06:00:00Z'
+                    LatestEstimatedDeliveryDate: '2019-10-31T06:00:00Z'
+                    Rate:
+                      CurrencyCode: USD
+                      Amount: 34.73
+                    RateWithAdjustments:
+                      CurrencyCode: USD
+                      Amount: 33.73
+                    AdjustmentItemList:
+                    - RateItemID: FBM_SHIP_PLUS_CREDIT
+                      RateItemType: INCLUDED
+                      RateItemCharge:
+                        CurrencyCode: USD
+                        Amount: 1.0
+                      RateItemNameLocalization: FBM Ship Plus Credit
+                    ShippingServiceOptions:
+                      DeliveryExperience: NoTracking
+                      CarrierWillPickUp: false
+                      LabelFormat: ''
+                    AvailableLabelFormats:
+                    - ZPL203
+                    - ShippingServiceDefault
+                    - PDF
+                    - PNG
+                    AvailableFormatOptionsForLabel:
+                    - LabelFormat: ZPL203
+                    - LabelFormat: ShippingServiceDefault
+                    - LabelFormat: PDF
+                    - LabelFormat: PNG
+                    RequiresAdditionalSellerInputs: true
+                    Benefits:
+                      IncludedBenefits:
+                      - CLAIMS_PROTECTED
+                      - FBM_SHIP_PLUS
+                      ExcludedBenefits: []
+                  - ShippingServiceName: UPS Next Day Air Saver®
+                    CarrierName: UPS®
+                    ShippingServiceId: UPS_PTP_NEXT_DAY_AIR_SAVER
+                    ShippingServiceOfferId: WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKqqhKGQ2YZmuxsXKVXmdgdWNvfxb1qfm5bGm8NuqlqnNT3eTiJ4viTctepggbeUKUSykClJ+Qmw43zdA8wsgREhQCmb4Bbo/skapLQS1F9uwH2FgY5SfMsj/egudyocpVRT45KSQAT0H5YiXW3OyyRAae9fZ0RzDJAABHiisOyYyXnB1mtWOZqc7rlGR4yyqN7jmiT4t8dmuGPX7ptY4qskrN+6VHZO9bM9tdDS0ysHhAVv4jO3Q5sWFg4nEPaARWSsrpa6zSGMLxAOj56O3tcP
+                    ShipDate: '2019-10-28T16:36:36Z'
+                    EarliestEstimatedDeliveryDate: '2019-10-30T06:00:00Z'
+                    LatestEstimatedDeliveryDate: '2019-10-30T06:00:00Z'
+                    Rate:
+                      CurrencyCode: USD
+                      Amount: 98.75
+                    RateWithAdjustments:
+                      CurrencyCode: USD
+                      Amount: 98.75
+                    ShippingServiceOptions:
+                      DeliveryExperience: NoTracking
+                      CarrierWillPickUp: false
+                      LabelFormat: ''
+                    AvailableLabelFormats:
+                    - ZPL203
+                    - ShippingServiceDefault
+                    - PDF
+                    - PNG
+                    AvailableFormatOptionsForLabel:
+                    - LabelFormat: ZPL203
+                    - LabelFormat: ShippingServiceDefault
+                    - LabelFormat: PDF
+                    - LabelFormat: PNG
+                    RequiresAdditionalSellerInputs: true
+                    Benefits:
+                      IncludedBenefits: []
+                      ExcludedBenefits:
+                      - Benefit: CLAIMS_PROTECTED
+                        ReasonCodes:
+                        - LATE_DELIVERY_RISK
+                  TemporarilyUnavailableCarrierList:
+                  - CarrierName: UPS®
+                  - CarrierName: DHLECOMMERCE
+                  TermsAndConditionsNotAcceptedCarrierList:
+                  - CarrierName: YANWEN
+                  - CarrierName: CHINA_POST
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      ShipmentRequestDetails:
+                        AmazonOrderId: TEST_CASE_400
+                        ItemList:
+                        - OrderItemId: '52986411826454'
+                          Quantity: 1
+                        ShipFromAddress:
+                          Name: John Doe
+                          AddressLine1: 300 Turnbull Ave
+                          Email: jdoeasdfllkj@yahoo.com
+                          City: Detroit
+                          StateOrProvinceCode: MI
+                          PostalCode: '48123'
+                          CountryCode: USA
+                          Phone: '7132341234'
+                        PackageDimensions:
+                          Length: 10.25
+                          Width: 10.25
+                          Height: 10.25
+                          Unit: inches
+                        Weight:
+                          Value: 10.25
+                          Unit: oz
+                        ShippingServiceOptions:
+                          DeliveryExperience: NoTracking
+                          CarrierWillPickUp: false
+                          CarrierWillPickUpOption: ShipperWillDropOff
+              response:
+                errors:
+                - code: InvalidInput
+                  message: '1 validation error detected: Value ''USA'' at ''shipmentRequestDetails.shipFromAddress.countryCode'' failed to satisfy constraint: Member must have length less than or equal to 2'
+                  details: ''
+        '401':
+          description: The request's authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The frequency of requests exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition prevents the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/GetEligibleShipmentServicesResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+  /mfn/v0/shipments/{shipmentId}:
+    get:
+      x-amzn-api-internal: INTERNAL_AND_EXTERNAL
+      tags:
+      - merchantFulfillment
+      description: |-
+        Returns the shipment information for an existing shipment.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 1 | 1 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
+      operationId: getShipment
+      parameters:
+      - name: shipmentId
+        in: path
+        description: The Amazon-defined shipment identifier for the shipment.
+        required: true
+        type: string
+        pattern: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  shipmentId:
+                    value: abcddcba-00c3-4f6f-a63a-639f76ee9253
+              response:
+                payload:
+                  ShipmentId: abcddcba-00c3-4f6f-a63a-639f76ee9253
+                  AmazonOrderId: '903-5563053-5647845'
+                  SellerOrderId: '903-5563053-5647845'
+                  Insurance:
+                    CurrencyCode: USD
+                    Amount: 0.0
+                  ItemList:
+                  - OrderItemId: '12958298061782'
+                    Quantity: 1
+                  ShipFromAddress:
+                    Name: John Doe
+                    AddressLine1: 300 Turnbull Ave
+                    Email: jdoeasdfllkj@yahoo.com
+                    City: Detroit
+                    StateOrProvinceCode: MI
+                    PostalCode: '48123'
+                    CountryCode: US
+                    Phone: '7132341234'
+                  ShipToAddress:
+                    Name: New York
+                    AddressLine1: TIME WARNER CENTER
+                    AddressLine2: 10 COLUMBUS CIR
+                    Email: ''
+                    City: NEW YORK
+                    StateOrProvinceCode: NY
+                    PostalCode: '10019-1158'
+                    CountryCode: US
+                    Phone: ''
+                  PackageDimensions:
+                    Length: 10.25
+                    Width: 10.25
+                    Height: 10.25
+                    Unit: inches
+                  Weight:
+                    Value: 10.25
+                    Unit: oz
+                  ShippingService:
+                    ShippingServiceName: UPS 2nd Day Air®
+                    CarrierName: UPS®
+                    ShippingServiceId: UPS_PTP_2ND_DAY_AIR
+                    ShippingServiceOfferId: ''
+                    ShipDate: '2019-10-28T18:00:00Z'
+                    Rate:
+                      CurrencyCode: USD
+                      Amount: 34.73
+                    RateWithAdjustments:
+                      CurrencyCode: USD
+                      Amount: 33.73
+                    AdjustmentItemList:
+                    - RateItemID: FBM_SHIP_PLUS_CREDIT
+                      RateItemType: INCLUDED
+                      RateItemCharge:
+                        CurrencyCode: USD
+                        Amount: 1.0
+                      RateItemNameLocalization: FBM Ship Plus Credit
+                    ShippingServiceOptions:
+                      DeliveryExperience: DeliveryConfirmationWithoutSignature
+                      CarrierWillPickUp: false
+                      DeclaredValue:
+                        CurrencyCode: USD
+                        Amount: 0.0
+                    RequiresAdditionalSellerInputs: false
+                    Benefits:
+                      IncludedBenefits:
+                      - FBM_SHIP_PLUS
+                      ExcludedBenefits:
+                      - Benefit: CLAIMS_PROTECTED
+                        ReasonCodes:
+                        - LATE_DELIVERY_RISK
+                  Label:
+                    Dimensions:
+                      Length: 6.0
+                      Width: 4.0
+                      Unit: inches
+                    FileContents:
+                      Contents: H4sIAAAAAAAAAOS6dV
+                      FileType: image/png
+                      Checksum: 9ALVyphCKfc3+Lb2ssyh8A==
+                  Status: Purchased
+                  TrackingId: 1Z17E2100206868939
+                  CreatedDate: '2019-10-28T18:29:34Z'
+                  LastUpdatedDate: '2019-10-28T18:30:35Z'
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  shipmentId:
+                    value: aabbccdd-1beb-4cda-8bf4-7366cfddbec1
+              response:
+                errors:
+                - code: InvalidInput
+                  message: '1 validation error detected: Value ''TEST_CASE_400'' at ''shipmentId'' failed to satisfy constraint: Member must satisfy regular expression pattern: [0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+                  details: ''
+        '401':
+          description: The request's authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The frequency of requests exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition prevents the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/GetShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+    delete:
+      x-amzn-api-internal: INTERNAL_AND_EXTERNAL
+      tags:
+      - merchantFulfillment
+      description: |-
+        Cancel the shipment indicated by the specified shipment identifier.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 1 | 1 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
+      operationId: cancelShipment
+      parameters:
+      - name: shipmentId
+        in: path
+        description: The Amazon-defined shipment identifier for the shipment to cancel.
+        required: true
+        type: string
+        pattern: '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  shipmentId:
+                    value: be7a0a53-00c3-4f6f-a63a-639f76ee9253
+              response:
+                payload:
+                  ShipmentId: be7a0a53-00c3-4f6f-a63a-639f76ee9253
+                  AmazonOrderId: '903-5563053-5647845'
+                  SellerOrderId: '903-5563053-5647845'
+                  Insurance:
+                    CurrencyCode: USD
+                    Amount: 0.0
+                  ItemList:
+                  - OrderItemId: '12958298061782'
+                    Quantity: 1
+                  ShipFromAddress:
+                    Name: John Doe
+                    AddressLine1: 300 Turnbull Ave
+                    Email: jdoeasdfllkj@yahoo.com
+                    City: Detroit
+                    StateOrProvinceCode: MI
+                    PostalCode: '48123'
+                    CountryCode: US
+                    Phone: '7132341234'
+                  ShipToAddress:
+                    Name: New York
+                    AddressLine1: TIME WARNER CENTER
+                    AddressLine2: 10 COLUMBUS CIR
+                    Email: ''
+                    City: NEW YORK
+                    StateOrProvinceCode: NY
+                    PostalCode: '10019-1158'
+                    CountryCode: US
+                    Phone: ''
+                  PackageDimensions:
+                    Length: 10.25
+                    Width: 10.25
+                    Height: 10.25
+                    Unit: inches
+                  Weight:
+                    Value: 10.25
+                    Unit: oz
+                  ShippingService:
+                    ShippingServiceName: UPS 2nd Day Air®
+                    CarrierName: UPS®
+                    ShippingServiceId: UPS_PTP_2ND_DAY_AIR
+                    ShippingServiceOfferId: ''
+                    ShipDate: '2019-10-28T18:00:00Z'
+                    Rate:
+                      CurrencyCode: USD
+                      Amount: 34.73
+                    RateWithAdjustments:
+                      CurrencyCode: USD
+                      Amount: 33.73
+                    AdjustmentItemList:
+                    - RateItemID: FBM_SHIP_PLUS_CREDIT
+                      RateItemType: INCLUDED
+                      RateItemCharge:
+                        CurrencyCode: USD
+                        Amount: 1.0
+                      RateItemNameLocalization: FBM Ship Plus Credit
+                    ShippingServiceOptions:
+                      DeliveryExperience: DeliveryConfirmationWithoutSignature
+                      CarrierWillPickUp: false
+                      DeclaredValue:
+                        CurrencyCode: USD
+                        Amount: 0.0
+                    RequiresAdditionalSellerInputs: false
+                  Label:
+                    Dimensions:
+                      Length: 6.0
+                      Width: 4.0
+                      Unit: inches
+                    FileContents:
+                      Contents: ''
+                      FileType: ''
+                      Checksum: ''
+                  Status: RefundPending
+                  TrackingId: 1Z17E2100206868939
+                  CreatedDate: '2019-10-28T18:29:34Z'
+                  LastUpdatedDate: '2019-10-28T18:36:55Z'
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  shipmentId:
+                    value: 87d20cf7-1beb-4cda-8bf4-7366cfddbec1
+              response:
+                errors:
+                - code: InvalidInput
+                  message: '1 validation error detected: Value ''TEST_CASE_400'' at ''shipmentId'' failed to satisfy constraint: Member must satisfy regular expression pattern: [0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
+                  details: ''
+        '401':
+          description: The request's authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The frequency of requests exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition prevents the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/CancelShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+  /mfn/v0/shipments:
+    post:
+      x-amzn-api-internal: INTERNAL_AND_EXTERNAL
+      tags:
+      - merchantFulfillment
+      description: |-
+        Create a shipment with the information provided.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 2 | 2 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
+      operationId: createShipment
+      parameters:
+      - in: body
+        name: body
+        description: The request schema for the `CreateShipment` operation.
+        required: true
+        schema:
+          $ref: '#/definitions/CreateShipmentRequest'
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      ShipmentRequestDetails:
+                        AmazonOrderId: '903-5563053-5647845'
+                        ItemList:
+                        - OrderItemId: '52986411826454'
+                          Quantity: 1
+                        ShipFromAddress:
+                          Name: John Doe
+                          AddressLine1: 300 Turnbull Ave
+                          Email: jdoeasdfllkj@yahoo.com
+                          City: Detroit
+                          StateOrProvinceCode: MI
+                          PostalCode: '48123'
+                          CountryCode: US
+                          Phone: '7132341234'
+                        PackageDimensions:
+                          Length: 10.25
+                          Width: 10.25
+                          Height: 10.25
+                          Unit: inches
+                        Weight:
+                          Value: 10.25
+                          Unit: oz
+                        ShippingServiceOptions:
+                          DeliveryExperience: NoTracking
+                          CarrierWillPickUp: false
+                          CarrierWillPickUpOption: ShipperWillDropOff
+                      ShippingServiceId: UPS_PTP_2ND_DAY_AIR
+                      ShippingServiceOfferId: WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKoZAReW8oJ1SMumuBS8lA/Hjuglhyiu0+KRLvyJxFV0PB9YFMDhygs3VyTL0WGYkGxiuRkmuEvpqldUn9rrkWVodqnR4vx2VtXvtER/Ju6RqYoddJZGy6RS2KLzzhQ2NclN0NYXMZVqpOe5RsRBddXaGuJr7oza3M52+JzChocAHzcurIhCRynpbxfmNLzZMQEbgnpGLzuaoSMzfxg90/NaXFR/Ou01du/uKd5AbfMW/AxAKP9ht6Oi9lDHq6WkGqvjkVLW0/jj/fBgblIwcs+t
+              response:
+                payload:
+                  ShipmentId: be7a0a53-00c3-4f6f-a63a-639f76ee9253
+                  AmazonOrderId: '903-5563053-5647845'
+                  Insurance:
+                    CurrencyCode: USD
+                    Amount: 0
+                  ItemList:
+                  - OrderItemId: '12958298061782'
+                    Quantity: 1
+                  ShipFromAddress:
+                    Name: John Doe
+                    AddressLine1: 300 Turnbull Ave
+                    Email: jdoeasdfllkj@yahoo.com
+                    City: Detroit
+                    StateOrProvinceCode: MI
+                    PostalCode: '48123'
+                    CountryCode: US
+                    Phone: '7132341234'
+                  ShipToAddress:
+                    Name: New York
+                    AddressLine1: TIME WARNER CENTER
+                    AddressLine2: 10 COLUMBUS CIR
+                    Email: ''
+                    City: NEW YORK
+                    StateOrProvinceCode: NY
+                    PostalCode: '10019-1158'
+                    CountryCode: US
+                    Phone: ''
+                  PackageDimensions:
+                    Length: 10.25
+                    Width: 10.25
+                    Height: 10.25
+                    Unit: inches
+                  Weight:
+                    Value: 10.25
+                    Unit: oz
+                  ShippingService:
+                    ShippingServiceName: UPS 2nd Day Air®
+                    CarrierName: UPS®
+                    ShippingServiceId: UPS_PTP_2ND_DAY_AIR
+                    ShippingServiceOfferId: WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKoZAReW8oJ1SMumuBS8lA/Hjuglhyiu0+KRLvyJxFV0PB9YFMDhygs3VyTL0WGYkGxiuRkmuEvpqldUn9rrkWVodqnR4vx2VtXvtER/Ju6RqYoddJZGy6RS2KLzzhQ2NclN0NYXMZVqpOe5RsRBddXaGuJr7oza3M52+JzChocAHzcurIhCRynpbxfmNLzZMQEbgnpGLzuaoSMzfxg90/NaXFR/Ou01du/uKd5AbfMW/AxAKP9ht6Oi9lDHq6WkGqvjkVLW0/jj/fBgblIwcs+t
+                    ShipDate: '2019-10-28T16:37:37Z'
+                    EarliestEstimatedDeliveryDate: '2019-10-30T07:00:00Z'
+                    LatestEstimatedDeliveryDate: '2019-10-30T07:00:00Z'
+                    Rate:
+                      CurrencyCode: USD
+                      Amount: 34.73
+                    RateWithAdjustments:
+                      CurrencyCode: USD
+                      Amount: 33.73
+                    AdjustmentItemList:
+                    - RateItemID: FBM_SHIP_PLUS_CREDIT
+                      RateItemType: INCLUDED
+                      RateItemCharge:
+                        CurrencyCode: USD
+                        Amount: 1.0
+                      RateItemNameLocalization: FBM Ship Plus Credit
+                    ShippingServiceOptions:
+                      DeliveryExperience: NoTracking
+                      CarrierWillPickUp: false
+                      DeclaredValue:
+                        CurrencyCode: USD
+                        Amount: 0
+                    RequiresAdditionalSellerInputs: false
+                    Benefits:
+                      IncludedBenefits:
+                      - CLAIMS_PROTECTED
+                      - FBM_SHIP_PLUS
+                      ExcludedBenefits: []
+                  Label:
+                    Dimensions:
+                      Length: 6.0
+                      Width: 4.0
+                      Unit: inches
+                    FileContents:
+                      Contents: H4sIAAAAAAAAAOR
+                      FileType: image/png
+                      Checksum: d+eUxK5WTGxkGsTF0pmefQ==
+                    LabelFormat: PNG
+                  Status: Purchased
+                  TrackingId: 1Z17E2100217295733
+                  CreatedDate: '2019-10-28T16:37:43Z'
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      ShipmentRequestDetails:
+                        AmazonOrderId: TEST_CASE_400
+                        ItemList:
+                        - OrderItemId: '52986411826454'
+                          Quantity: 1
+                        ShipFromAddress:
+                          Name: John Doe
+                          AddressLine1: 300 Turnbull Ave
+                          Email: jdoeasdfllkj@yahoo.com
+                          City: Detroit
+                          StateOrProvinceCode: MI
+                          PostalCode: '48123'
+                          CountryCode: USA
+                          Phone: '7132341234'
+                        PackageDimensions:
+                          Length: 10
+                          Width: 10
+                          Height: 10
+                          Unit: inches
+                        Weight:
+                          Value: 10
+                          Unit: oz
+                        ShippingServiceOptions:
+                          DeliveryExperience: NoTracking
+                          CarrierWillPickUp: false
+                          CarrierWillPickUpOption: ShipperWillDropOff
+                      ShippingServiceId: UPS_PTP_2ND_DAY_AIR
+                      ShippingServiceOfferId: WHgxtyn6qjGGaCzOCog1azF5HLHje5Pz3Lc2Fmt5eKoZAReW8oJ1SMumuBS8lA/Hjuglhyiu0+KRLvyJxFV0PB9YFMDhygs3VyTL0WGYkGxiuRkmuEvpqldUn9rrkWVodqnR4vx2VtXvtER/Ju6RqYoddJZGy6RS2KLzzhQ2NclN0NYXMZVqpOe5RsRBddXaGuJr7oza3M52+JzChocAHzcurIhCRynpbxfmNLzZMQEbgnpGLzuaoSMzfxg90/NaXFR/Ou01du/uKd5AbfMW/AxAKP9ht6Oi9lDHq6WkGqvjkVLW0/jj/fBgblIwcs+t
+              response:
+                errors:
+                - code: InvalidInput
+                  message: '1 validation error detected: Value ''USA'' at ''shipmentRequestDetails.shipFromAddress.countryCode'' failed to satisfy constraint: Member must have length less than or equal to 2'
+                  details: ''
+        '401':
+          description: The request's authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The frequency of requests exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition prevents the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/CreateShipmentResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+  /mfn/v0/additionalSellerInputs:
+    post:
+      x-amzn-api-internal: INTERNAL_AND_EXTERNAL
+      tags:
+      - merchantFulfillment
+      description: |-
+        Gets a list of additional seller inputs required for a ship method. This is generally used for international shipping.
+
+        **Usage Plan:**
+
+        | Rate (requests per second) | Burst |
+        | ---- | ---- |
+        | 1 | 1 |
+
+        The `x-amzn-RateLimit-Limit` response header returns the usage plan rate limits that are applied to the requested operation when available. The preceding table indicates the default rate and burst values for this operation. Selling partners whose business demands require higher throughput may have higher rate and burst values than those shown here. For more information, refer to [Usage Plans and Rate Limits](https://developer-docs.amazon.com/sp-api/docs/usage-plans-and-rate-limits-in-the-sp-api).
+      operationId: getAdditionalSellerInputs
+      parameters:
+      - in: body
+        name: body
+        description: The request schema for the `GetAdditionalSellerInputs` operation.
+        required: true
+        schema:
+          $ref: '#/definitions/GetAdditionalSellerInputsRequest'
+      responses:
+        '200':
+          description: Success.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      ShippingServiceId: UPS_PTP_GND
+                      ShipFromAddress:
+                        Name: John Doe
+                        AddressLine1: 300 Turnbull Ave
+                        Email: jdoeasdfllkj@yahoo.com
+                        City: Detroit
+                        StateOrProvinceCode: MI
+                        PostalCode: '48123'
+                        CountryCode: US
+                        Phone: '7132341234'
+                      OrderId: '903-5563053-5647845'
+              response:
+                payload:
+                  ShipmentLevelFields:
+                  - AdditionalInputFieldName: John Doe
+                  ItemLevelFieldsList:
+                  - Asin: ASIN_ID_200
+                    AdditionalInputs: []
+        '400':
+          description: Request has missing or invalid parameters and cannot be parsed.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+          x-amzn-api-sandbox:
+            static:
+            - request:
+                parameters:
+                  body:
+                    value:
+                      ShippingServiceId: UPS_PTP_GND
+                      ShipFromAddress:
+                        Name: John Doe
+                        AddressLine1: 300 Turnbull Ave
+                        Email: jdoeasdfllkj@yahoo.com
+                        City: Detroit
+                        StateOrProvinceCode: MI
+                        PostalCode: '48123'
+                        CountryCode: XX
+                        Phone: '7132341234'
+                      OrderId: '901-5563053-5647845'
+              response:
+                errors:
+                - code: InvalidInput
+                  message: Invalid Ship From Address when calling GetAdditionalSellerInputs
+                  details: ''
+        '401':
+          description: The request's authorization header is not formatted correctly or does not contain a valid token.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '403':
+          description: Indicates that access to the resource is forbidden. Possible reasons include Access Denied, Unauthorized, Expired Token, or Invalid Signature.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '404':
+          description: The specified resource does not exist.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RateLimit-Limit:
+              type: string
+              description: Your rate limit (requests per second) for this operation.
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '429':
+          description: The frequency of requests exceeds the allowed rate.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '500':
+          description: An unexpected condition prevents the server from fulfilling the request.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+        '503':
+          description: Temporary overloading or maintenance of the server.
+          schema:
+            $ref: '#/definitions/GetAdditionalSellerInputsResponse'
+          headers:
+            x-amzn-RequestId:
+              type: string
+              description: Unique request reference identifier.
+definitions:
+  Error:
+    type: object
+    required:
+    - code
+    - message
+    properties:
+      code:
+        type: string
+        description: An error code that identifies the type of error.
+      message:
+        type: string
+        description: A message that describes the error condition in a human-readable form.
+      details:
+        type: string
+        description: Additional details that can help the caller understand or fix the issue.
+    description: Error response returned when the request is unsuccessful.
+  ErrorList:
+    type: array
+    description: A list of error responses returned when a request is unsuccessful.
+    items:
+      $ref: '#/definitions/Error'
+  LabelFormatOptionRequest:
+    type: object
+    properties:
+      IncludePackingSlipWithLabel:
+        type: boolean
+        description: When `true`, include a packing slip with the label.
+    description: Whether to include a packing slip.
+  LabelFormatOption:
+    type: object
+    properties:
+      IncludePackingSlipWithLabel:
+        type: boolean
+        description: When `true`, include a packing slip with the label.
+      LabelFormat:
+        $ref: '#/definitions/LabelFormat'
+    description: The label format details and whether to include a packing slip.
+  AvailableCarrierWillPickUpOption:
+    type: object
+    required:
+    - CarrierWillPickUpOption
+    - Charge
+    properties:
+      CarrierWillPickUpOption:
+        $ref: '#/definitions/CarrierWillPickUpOption'
+      Charge:
+        description: The fee charged.
+        $ref: '#/definitions/CurrencyAmount'
+    description: Indicates whether the carrier will pick up the package, and what fee is charged, if any.
+  AvailableCarrierWillPickUpOptionsList:
+    type: array
+    description: List of available carrier pickup options.
+    items:
+      $ref: '#/definitions/AvailableCarrierWillPickUpOption'
+  AvailableDeliveryExperienceOption:
+    type: object
+    required:
+    - Charge
+    - DeliveryExperienceOption
+    properties:
+      DeliveryExperienceOption:
+        $ref: '#/definitions/DeliveryExperienceOption'
+      Charge:
+        $ref: '#/definitions/CurrencyAmount'
+    description: The available delivery confirmation options, and the fee charged, if any.
+  AvailableDeliveryExperienceOptionsList:
+    type: array
+    description: List of available delivery experience options.
+    items:
+      $ref: '#/definitions/AvailableDeliveryExperienceOption'
+  AvailableShippingServiceOptions:
+    type: object
+    required:
+    - AvailableCarrierWillPickUpOptions
+    - AvailableDeliveryExperienceOptions
+    properties:
+      AvailableCarrierWillPickUpOptions:
+        $ref: '#/definitions/AvailableCarrierWillPickUpOptionsList'
+      AvailableDeliveryExperienceOptions:
+        $ref: '#/definitions/AvailableDeliveryExperienceOptionsList'
+    description: The available shipping service options.
+  AvailableFormatOptionsForLabel:
+    type: array
+    description: The available label formats.
+    items:
+      $ref: '#/definitions/LabelFormatOption'
+  AvailableFormatOptionsForLabelList:
+    type: array
+    description: The available label formats.
+    items:
+      $ref: '#/definitions/LabelFormatOption'
+  Constraint:
+    type: object
+    required:
+    - ValidationString
+    properties:
+      ValidationRegEx:
+        type: string
+        description: A regular expression.
+      ValidationString:
+        type: string
+        description: A validation string.
+    description: A validation constraint.
+  Constraints:
+    type: array
+    description: List of constraints.
+    items:
+      $ref: '#/definitions/Constraint'
+  AdditionalInputs:
+    type: object
+    properties:
+      AdditionalInputFieldName:
+        type: string
+        description: The field name.
+      SellerInputDefinition:
+        $ref: '#/definitions/SellerInputDefinition'
+    description: Maps the additional seller input to the definition. The key to the map is the field name.
+  SellerInputDefinition:
+    type: object
+    required:
+    - Constraints
+    - DataType
+    - InputDisplayText
+    - IsRequired
+    - StoredValue
+    properties:
+      IsRequired:
+        type: boolean
+        description: When `true`, the additional input field is required.
+      DataType:
+        type: string
+        description: The data type of the additional input field.
+      Constraints:
+        $ref: '#/definitions/Constraints'
+      InputDisplayText:
+        type: string
+        description: The display text for the additional input field.
+      InputTarget:
+        description: Whether the seller input applies to the item or the shipment.
+        $ref: '#/definitions/InputTargetType'
+      StoredValue:
+        $ref: '#/definitions/AdditionalSellerInput'
+      RestrictedSetValues:
+        $ref: '#/definitions/RestrictedSetValues'
+    description: Specifies characteristics that apply to a seller input.
+  InputTargetType:
+    type: string
+    description: Indicates whether the additional seller input is at the item or shipment level.
+    enum:
+    - SHIPMENT_LEVEL
+    - ITEM_LEVEL
+    x-docgen-enum-table-extension:
+    - value: SHIPMENT_LEVEL
+      description: The additional seller input is at the shipment level.
+    - value: ITEM_LEVEL
+      description: The additional seller input is at the item level.
+  AdditionalInputsList:
+    type: array
+    description: A list of additional inputs.
+    items:
+      $ref: '#/definitions/AdditionalInputs'
+  AdditionalSellerInput:
+    type: object
+    properties:
+      DataType:
+        type: string
+        description: The data type of the additional information.
+      ValueAsString:
+        type: string
+        description: The value when the data type is string.
+      ValueAsBoolean:
+        type: boolean
+        description: The value when the data type is boolean.
+      ValueAsInteger:
+        type: integer
+        description: The value when the data type is integer.
+      ValueAsTimestamp:
+        description: The value when the data type is a date-time formatted string.
+        $ref: '#/definitions/Timestamp'
+      ValueAsAddress:
+        $ref: '#/definitions/Address'
+      ValueAsWeight:
+        $ref: '#/definitions/Weight'
+      ValueAsDimension:
+        $ref: '#/definitions/Length'
+      ValueAsCurrency:
+        $ref: '#/definitions/CurrencyAmount'
+    description: Additional information required to purchase shipping.
+  AdditionalSellerInputs:
+    type: object
+    required:
+    - AdditionalInputFieldName
+    - AdditionalSellerInput
+    properties:
+      AdditionalInputFieldName:
+        type: string
+        description: The name of the additional input field.
+      AdditionalSellerInput:
+        $ref: '#/definitions/AdditionalSellerInput'
+    description: An additional set of seller inputs required to purchase shipping.
+  AdditionalSellerInputsList:
+    type: array
+    description: A list of additional seller input pairs required to purchase shipping.
+    items:
+      $ref: '#/definitions/AdditionalSellerInputs'
+  Address:
+    type: object
+    required:
+    - AddressLine1
+    - City
+    - CountryCode
+    - Email
+    - Name
+    - Phone
+    - PostalCode
+    properties:
+      Name:
+        $ref: '#/definitions/AddressName'
+      AddressLine1:
+        $ref: '#/definitions/AddressLine1'
+      AddressLine2:
+        $ref: '#/definitions/AddressLine2'
+      AddressLine3:
+        $ref: '#/definitions/AddressLine3'
+      DistrictOrCounty:
+        $ref: '#/definitions/DistrictOrCounty'
+      Email:
+        $ref: '#/definitions/EmailAddress'
+      City:
+        $ref: '#/definitions/City'
+      StateOrProvinceCode:
+        $ref: '#/definitions/StateOrProvinceCode'
+      PostalCode:
+        $ref: '#/definitions/PostalCode'
+      CountryCode:
+        $ref: '#/definitions/CountryCode'
+      Phone:
+        $ref: '#/definitions/PhoneNumber'
+    description: The postal address information.
+  AddressLine1:
+    type: string
+    description: The street address information.
+    maxLength: 180
+  AddressLine2:
+    type: string
+    description: Additional street address information.
+    maxLength: 60
+  AddressLine3:
+    type: string
+    description: Additional street address information.
+    maxLength: 60
+  AddressName:
+    type: string
+    description: The name of the addressee, or business name.
+    maxLength: 30
+  AmazonOrderId:
+    type: string
+    description: An Amazon-defined order identifier, in 3-7-7 format.
+  Benefits:
+    type: object
+    description: Benefits that are included and excluded for each shipping offer. Benefits represent services provided by Amazon (for example, `CLAIMS_PROTECTED`) when sellers purchase shipping through Amazon. Benefit details are available for any shipment placed on or after January 1, 2024, 00:00 UTC.
+    properties:
+      IncludedBenefits:
+        $ref: '#/definitions/IncludedBenefits'
+      ExcludedBenefits:
+        $ref: '#/definitions/ExcludedBenefits'
+  IncludedBenefits:
+    type: array
+    description: A list of included benefits.
+    items:
+      type: string
+  ExcludedBenefits:
+    type: array
+    description: A list of excluded benefits. Refer to the `ExcludeBenefit` object for further documentation.
+    items:
+      $ref: '#/definitions/ExcludedBenefit'
+  ExcludedBenefit:
+    type: object
+    description: A benefit excluded from a shipping offer or rate.
+    properties:
+      Benefit:
+        description: The benefit excluded from a shipment.
+        type: string
+      ReasonCodes:
+        $ref: '#/definitions/ExcludedBenefitReasonCodes'
+  ExcludedBenefitReasonCodes:
+    type: array
+    description: List of reasons why a benefit is excluded for a shipping offer (for example, `LATE_DELIVERY_RISK`).
+    items:
+      type: string
+  CancelShipmentResponse:
+    type: object
+    properties:
+      payload:
+        description: The payload for the `cancelShipment` operation.
+        $ref: '#/definitions/Shipment'
+      errors:
+        description: One or more unexpected errors occurred during the `cancelShipment` operation.
+        $ref: '#/definitions/ErrorList'
+    description: Response schema.
+  City:
+    type: string
+    description: The city.
+    maxLength: 30
+  CountryCode:
+    type: string
+    description: The two-letter country code in [ISO 3166-1 alpha-2](https://www.iban.com/country-codes) format.
+  CreateShipmentRequest:
+    type: object
+    required:
+    - ShipmentRequestDetails
+    - ShippingServiceId
+    properties:
+      ShipmentRequestDetails:
+        description: Shipment information required to create a shipment.
+        $ref: '#/definitions/ShipmentRequestDetails'
+      ShippingServiceId:
+        $ref: '#/definitions/ShippingServiceIdentifier'
+      ShippingServiceOfferId:
+        type: string
+        description: Identifies a shipping service order made by a carrier.
+      HazmatType:
+        description: Hazardous materials options for a package. Consult the terms and conditions for each carrier for more information about hazardous materials.
+        $ref: '#/definitions/HazmatType'
+      LabelFormatOption:
+        $ref: '#/definitions/LabelFormatOptionRequest'
+      ShipmentLevelSellerInputsList:
+        description: A list of additional seller inputs required to ship this shipment.
+        $ref: '#/definitions/AdditionalSellerInputsList'
+    description: Request schema.
+  CreateShipmentResponse:
+    type: object
+    properties:
+      payload:
+        description: Shipment information.
+        $ref: '#/definitions/Shipment'
+      errors:
+        description: One or more unexpected errors occurred during the `createShipment` operation.
+        $ref: '#/definitions/ErrorList'
+    description: Response schema.
+  ItemLevelFields:
+    type: object
+    description: A list of item level fields.
+    required:
+    - AdditionalInputs
+    - Asin
+    properties:
+      Asin:
+        type: string
+        description: The Amazon Standard Identification Number (ASIN) of the item.
+      AdditionalInputs:
+        $ref: '#/definitions/AdditionalInputsList'
+  ItemLevelFieldsList:
+    type: array
+    description: A list of item level fields.
+    items:
+      $ref: '#/definitions/ItemLevelFields'
+  GetAdditionalSellerInputsRequest:
+    type: object
+    required:
+    - OrderId
+    - ShipFromAddress
+    - ShippingServiceId
+    properties:
+      ShippingServiceId:
+        $ref: '#/definitions/ShippingServiceIdentifier'
+      ShipFromAddress:
+        description: The address from which to ship.
+        $ref: '#/definitions/Address'
+      OrderId:
+        description: An Amazon-defined order identifier.
+        $ref: '#/definitions/AmazonOrderId'
+    description: Request schema.
+  GetAdditionalSellerInputsResult:
+    type: object
+    properties:
+      ShipmentLevelFields:
+        $ref: '#/definitions/AdditionalInputsList'
+      ItemLevelFieldsList:
+        $ref: '#/definitions/ItemLevelFieldsList'
+    description: The payload for the `getAdditionalSellerInputs` operation.
+  GetAdditionalSellerInputsResponse:
+    type: object
+    properties:
+      payload:
+        $ref: '#/definitions/GetAdditionalSellerInputsResult'
+      errors:
+        $ref: '#/definitions/ErrorList'
+    description: Response schema.
+  CurrencyAmount:
+    type: object
+    required:
+    - Amount
+    - CurrencyCode
+    properties:
+      CurrencyCode:
+        type: string
+        description: Three-digit currency code in ISO 4217 format.
+        maxLength: 3
+      Amount:
+        description: The currency amount.
+        type: number
+    description: Currency type and amount.
+  CustomTextForLabel:
+    type: string
+    description: 'Custom text to print on the label. Note: Custom text is only included on labels that are in ZPL format (ZPL203). FedEx does not support `CustomTextForLabel`.'
+    maxLength: 14
+  DeliveryExperienceType:
+    type: string
+    description: The delivery confirmation level.
+    enum:
+    - DeliveryConfirmationWithAdultSignature
+    - DeliveryConfirmationWithSignature
+    - DeliveryConfirmationWithoutSignature
+    - NoTracking
+    - DeliveryConfirmationWithIdentityCheck
+    - DeliveryConfirmationWithNameVerification
+    x-docgen-enum-table-extension:
+    - value: DeliveryConfirmationWithAdultSignature
+      description: Delivery confirmation with an adult signature.
+    - value: DeliveryConfirmationWithSignature
+      description: Delivery confirmation with a signature. Required for DPD (UK).
+    - value: DeliveryConfirmationWithoutSignature
+      description: Delivery confirmation without a signature.
+    - value: NoTracking
+      description: No delivery confirmation.
+    - value: DeliveryConfirmationWithIdentityCheck
+      description: Delivery confirmation with recipient identity verified and documented.
+    - value: DeliveryConfirmationWithNameVerification
+      description: Delivery confirmation with recipient name verified.
+  DistrictOrCounty:
+    type: string
+    description: The district or county.
+  EmailAddress:
+    type: string
+    description: The email address.
+  FileContents:
+    type: object
+    required:
+    - Checksum
+    - Contents
+    - FileType
+    properties:
+      Contents:
+        type: string
+        description: Data for printing labels encoded into a Base64, GZip-compressed string.
+      FileType:
+        $ref: '#/definitions/FileType'
+      Checksum:
+        type: string
+        description: An MD5 hash to validate the PDF document data, in the form of a Base64 string.
+    description: The document data and checksum.
+  FileType:
+    type: string
+    description: The file type for a label.
+    enum:
+    - application/pdf
+    - application/zpl
+    - image/png
+    x-docgen-enum-table-extension:
+    - value: application/pdf
+      description: A Portable Document Format (pdf) file.
+    - value: application/zpl
+      description: A Zebra Programming Language (zpl) file.
+    - value: image/png
+      description: A Portable Network Graphics (png) file.
+  GetEligibleShipmentServicesRequest:
+    type: object
+    required:
+    - ShipmentRequestDetails
+    properties:
+      ShipmentRequestDetails:
+        description: Shipment information required for requesting shipping service offers.
+        $ref: '#/definitions/ShipmentRequestDetails'
+      ShippingOfferingFilter:
+        $ref: '#/definitions/ShippingOfferingFilter'
+    description: Request schema.
+  GetEligibleShipmentServicesResponse:
+    type: object
+    properties:
+      payload:
+        $ref: '#/definitions/GetEligibleShipmentServicesResult'
+      errors:
+        description: One or more unexpected errors occurred during this operation.
+        $ref: '#/definitions/ErrorList'
+    description: Response schema.
+  GetEligibleShipmentServicesResult:
+    type: object
+    required:
+    - ShippingServiceList
+    properties:
+      ShippingServiceList:
+        description: A list of shipping services offers.
+        $ref: '#/definitions/ShippingServiceList'
+      RejectedShippingServiceList:
+        $ref: '#/definitions/RejectedShippingServiceList'
+      TemporarilyUnavailableCarrierList:
+        $ref: '#/definitions/TemporarilyUnavailableCarrierList'
+      TermsAndConditionsNotAcceptedCarrierList:
+        $ref: '#/definitions/TermsAndConditionsNotAcceptedCarrierList'
+    description: The payload for the `getEligibleShipmentServices` operation.
+  GetShipmentResponse:
+    type: object
+    properties:
+      payload:
+        description: The payload for the `getShipment` operation.
+        $ref: '#/definitions/Shipment'
+      errors:
+        description: One or more unexpected errors occurred during this operation.
+        $ref: '#/definitions/ErrorList'
+    description: Response schema.
+  HazmatType:
+    type: string
+    description: Hazardous materials options for a package. Consult the terms and conditions for each carrier for more information on hazardous materials.
+    enum:
+    - None
+    - LQHazmat
+    x-docgen-enum-table-extension:
+    - value: None
+      description: The package does not contain hazardous material.
+    - value: LQHazmat
+      description: The package contains limited quantities of hazardous material.
+  Item:
+    type: object
+    required:
+    - OrderItemId
+    - Quantity
+    properties:
+      OrderItemId:
+        $ref: '#/definitions/OrderItemId'
+      Quantity:
+        $ref: '#/definitions/ItemQuantity'
+      ItemWeight:
+        $ref: '#/definitions/Weight'
+      ItemDescription:
+        $ref: '#/definitions/ItemDescription'
+      TransparencyCodeList:
+        $ref: '#/definitions/TransparencyCodeList'
+      ItemLevelSellerInputsList:
+        description: A list of additional seller inputs required to ship this item using the chosen shipping service.
+        $ref: '#/definitions/AdditionalSellerInputsList'
+      LiquidVolume:
+        $ref: '#/definitions/LiquidVolume'
+      IsHazmat:
+        type: boolean
+        description: When `true`, the item qualifies as hazardous materials (hazmat). Defaults to `false`.
+      DangerousGoodsDetails:
+        $ref: '#/definitions/DangerousGoodsDetails'
+    description: An Amazon order item identifier and a quantity.
+  ItemList:
+    type: array
+    description: The list of items you want to include in a shipment.
+    items:
+      $ref: '#/definitions/Item'
+  ItemQuantity:
+    type: integer
+    format: int32
+    description: The number of items.
+  ItemDescription:
+    type: string
+    description: The description of the item.
+  Label:
+    type: object
+    required:
+    - Dimensions
+    - FileContents
+    properties:
+      CustomTextForLabel:
+        $ref: '#/definitions/CustomTextForLabel'
+      Dimensions:
+        $ref: '#/definitions/LabelDimensions'
+      FileContents:
+        $ref: '#/definitions/FileContents'
+      LabelFormat:
+        $ref: '#/definitions/LabelFormat'
+      StandardIdForLabel:
+        $ref: '#/definitions/StandardIdForLabel'
+    description: Data for creating a shipping label and dimensions for printing the label.
+  LabelCustomization:
+    type: object
+    properties:
+      CustomTextForLabel:
+        $ref: '#/definitions/CustomTextForLabel'
+      StandardIdForLabel:
+        $ref: '#/definitions/StandardIdForLabel'
+    description: Custom text for shipping labels.
+  LabelDimension:
+    type: number
+    description: A label dimension.
+  LabelDimensions:
+    type: object
+    required:
+    - Length
+    - Unit
+    - Width
+    properties:
+      Length:
+        description: The length dimension.
+        $ref: '#/definitions/LabelDimension'
+      Width:
+        description: The width dimension.
+        $ref: '#/definitions/LabelDimension'
+      Unit:
+        description: The unit of measurement.
+        $ref: '#/definitions/UnitOfLength'
+    description: Dimensions for printing a shipping label.
+  LabelFormat:
+    type: string
+    description: The label format.
+    enum:
+    - PDF
+    - PNG
+    - ZPL203
+    - ZPL300
+    - ShippingServiceDefault
+    x-docgen-enum-table-extension:
+    - value: PDF
+      description: Portable Document Format (pdf).
+    - value: PNG
+      description: Portable Network Graphics (png) format.
+    - value: ZPL203
+      description: Zebra Programming Language (zpl) format, 203 dots per inch resolution.
+    - value: ZPL300
+      description: Zebra Programming Language (zpl) format, 300 dots per inch resolution.
+    - value: ShippingServiceDefault
+      description: The default provided by the shipping service.
+  LabelFormatList:
+    type: array
+    description: List of label formats.
+    items:
+      $ref: '#/definitions/LabelFormat'
+  Length:
+    type: object
+    properties:
+      value:
+        type: number
+        description: The value in units.
+      unit:
+        $ref: '#/definitions/UnitOfLength'
+    description: The length.
+  OrderItemId:
+    type: string
+    description: An Amazon-defined identifier for an individual item in an order.
+  PackageDimension:
+    type: number
+    description: A number that represents the given package dimension.
+    format: double
+  PackageDimensions:
+    type: object
+    properties:
+      Length:
+        description: The length dimension. If you don't specify `PredefinedPackageDimensions`, you must specify the length.
+        $ref: '#/definitions/PackageDimension'
+      Width:
+        description: The width dimension. If you don't specify `PredefinedPackageDimensions`, you must specify the width.
+        $ref: '#/definitions/PackageDimension'
+      Height:
+        description: The height dimension. If you don't specify `PredefinedPackageDimensions`, you must specify the height.
+        $ref: '#/definitions/PackageDimension'
+      Unit:
+        description: The unit of measurement. If you don't specify `PredefinedPackageDimensions`, you must specify the unit.
+        $ref: '#/definitions/UnitOfLength'
+      PredefinedPackageDimensions:
+        $ref: '#/definitions/PredefinedPackageDimensions'
+    description: The dimensions of a package contained in a shipment.
+  PhoneNumber:
+    type: string
+    description: The phone number.
+    maxLength: 30
+  PostalCode:
+    type: string
+    description: The zip code or postal code.
+    maxLength: 30
+  PredefinedPackageDimensions:
+    type: string
+    description: 'An enumeration of predefined parcel tokens. If you specify a `PredefinedPackageDimensions` token, you are not obligated to use a branded package from a carrier. For example, if you specify the `FedEx_Box_10kg` token, you do not have to use that particular package from FedEx. You are only obligated to use a box that matches the dimensions specified by the token. Note: Carriers can have restrictions on the type of package allowed for certain ship methods. Check the carrier website for details. Example: Flat rate pricing is available when materials are sent by USPS in a USPS-produced Flat Rate envelope or box.'
+    enum:
+    - FedEx_Box_10kg
+    - FedEx_Box_25kg
+    - FedEx_Box_Extra_Large_1
+    - FedEx_Box_Extra_Large_2
+    - FedEx_Box_Large_1
+    - FedEx_Box_Large_2
+    - FedEx_Box_Medium_1
+    - FedEx_Box_Medium_2
+    - FedEx_Box_Small_1
+    - FedEx_Box_Small_2
+    - FedEx_Envelope
+    - FedEx_Padded_Pak
+    - FedEx_Pak_1
+    - FedEx_Pak_2
+    - FedEx_Tube
+    - FedEx_XL_Pak
+    - UPS_Box_10kg
+    - UPS_Box_25kg
+    - UPS_Express_Box
+    - UPS_Express_Box_Large
+    - UPS_Express_Box_Medium
+    - UPS_Express_Box_Small
+    - UPS_Express_Envelope
+    - UPS_Express_Hard_Pak
+    - UPS_Express_Legal_Envelope
+    - UPS_Express_Pak
+    - UPS_Express_Tube
+    - UPS_Laboratory_Pak
+    - UPS_Pad_Pak
+    - UPS_Pallet
+    - USPS_Card
+    - USPS_Flat
+    - USPS_FlatRateCardboardEnvelope
+    - USPS_FlatRateEnvelope
+    - USPS_FlatRateGiftCardEnvelope
+    - USPS_FlatRateLegalEnvelope
+    - USPS_FlatRatePaddedEnvelope
+    - USPS_FlatRateWindowEnvelope
+    - USPS_LargeFlatRateBoardGameBox
+    - USPS_LargeFlatRateBox
+    - USPS_Letter
+    - USPS_MediumFlatRateBox1
+    - USPS_MediumFlatRateBox2
+    - USPS_RegionalRateBoxA1
+    - USPS_RegionalRateBoxA2
+    - USPS_RegionalRateBoxB1
+    - USPS_RegionalRateBoxB2
+    - USPS_RegionalRateBoxC
+    - USPS_SmallFlatRateBox
+    - USPS_SmallFlatRateEnvelope
+    x-docgen-enum-table-extension:
+    - value: FedEx_Box_10kg
+      description: 15.81 x 12.94 x 10.19 in.
+    - value: FedEx_Box_25kg
+      description: 54.80 x 42.10 x 33.50 in.
+    - value: FedEx_Box_Extra_Large_1
+      description: 11.88 x 11.00 x 10.75 in.
+    - value: FedEx_Box_Extra_Large_2
+      description: 15.75 x 14.13 x 6.00 in.
+    - value: FedEx_Box_Large_1
+      description: 17.50 x 12.38 x 3.00 in.
+    - value: FedEx_Box_Large_2
+      description: 11.25 x 8.75 x 7.75 in.
+    - value: FedEx_Box_Medium_1
+      description: 13.25 x 11.50 x 2.38 in.
+    - value: FedEx_Box_Medium_2
+      description: 11.25 x 8.75 x 4.38 in.
+    - value: FedEx_Box_Small_1
+      description: 12.38 x 10.88 x 1.50 in.
+    - value: FedEx_Box_Small_2
+      description: 8.75 x 2.63 x 11.25 in.
+    - value: FedEx_Envelope
+      description: 12.50 x 9.50 x 0.80 in.
+    - value: FedEx_Padded_Pak
+      description: 11.75 x 14.75 x 2.00 in.
+    - value: FedEx_Pak_1
+      description: 15.50 x 12.00 x 0.80 in.
+    - value: FedEx_Pak_2
+      description: 12.75 x 10.25 x 0.80 in.
+    - value: FedEx_Tube
+      description: 38.00 x 6.00 x 6.00 in.
+    - value: FedEx_XL_Pak
+      description: 17.50 x 20.75 x 2.00 in.
+    - value: UPS_Box_10kg
+      description: 41.00 x 33.50 x 26.50 cm.
+    - value: UPS_Box_25kg
+      description: 48.40 x 43.30 x 35.00 cm.
+    - value: UPS_Express_Box
+      description: 46.00 x 31.50 x 9.50 cm.
+    - value: UPS_Express_Box_Large
+      description: 18.00 x 13.00 x 3.00 in.
+    - value: UPS_Express_Box_Medium
+      description: 15.00 x 11.00 x 3.00 in.
+    - value: UPS_Express_Box_Small
+      description: 13.00 x 11.00 x 2.00 in.
+    - value: UPS_Express_Envelope
+      description: 12.50 x 9.50 x 2.00 in.
+    - value: UPS_Express_Hard_Pak
+      description: 14.75 x 11.50 x 2.00 in.
+    - value: UPS_Express_Legal_Envelope
+      description: 15.00 x 9.50 x 2.00 in.
+    - value: UPS_Express_Pak
+      description: 16.00 x 12.75 x 2.00 in.
+    - value: UPS_Express_Tube
+      description: 97.00 x 19.00 x 16.50 cm.
+    - value: UPS_Laboratory_Pak
+      description: 17.25 x 12.75 x 2.00 in.
+    - value: UPS_Pad_Pak
+      description: 14.75 x 11.00 x 2.00 in.
+    - value: UPS_Pallet
+      description: 120.00 x 80.00 x 200.00 cm.
+    - value: USPS_Card
+      description: 6.00 x 4.25 x 0.01 in.
+    - value: USPS_Flat
+      description: 15.00 x 12.00 x 0.75 in.
+    - value: USPS_FlatRateCardboardEnvelope
+      description: 12.50 x 9.50 x 4.00 in.
+    - value: USPS_FlatRateEnvelope
+      description: 12.50 x 9.50 x 4.00 in.
+    - value: USPS_FlatRateGiftCardEnvelope
+      description: 10.00 x 7.00 x 4.00 in.
+    - value: USPS_FlatRateLegalEnvelope
+      description: 15.00 x 9.50 x 4.00 in.
+    - value: USPS_FlatRatePaddedEnvelope
+      description: 12.50 x 9.50 x 4.00 in.
+    - value: USPS_FlatRateWindowEnvelope
+      description: 10.00 x 5.00 x 4.00 in.
+    - value: USPS_LargeFlatRateBoardGameBox
+      description: 24.06 x 11.88 x 3.13 in.
+    - value: USPS_LargeFlatRateBox
+      description: 12.25 x 12.25 x 6.00 in.
+    - value: USPS_Letter
+      description: 11.50 x 6.13 x 0.25 in.
+    - value: USPS_MediumFlatRateBox1
+      description: 11.25 x 8.75 x 6.00 in.
+    - value: USPS_MediumFlatRateBox2
+      description: 14.00 x 12.00 x 3.50 in.
+    - value: USPS_RegionalRateBoxA1
+      description: 10.13 x 7.13 x 5.00 in.
+    - value: USPS_RegionalRateBoxA2
+      description: 13.06 x 11.06 x 2.50 in.
+    - value: USPS_RegionalRateBoxB1
+      description: 16.25 x 14.50 x 3.00 in.
+    - value: USPS_RegionalRateBoxB2
+      description: 12.25 x 10.50 x 5.50 in.
+    - value: USPS_RegionalRateBoxC
+      description: 15.00 x 12.00 x 12.00 in.
+    - value: USPS_SmallFlatRateBox
+      description: 8.69 x 5.44 x 1.75 in.
+    - value: USPS_SmallFlatRateEnvelope
+      description: 10.00 x 6.00 x 4.00 in.
+  RestrictedSetValues:
+    type: array
+    description: The set of fixed values in an additional seller input.
+    items:
+      type: string
+      description: A single fixed value.
+  SellerOrderId:
+    type: string
+    description: A seller-defined order identifier.
+    maxLength: 64
+  Shipment:
+    type: object
+    required:
+    - AmazonOrderId
+    - CreatedDate
+    - Insurance
+    - ItemList
+    - Label
+    - PackageDimensions
+    - ShipFromAddress
+    - ShipToAddress
+    - ShipmentId
+    - ShippingService
+    - Status
+    - Weight
+    properties:
+      ShipmentId:
+        $ref: '#/definitions/ShipmentId'
+      AmazonOrderId:
+        $ref: '#/definitions/AmazonOrderId'
+      SellerOrderId:
+        $ref: '#/definitions/SellerOrderId'
+      ItemList:
+        $ref: '#/definitions/ItemList'
+      ShipFromAddress:
+        description: The address of the sender.
+        $ref: '#/definitions/Address'
+      ShipToAddress:
+        description: The destination address for the shipment.
+        $ref: '#/definitions/Address'
+      PackageDimensions:
+        $ref: '#/definitions/PackageDimensions'
+      Weight:
+        description: The package weight.
+        $ref: '#/definitions/Weight'
+      Insurance:
+        description: If you specify `DeclaredValue` in a previous call to the `createShipment` operation, then `Insurance` indicates the shipment insurance amount that the carrier uses. Without `DeclaredValue`, the shipment uses the carrier's minimum insurance amount, or the combined sale prices that the items are listed for in the shipment.
+        $ref: '#/definitions/CurrencyAmount'
+      ShippingService:
+        $ref: '#/definitions/ShippingService'
+      Label:
+        description: Data for creating a shipping label and dimensions for printing the label. If the shipment is canceled, an empty label is returned.
+        $ref: '#/definitions/Label'
+      Status:
+        description: The shipment status.
+        $ref: '#/definitions/ShipmentStatus'
+      TrackingId:
+        $ref: '#/definitions/TrackingId'
+      CreatedDate:
+        description: The date and time when the shipment was created.
+        $ref: '#/definitions/Timestamp'
+      LastUpdatedDate:
+        description: The date and time of the last update.
+        $ref: '#/definitions/Timestamp'
+    description: The details of a shipment. Includes the shipment status.
+  ShipmentId:
+    type: string
+    description: An Amazon-defined shipment identifier.
+  ShipmentRequestDetails:
+    type: object
+    required:
+    - AmazonOrderId
+    - ItemList
+    - PackageDimensions
+    - ShipFromAddress
+    - ShippingServiceOptions
+    - Weight
+    properties:
+      AmazonOrderId:
+        description: An Amazon-defined order identifier in 3-7-7 format.
+        $ref: '#/definitions/AmazonOrderId'
+      SellerOrderId:
+        description: A seller-defined order identifier.
+        $ref: '#/definitions/SellerOrderId'
+      ItemList:
+        $ref: '#/definitions/ItemList'
+      ShipFromAddress:
+        description: The address of the sender.
+        $ref: '#/definitions/Address'
+      PackageDimensions:
+        description: The package dimensions.
+        $ref: '#/definitions/PackageDimensions'
+      Weight:
+        description: The package weight.
+        $ref: '#/definitions/Weight'
+      MustArriveByDate:
+        description: The date by which the package must arrive to keep the promise to the customer, in [ISO 8601](https://developer-docs.amazon.com/sp-api/docs/iso-8601) date-time format. If `MustArriveByDate` is specified, only shipping service offers that can be delivered by that date are returned.
+        $ref: '#/definitions/Timestamp'
+      ShipDate:
+        description: When used in a request, this is the date and time that the seller wants to ship the package. When used in a response, this is the date and time that the package can be shipped by the indicated method.
+        $ref: '#/definitions/Timestamp'
+      ShippingServiceOptions:
+        description: Extra services offered by the carrier.
+        $ref: '#/definitions/ShippingServiceOptions'
+      LabelCustomization:
+        description: Label customization options.
+        $ref: '#/definitions/LabelCustomization'
+    description: Shipment information required for requesting shipping service offers or for creating a shipment.
+  ShipmentStatus:
+    type: string
+    description: The shipment status.
+    enum:
+    - Purchased
+    - RefundPending
+    - RefundRejected
+    - RefundApplied
+    x-docgen-enum-table-extension:
+    - value: Purchased
+      description: The seller purchased a label by calling the `createShipment` operation.
+    - value: RefundPending
+      description: 'The seller requested a label refund by calling the `cancelShipment` operation, and the refund request is being processed by the carrier. Note: A seller can create a new shipment for an order while `Status = RefundPending` for a canceled shipment. After you request a label refund (by calling `cancelShipment`), the status of the order remains `Shipped`.'
+    - value: RefundRejected
+      description: The label refund request is rejected by the carrier. A refund request is rejected because the cancellation window has expired or the carrier has already accepted the shipment for delivery. Cancellation policies vary by carrier. For more information about carrier cancellation policies, refer to the Seller Central Help for your Amazon store.
+    - value: RefundApplied
+      description: The refund has been approved and credited to the seller's account.
+  DeliveryExperienceOption:
+    type: string
+    description: The delivery confirmation level.
+    enum:
+    - DeliveryConfirmationWithAdultSignature
+    - DeliveryConfirmationWithSignature
+    - DeliveryConfirmationWithoutSignature
+    - NoTracking
+    - NoPreference
+    - DeliveryConfirmationWithIdentityCheck
+    - DeliveryConfirmationWithNameVerification
+    x-docgen-enum-table-extension:
+    - value: DeliveryConfirmationWithAdultSignature
+      description: Delivery confirmation with adult signature.
+    - value: DeliveryConfirmationWithSignature
+      description: Delivery confirmation with signature. Required for DPD (UK).
+    - value: DeliveryConfirmationWithoutSignature
+      description: Delivery confirmation without signature.
+    - value: NoTracking
+      description: No delivery confirmation.
+    - value: NoPreference
+      description: No preference.
+    - value: DeliveryConfirmationWithIdentityCheck
+      description: Delivery confirmation with recipient identity verified and documented.
+    - value: DeliveryConfirmationWithNameVerification
+      description: Delivery confirmation with recipient name verified.
+  ShippingOfferingFilter:
+    type: object
+    properties:
+      IncludePackingSlipWithLabel:
+        type: boolean
+        description: When `true`, include a packing slip with the label.
+      IncludeComplexShippingOptions:
+        type: boolean
+        description: When `true`, include complex shipping options.
+      CarrierWillPickUp:
+        $ref: '#/definitions/CarrierWillPickUpOption'
+      DeliveryExperience:
+        $ref: '#/definitions/DeliveryExperienceOption'
+    description: Filter for use when requesting eligible shipping services.
+  ShippingService:
+    type: object
+    required:
+    - CarrierName
+    - Rate
+    - RateWithAdjustments
+    - RequiresAdditionalSellerInputs
+    - ShipDate
+    - ShippingServiceId
+    - ShippingServiceName
+    - ShippingServiceOfferId
+    - ShippingServiceOptions
+    properties:
+      ShippingServiceName:
+        type: string
+        description: The carrier's shipping service name, such as "UPS Ground" or "FedEx Standard Overnight".
+      CarrierName:
+        type: string
+        description: The name of the carrier.
+      ShippingServiceId:
+        $ref: '#/definitions/ShippingServiceIdentifier'
+      ShippingServiceOfferId:
+        type: string
+        description: An Amazon-defined shipping service offer identifier.
+      ShipDate:
+        description: The date that the carrier ships the package.
+        $ref: '#/definitions/Timestamp'
+      EarliestEstimatedDeliveryDate:
+        description: The earliest estimated delivery date for the shipment.
+        $ref: '#/definitions/Timestamp'
+      LatestEstimatedDeliveryDate:
+        description: The latest estimated delivery date for the shipment.
+        $ref: '#/definitions/Timestamp'
+      Rate:
+        description: The amount that the carrier will charge for the shipment.
+        $ref: '#/definitions/CurrencyAmount'
+      RateWithAdjustments:
+        description: The amount that the carrier will charge for the shipment with adjustments.
+        $ref: '#/definitions/CurrencyAmount'
+      AdjustmentItemList:
+        description: A list of adjustments applied to a shipping service.
+        $ref: '#/definitions/AdjustmentItemList'
+      ShippingServiceOptions:
+        description: Extra services offered by the carrier.
+        $ref: '#/definitions/ShippingServiceOptions'
+      AvailableShippingServiceOptions:
+        $ref: '#/definitions/AvailableShippingServiceOptions'
+      AvailableLabelFormats:
+        $ref: '#/definitions/LabelFormatList'
+      AvailableFormatOptionsForLabel:
+        $ref: '#/definitions/AvailableFormatOptionsForLabelList'
+      RequiresAdditionalSellerInputs:
+        type: boolean
+        description: When `true`, additional seller inputs are required.
+      Benefits:
+        $ref: '#/definitions/Benefits'
+    description: A shipping service offer made by a carrier.
+  ShippingServiceIdentifier:
+    type: string
+    description: An Amazon-defined shipping service identifier.
+  ShippingServiceList:
+    type: array
+    description: A list of shipping services offers.
+    items:
+      $ref: '#/definitions/ShippingService'
+  ShippingServiceOptions:
+    type: object
+    required:
+    - CarrierWillPickUp
+    - DeliveryExperience
+    properties:
+      DeliveryExperience:
+        description: The delivery confirmation level.
+        $ref: '#/definitions/DeliveryExperienceType'
+      DeclaredValue:
+        description: 'The declared value of the shipment. The carrier uses this value to determine the amount to use to insure the shipment. If `DeclaredValue` is greater than the carrier''s minimum insurance amount, the seller is charged for the additional insurance, as determined by the carrier. For information about optional insurance coverage, refer to Seller Central Help: [UK](https://sellercentral.amazon.co.uk/gp/help/200204080), [US](https://sellercentral.amazon.com/gp/help/200204080).'
+        $ref: '#/definitions/CurrencyAmount'
+      CarrierWillPickUp:
+        type: boolean
+        description: 'When `true`, the carrier picks up the package. Note: Scheduled carrier pickup is available only using Dynamex (US), DPD (UK), and Royal Mail (UK).'
+      CarrierWillPickUpOption:
+        $ref: '#/definitions/CarrierWillPickUpOption'
+      LabelFormat:
+        description: The seller's preferred label format.
+        $ref: '#/definitions/LabelFormat'
+    description: Extra services provided by a carrier.
+  CarrierWillPickUpOption:
+    type: string
+    description: Carrier will pick up option.
+    enum:
+    - CarrierWillPickUp
+    - ShipperWillDropOff
+    - NoPreference
+    x-docgen-enum-table-extension:
+    - value: CarrierWillPickUp
+      description: The carrier will pick up the package.
+    - value: ShipperWillDropOff
+      description: The seller is responsible for arranging pickup or dropping off the package to the carrier.
+    - value: NoPreference
+      description: No preference.
+  StandardIdForLabel:
+    type: string
+    description: The type of standard identifier to print on the label.
+    enum:
+    - AmazonOrderId
+    x-docgen-enum-table-extension:
+    - value: AmazonOrderId
+      description: An Amazon-defined order identifier in 3-7-7 format.
+  StateOrProvinceCode:
+    type: string
+    description: The state or province code. This is a required field in Amazon Canada, US, and UK stores, and for shipments that originate in China.
+    maxLength: 30
+  RejectedShippingService:
+    type: object
+    required:
+    - CarrierName
+    - RejectionReasonCode
+    - ShippingServiceId
+    - ShippingServiceName
+    properties:
+      CarrierName:
+        type: string
+        description: The rejected shipping carrier name. For example, USPS.
+      ShippingServiceName:
+        type: string
+        description: The rejected shipping service localized name. For example, FedEx Standard Overnight.
+      ShippingServiceId:
+        description: The rejected shipping service identifier. For example, `FEDEX_PTP_STANDARD_OVERNIGHT`.
+        $ref: '#/definitions/ShippingServiceIdentifier'
+      RejectionReasonCode:
+        type: string
+        description: A reason code meant to be consumed programmatically. For example, `CARRIER_CANNOT_SHIP_TO_POBOX`.
+      RejectionReasonMessage:
+        type: string
+        description: A localized, human-readable description of the rejected reason.
+    description: Information about a rejected shipping service.
+  RejectedShippingServiceList:
+    type: array
+    description: List of services that are for some reason unavailable for this request.
+    items:
+      $ref: '#/definitions/RejectedShippingService'
+  TemporarilyUnavailableCarrier:
+    type: object
+    required:
+    - CarrierName
+    properties:
+      CarrierName:
+        type: string
+        description: The name of the carrier.
+    description: A carrier who is temporarily unavailable, most likely due to a service outage experienced by the carrier.
+  TemporarilyUnavailableCarrierList:
+    type: array
+    description: A list of temporarily unavailable carriers.
+    items:
+      $ref: '#/definitions/TemporarilyUnavailableCarrier'
+  TermsAndConditionsNotAcceptedCarrier:
+    type: object
+    required:
+    - CarrierName
+    properties:
+      CarrierName:
+        type: string
+        description: The name of the carrier.
+    description: A carrier whose terms and conditions have not been accepted by the seller.
+  TermsAndConditionsNotAcceptedCarrierList:
+    type: array
+    description: List of carriers whose terms and conditions were not accepted by the seller.
+    items:
+      $ref: '#/definitions/TermsAndConditionsNotAcceptedCarrier'
+  Timestamp:
+    type: string
+    description: Date-time formatted timestamp.
+    format: date-time
+  TrackingId:
+    type: string
+    description: The shipment tracking identifier provided by the carrier.
+  TransparencyCode:
+    type: string
+    description: |-
+      The transparency code associated with the item. Determine the transparency serial number with:
+
+      **1D or 2D barcode:** This has a **T** logo. Submit either the 29-character alpha-numeric identifier beginning with **AZ** or **ZA**, or the 38-character Serialized Global Trade Item Number (SGTIN).
+      **2D barcode SN:** Submit the 7- to 20-character serial number barcode, that likely has the prefix **SN**. The serial number is applied to the same side of the packaging as the GTIN (UPC/EAN/ISBN) barcode.
+      **QR code SN:** Submit the URL that the QR code generates.
+  TransparencyCodeList:
+    type: array
+    description: A list of transparency codes.
+    items:
+      $ref: '#/definitions/TransparencyCode'
+  UnitOfLength:
+    type: string
+    description: The unit of length.
+    enum:
+    - inches
+    - centimeters
+    x-docgen-enum-table-extension:
+    - value: inches
+      description: The unit of length is inches.
+    - value: centimeters
+      description: The unit of length is centimeters.
+  UnitOfWeight:
+    type: string
+    description: The unit of weight.
+    enum:
+    - oz
+    - g
+    x-docgen-enum-table-extension:
+    - value: oz
+      description: The unit of weight is ounces.
+    - value: g
+      description: The unit of weight is grams.
+  Weight:
+    type: object
+    required:
+    - Unit
+    - Value
+    properties:
+      Value:
+        $ref: '#/definitions/WeightValue'
+      Unit:
+        $ref: '#/definitions/UnitOfWeight'
+    description: The weight.
+  WeightValue:
+    type: number
+    format: double
+    description: The weight value.
+  LiquidVolume:
+    type: object
+    required:
+    - Unit
+    - Value
+    properties:
+      Unit:
+        type: string
+        description: The unit of measurement.
+        enum:
+        - ML
+        - L
+        - FL_OZ
+        - GAL
+        - PT
+        - QT
+        - C
+        x-docgen-enum-table-extension:
+        - value: ML
+          description: Milliliter - Metric unit of volume.
+        - value: L
+          description: Liter - Metric unit of volume.
+        - value: FL_OZ
+          description: Fluid ounce - Imperial unit of volume.
+        - value: GAL
+          description: Gallon - Imperial unit of volume.
+        - value: PT
+          description: Pint - Imperial unit of volume.
+        - value: QT
+          description: Quart - Imperial unit of volume.
+        - value: C
+          description: Cup - Imperial unit of volume.
+      Value:
+        type: number
+        description: The measurement value.
+    description: Liquid volume.
+  DangerousGoodsDetails:
+    type: object
+    description: Details related to any dangerous goods or items that are shipped.
+    properties:
+      UnitedNationsRegulatoryId:
+        type: string
+        description: The specific UNID of the item being shipped.
+        pattern: ^(UN|ID|NA)[0-9]{4}$
+      TransportationRegulatoryClass:
+        type: string
+        description: The specific regulatory class of the shipped item.
+        pattern: ^[1-9](\.[1-9])?$
+      PackingGroup:
+        type: string
+        description: The specific packaging group of the item being shipped.
+        enum:
+        - I
+        - II
+        - III
+        x-docgen-enum-table-extension:
+        - value: I
+          description: Packing group I indicates great danger.
+        - value: II
+          description: Packing group II indicates medium danger.
+        - value: III
+          description: Packing group III indicates minor danger.
+      PackingInstruction:
+        type: string
+        description: The specific packing instruction of the item being shipped.
+        enum:
+        - PI965_SECTION_IA
+        - PI965_SECTION_IB
+        - PI965_SECTION_II
+        - PI966_SECTION_I
+        - PI966_SECTION_II
+        - PI967_SECTION_I
+        - PI967_SECTION_II
+        - PI968_SECTION_IA
+        - PI968_SECTION_IB
+        - PI969_SECTION_I
+        - PI969_SECTION_II
+        - PI970_SECTION_I
+        - PI970_SECTION_II
+        x-docgen-enum-table-extension:
+        - value: PI965_SECTION_IA
+          description: Ion PI965 Section IA (LiBa).
+        - value: PI965_SECTION_IB
+          description: Ion PI965 Section IB (LiBa).
+        - value: PI965_SECTION_II
+          description: Ion PI965 Section II (LiBa).
+        - value: PI966_SECTION_I
+          description: Ion PI966 Section I (LiBa with equipment).
+        - value: PI966_SECTION_II
+          description: Ion PI966 Section II (LiBa with equipment).
+        - value: PI967_SECTION_I
+          description: Ion PI967 Section I (LiBa in equipment).
+        - value: PI967_SECTION_II
+          description: Ion PI967 Section II (LiBa in equipment).
+        - value: PI968_SECTION_IA
+          description: Metal PI968 Section IA (LiBa).
+        - value: PI968_SECTION_IB
+          description: Metal PI968 Section IB (LiBa).
+        - value: PI969_SECTION_I
+          description: Metal PI969 Section I (LiBa with equipment).
+        - value: PI969_SECTION_II
+          description: Metal PI969 Section II (LiBa with equipment).
+        - value: PI970_SECTION_I
+          description: Metal PI970 Section I (LiBa in equipment).
+        - value: PI970_SECTION_II
+          description: Metal PI970 Section II (LiBa in equipment).
+  AdjustmentItemList:
+    type: array
+    description: List of adjustments.
+    items:
+      $ref: '#/definitions/RateItem'
+  RateItem:
+    type: object
+    required:
+    - RateItemID
+    properties:
+      RateItemID:
+        description: Unique identifier for the RateItem.
+        $ref: '#/definitions/RateItemID'
+      RateItemType:
+        description: Type of the RateItem.
+        $ref: '#/definitions/RateItemType'
+      RateItemCharge:
+        description: The monetary value for the RateItem.
+        $ref: '#/definitions/CurrencyAmount'
+      RateItemNameLocalization:
+        description: Localized name for the RateItem.
+        type: string
+    description: Rate item for shipping costs and adjustments.
+  RateItemID:
+    type: string
+    description: Unique identifier for the RateItem.
+    enum:
+    - FBM_SHIP_PLUS_CREDIT
+    x-docgen-enum-table-extension:
+    - value: FBM_SHIP_PLUS_CREDIT
+      description: Charge adjustment for FBM Ship+.
+  RateItemType:
+    type: string
+    description: Type for the RateItem.
+    enum:
+    - INCLUDED
+    x-docgen-enum-table-extension:
+    - value: INCLUDED
+      description: The rate item is included but not guaranteed for the shipping service.
